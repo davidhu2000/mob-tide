@@ -69,14 +69,23 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 .trade span+span{color:#ffeb92}
 .trade span+span:before{content:'•';color:#fff;margin-right:.36em}
 .tactic:after{content:'';position:absolute;bottom:0;left:0;height:.18em;width:100%;background:#ffdf42;transform-origin:left;transform:scaleX(var(--fill,0))}
-.tactic:disabled{cursor:default;transform:none;filter:saturate(.25) brightness(.72)}
-.tactic:disabled.chosen,.tactic.holding{filter:none;box-shadow:0 0 0 .1em #fff490,0 0 .65em #ffbb1a!important}
+.tactic:disabled{cursor:default;transform:none}
+.tactic:disabled:not(.chosen,.rolling,.empty){filter:saturate(.65) brightness(.78)}
+.tactic.chosen,.tactic.rolling{box-shadow:0 0 0 .1em #fff490,0 0 .65em #ffbb1a!important}
+.tactic.empty{background:linear-gradient(#253d64,#15294b);color:#95bde7;flex-direction:row;align-items:center;gap:.4em;padding:0}
+.tactic.empty:before{content:"";position:absolute;inset:.18em;border:.08em dashed #7cbaf36b;border-radius:.36em}
+.tactic.empty b{font-weight:400;font-size:1.14em;border-radius:50%;background:#45628c;border:.08em solid #739bce;width:1.36em;line-height:1.21em}
+.tactic.rolling{background:linear-gradient(#5f448f,#232c64)}
+.tactic.rolling .trade,.tactic.rolling kbd{display:none}
 .tactic.chosen kbd,.clock:empty{display:none}
 .tactic .clock{font-size:.74em;color:#ffef77;text-transform:none}
 #game.narrow .tactic.chosen svg{display:none}
 .tactic[data-kind=split]{--top:#00bfd3;--bottom:#005693}
 .tactic[data-kind=lance]{--top:#b46aff;--bottom:#5623ab}
 .tactic[data-kind=overdrive]{--top:#ff8926;--bottom:#b5251a}
+.tactic[data-kind=gatling]{--top:#67c91b;--bottom:#076035}
+.tactic[data-kind=freeze]{--top:#4ecbff;--bottom:#1749c8}
+.tactic[data-kind=airstrike]{--top:#ff5879;--bottom:#aa135e}
 #launch{background:linear-gradient(#325480,#192e56);display:flex;gap:.14em;justify-content:center;align-items:center}
 #launch .fill{position:absolute;inset:.075em;border-radius:.53em;overflow:hidden;z-index:-1}
 #charge{display:block;transform-origin:left center;height:100%;background:linear-gradient(#75e6ff,#1bb9ff 46%,#0091ff 47%,#0463d4)}
@@ -128,7 +137,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 </head>
 <body>
 <main id="game" aria-label="Mob Tide endless survival">
-  <canvas id="field" aria-label="Move with the mouse, touch, A and D, or arrow keys. Tap a tactic button or use Q or E. Touch gates and shoot crates for upgrades. Stop enemies at the blue line."></canvas>
+  <canvas id="field" aria-label="Move with the mouse, touch, A and D, or arrow keys. Catch question-mark pods. Tap an item or use Q or E to spend it. Touch bonus gates and shoot crates for upgrades. Stop enemies at the blue line."></canvas>
   <canvas id="brand" aria-label="Mob Tide"></canvas>
   <svg width="0" height="0" style="position:absolute"><defs>
     <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6671"/><stop offset=".43" stop-color="#ff3d53"/><stop offset="1" stop-color="#ec152f"/></linearGradient>
@@ -170,8 +179,8 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
       <div id="help">
         <div id="nextWeapon"></div>
         Drag or use A/D to steer. Pass bonus gates and dodge red ones. Each round scores one hit on steel crates. Break one to push enemies back.<br><br>
-        Tap a tactic or press Q or E. Each choice lasts 8 seconds.<br><br>
-        Split covers both flanks. Lance pierces a narrow column. Overdrive jams after each 2s burst. Tap Launch or press Space to send Titan, even during a jam.
+        Catch a ? pod with any soldier to save a random item. Hold two and use one at a time. Tap its slot or press Q or E to use it once.<br><br>
+        Hits charge Titan. Tap Launch or press Space to send him, even during a jam.
       </div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span>LEADERBOARD ›</span></button>
@@ -597,22 +606,11 @@ function defense(){
   strip(-.482,.482,y,y+24,'#287ce7');
   for(let i=-10;i<10;i++)strip(i*.047,i*.047+.022,y+4,y+20,'#c2f4ff');
   strip(-.481,.481,y+24,1010,'#f1bf7427');
-  if(state==='running'&&!tactic&&!touchSteering){
-    for(const side of [-1,1]){
-      local(project(side*.443,y),y+75,scale);
-      c.scale(side,1);
-      const color=tactics[cards[side<0?0:1].dataset.kind].color;
-      c.globalAlpha=holding===side?1:.65;
-      path('M-15 -13L-4 0L-15 13M2 -13L13 0L2 13',null,'#162c54',10);
-      path('M-15 -13L-4 0L-15 13M2 -13L13 0L2 13',null,color,5);
-      c.restore();
-    }
-  }
 }
 function warnBreach(){
   if(hitTime>0||state!=='running')return;
   const y=lineY(),speed=enemySpeed();
-  let urgent=null,seconds=1;
+  let urgent=null,seconds=tactic==='freeze'?1-(expires-elapsed):1;
   for(const e of enemies){
     const time=(y-e.y)/(e.speed*speed);
     if(time<seconds){urgent=e;seconds=time}
@@ -767,9 +765,11 @@ function drawArmy(mobs,clock){
     if(m.y<0)continue;
     const s=max(span(m.y)/755, .59)*m.size;
     const rate=m.type===DASH||m.charging?35:m.type===KING?11:m.type===TITAN?26:19;
-    const art=sprites[m.type][floor((m.phase+clock*rate)%12)];
+    const frozen=tactic==='freeze'&&m.type!==TITAN;
+    const time=frozen?expires-duration:clock;
+    const art=sprites[m.type][floor((m.phase+time*rate)%12)];
     let x=project(m.x,m.y);
-    if(m.type===DASH||m.charging||m.rallied){
+    if(!frozen&&(m.type===DASH||m.charging||m.rallied)){
       for(const d of [-1,1])poly([x+d*13*s,m.y-25*s,x+d*9*s,m.y-78*s,x+d*5*s,m.y-24*s],'#ffba0b85');
     }
     if(m.type===TITAN){
@@ -777,6 +777,12 @@ function drawArmy(mobs,clock){
       oval(x,m.y,23*s,7*s,null,'#fffec7',2);
     }
     c.drawImage(art,x-30*s,m.y-65*s,60*s,74*s);
+    if(frozen){
+      local(x,m.y,s);
+      poly([-19,-7,-22,-38,-11,-54,8,-57,21,-37,17,-4,0,2],'#4ccaff88','#d9ffff',2);
+      path('M-17 -33L-8 -48L4 -51M2 -2L14 -7L16 -24',null,'#fff',2.7);
+      c.restore();
+    }
     if(m.type===KING||((m.type===GUARD||m.type===CAPTAIN)&&m.hp<m.maxHp)){
       const y=m.y-66*s;
       rect(x-22*s,y,44*s,6*s,3*s,'#421b39');
@@ -806,10 +812,17 @@ const lineY=()=>664+36*min(1,elapsed*1.6);
 const tactics={
   split:{name:'Split',gain:'+35% fire',risk:'Open center',color:'#39ffff',icon:'M5 4L1 11H3V21H8V11H11ZM19 4L13 11H16V21H21V11H23Z'},
   overdrive:{name:'Overdrive',gain:'3× for 2s',risk:'1s jam',color:'#ffbf36',icon:'M12 1H20L14 10H22L6 23L10 14H3Z'},
-  lance:{name:'Lance',gain:'Pierce +2',risk:'Narrow aim',color:'#df9bff',icon:'M12 1L2 12L12 8L22 12ZM12 12L2 22L12 18L22 22Z'}
+  lance:{name:'Lance',gain:'Pierce +2',risk:'Narrow aim',color:'#df9bff',icon:'M12 1L2 12L12 8L22 12ZM12 12L2 22L12 18L22 22Z'},
+  gatling:{name:'Gatling',gain:'Rapid fire',risk:'4 seconds',seconds:4,color:'#c9ff58',icon:'M2 9L5 4L8 9V21H2ZM9 6L12 1L15 6V21H9ZM16 9L19 4L22 9V21H16Z'},
+  freeze:{name:'Freeze',gain:'Stop enemies',risk:'3 seconds',seconds:3,color:'#d5ffff',icon:'M10 1H14V6L18 3L21 6L15 10H23V14H15L21 18L18 21L14 18V23H10V18L6 21L3 18L9 14H1V10H9L3 6L6 3L10 6Z'},
+  airstrike:{name:'Airstrike',gain:'Bomb the bridge',risk:'One pass',seconds:1.6,color:'#ffe779',icon:'M10 3Q12 -1 14 3L15 9L23 14V17L15 15L14 19L18 21V23L12 22L6 23V21L10 19L9 15L1 17V14L9 9Z'}
 };
-const cards=[$('left'),$('right')], duration=8, holdTime=.65;
-let tactic='',expires=0,holding=0,held=0,blockedSide=0,jammed=false,rankCount=1,wing=0,forming=0;
+const cards=[$('left'),$('right')],itemKinds=Object.keys(tactics);
+let tactic='',expires=0,duration=0,jammed=false,rankCount=1,wing=0,forming=0;
+let activeCard,pod,roll,nextPod,bag,salvos;
+const gatling={name:'GATLING',interval:.045,speed:1220,radius:5,tone:180,color:tactics.gatling.color};
+const equipped=()=>tactic==='gatling'?gatling:weaponAt();
+const changesSquad=()=>tactic!=='airstrike'&&tactic!=='freeze';
 let leftWidth=0,rightWidth=0;
 const squadScale=()=>min(148/(79+35*(rankCount-1)),laneWidth()/max(350,halfWidth*(wing?9:3.6)));
 const barrelX=s=>mix(squad+s.side*wing+(s.x+16)*squadScale()/laneWidth(),s.fromX,forming);
@@ -849,7 +862,7 @@ function arrangeSquad(){
   squad=squadLimit(squad);
 }
 function rifleman(soldier,i,now,flash){
-  const {leader}=soldier, {name:weapon,color}=weaponAt(), navy='#082859', gold='#ffcb24';
+  const {leader}=soldier, {name:weapon,color}=equipped(), navy='#082859', gold='#ffcb24';
   const x=laneX(barrelX(soldier)),y=barrelY(soldier);
   const s=squadScale();
   const step=sin(now*25+i*2)*stride;
@@ -888,6 +901,10 @@ function rifleman(soldier,i,now,flash){
   if(weapon==='ROCKETS'){
     rect(-7,2,14,32,3,grad(-7,0,7,0,'#bd3e12','#ff9140','#932119'),navy,1.7);
     for(const dy of [0,10])rect(-8,dy,16,5,1.5,'#ffc342',navy,1.5);
+  }else if(weapon==='GATLING'){
+    for(const dx of [-6,0,6])rect(dx-2.5,-3,5,25,2,'#7682a5',navy,1.7);
+    rect(-10,3,20,6,2,color,navy,1.5);
+    rect(-10,12,20,7,2,'#428b36',navy,1.5);
   }else if(weapon==='LASER'){
     rect(-5,0,10,28,3,'#052675',navy,1.5);
     rect(-2.5,-2,5,24,2,'#58ffff','#0076ed',1);
@@ -930,12 +947,10 @@ function drawSquad(now){
     const flash=state==='ready'?max(0,1-((now*3+i/troops)%1)*troops):soldier.flash;
     rifleman(soldier,i,now,flash);
   });
-  if(state!=='ready'&&!tactic&&(holding||elapsed<3)){
+  if(state!=='ready'&&elapsed<4){
     local(mid,875,min(1,W/415));
     rect(-193,-17,386,34,17,'#132e56f5','#fff9',2);
-    const hint=holding?'HOLD FOR '+cards[holding<0?0:1].dataset.kind.toUpperCase()
-      :touchSteering?'Drag to steer • Tap a tactic below':'Hold an edge or tap a tactic • '+duration+'s';
-    label(hint,0,1,22,'#fff');
+    label('Catch ? pods • Tap an item to use it',0,1,22,'#fff');
     c.restore();
   }else if(tactic==='overdrive'&&expires-elapsed>2){
     const phase=(duration-expires+elapsed)%3;
@@ -946,11 +961,11 @@ function drawSquad(now){
     for(let i=0;i<16;i++)rect(-60+i*13,-9,10,18,2,i>=heat*16?'#515a77':i>11?'#ff4144':i>7?'#ff8a20':'#ffdb35');
     c.restore();
   }else if(state!=='ready'){
-    const half=87,gun=weaponAt();
+    const half=87,gun=equipped();
     local(mid,875,min(1,W/(half*2+245)));
     rect(-half-111,-18,half*2+222,36,17,'#112c54ed','#fff9',2);
     label(troops+' TROOPS',-half-55,1,20,'#b2ff83');
-    label(gun.name+(weaponLevel?'  LV '+weaponLevel:''),0,1,22,gun.color);
+    label(gun.name+(weaponLevel&&gun!==gatling?'  LV '+weaponLevel:''),0,1,22,gun.color);
     label((100+rate)+'% RATE',half+54,1,20,'#75f4ff');
     for(const d of [-1,1])rect(d*half,-10,2,20,1,'#ffffff52');
     c.restore();
@@ -986,7 +1001,10 @@ function blade(x,y,size,t){
 }
 function tracer(x,y,kind,size=scale){
   local(x,y,size);
-  if(kind==='ROCKETS'){
+  if(kind==='GATLING'){
+    rect(-3,-2,6,31,3,'#bcff42','#288226',1.4);
+    rect(-1,0,2,15,1,'#fff');
+  }else if(kind==='ROCKETS'){
     poly([-5,15,0,48,5,15],grad(0,15,0,45,'#fff7ae','#ff9100','#ff630000'));
     path('M-5 8L-9 20L0 17L9 20L5 8Z','#ff531d','#ad3417',1.6);
     rect(-5,0,10,16,3,'#ffeaaf','#ac3b1a',1.5);
@@ -1180,6 +1198,30 @@ function drawCrate(t){
 }
 let state='ready',elapsed=0,lives=3,target=0,squad=0,stride=0,hitTime=0,spawnDelay=0,sequence=0;
 let shots=[],titans=[],enemies=[],particles=[],impacts=[],supply;
+function podShape(drop,t){
+  const s=clamp(span(drop.y)/530,.72,1.08);
+  return {x:project(drop.x,drop.y),y:drop.y+4*sin(5*t)*s,s};
+}
+function drawPod(drop,t){
+  const {x,y,s}=podShape(drop,t);
+  local(x,y,s);
+  oval(0,40,35,8,'#27105138');
+  oval(0,0,60,60,glow(0,0,60,'#ffffe5','#ffde43a8','#ffca2400'));
+  for(const d of [-1,1]){
+    local(0,0);c.scale(d,1);
+    path('M24 -10L53 -19L46 -3L39 0L45 0L37 11L24 15Z','#fff','#213369',3);
+    path('M28 1L46 -9L43 -4L30 4Z','#56d8ff');
+    c.restore();
+  }
+  const rim=[0,-41,34,-21,34,20,0,40,-34,20,-34,-21];
+  poly(rim,grad(0,-39,0,38,'#ffffb6','#ffcc0e','#ff8e00'),'#42164c',4);
+  poly([0,-32,27,-16,27,15,0,31,-27,15,-27,-16],grad(-12,-28,7,27,'#54f6ff','#5161ff','#a313e6'),'#65236b',2);
+  path('M-23 -9L-23 -14L0 -27L13 -20',null,'#ffffff9c',3);
+  label('?',0,2,49,'#fff','#472078',5);
+  star(27,-23,7+2*sin(t*8),'#fff',t);
+  star(-29,19,5,'#ffffbf',-t);
+  c.restore();
+}
 let charge=0,nextBoss=15,soldiers=[],halfWidth=0;
 const fullCharge=100;
 let troops,rate;
@@ -1260,12 +1302,14 @@ function draw(now) {
   }
   c.globalAlpha=1;
   drawArmy(mobs.slice(front),t);
-  drawEffects();warnBreach();drawSquad(t);
+  drawEffects();
+  if(state==='ready')drawPod({x:.035,y:389},t);
+  else if(pod)drawPod(pod,t);
+  warnBreach();drawSquad(t);
 }
 
 // One continuous run. Positions across the bridge are fractions of its width.
 const keys=new Set();
-let touchSteering=matchMedia('(pointer: coarse)').matches;
 let pointer=null, pointerX=0, startX=0, previous=0, savedAtStart=0, messageTime=0;
 function read(key){
   try{return localStorage.getItem('mobtide.'+key)}catch{return null}
@@ -1375,7 +1419,51 @@ function effects(dt){
   particles=particles.filter(p=>p.life>0);
   impacts=impacts.filter(hit=>elapsed-hit.at<.14);
 }
+const salvoY=row=>630-row*134;
+function drawAirstrike(){
+  const age=duration+elapsed-expires;
+  for(let row=0;row<5;row++){
+    const t=age-(row+1)*.24;
+    if(t<-.24||t>.4)continue;
+    for(let i=-2;i<=2;i++){
+      const y=salvoY(row)+17*sin(i*5+row*2);
+      local(project(i*.18,y),y,scale);
+      if(t<0){
+        oval(0,0,48,21,'#ff41193d','#ff582b',4);
+        oval(0,0,-t*145+6,-t*55+4,null,'#ffed70',3);
+        c.translate(t*i*225,t*1420);
+        c.rotate(-i*.155);
+        poly([-8,-22,-2,-124,9,-22],grad(0,-22,0,-124,'#fff7ab','#ffab17','#ff702400'));
+        path('M-8 -28L-15 -40L0 -35L15 -40L8 -28V-12Q6 -4 0 1Q-6 -4 -8 -12Z','#ff4331','#6d223f',2.5);
+        rect(-8,-28,16,16,3,'#fff5ac');
+      }else{
+        const fade=1-t/.4,r=14+80*Math.sqrt(t/.4);
+        c.globalAlpha=fade;
+        oval(0,0,r,r*.57,'#ff570b42','#fff19b',4);
+        for(let j=0;j<7;j++){
+          const a=j*tau/7+i+row;
+          const x=r*cos(a),y=r*sin(a);
+          poly([x,y,x*.44-5,y*.44+6,x*.44+5,y*.44-6],'#ffbd2e');
+          const size=(25+8*sin(j*8+i))*fade;
+          oval(x*.36,y*.31-r*.23,size,size*1.1,'#ff761a','#cb3a13',2);
+        }
+        oval(0,-r*.25,r*.58,r*.62,glow(0,-r*.25,r*.62,'#fff','#ffe23d','#ff6b1400'));
+        star(0,-r*.25,r*.52*fade,'#fffee2',i+t*5);
+      }
+      c.restore();
+    }
+  }
+}
 function drawEffects(){
+  if(tactic==='airstrike')drawAirstrike();
+  if(tactic==='freeze'){
+    const age=duration+elapsed-expires;
+    const h=clamp(age*2.5,0,1)*lineY();
+    c.fillStyle=grad(0,lineY()-h,0,lineY(),'#54eaff55','#3d9aff12');
+    c.fillRect(0,lineY()-h,W,h);
+    if(age<.4)rect(0,lineY()-h,W,6,2,'#eaffff');
+    for(let i=0;i<34;i++)star((i*241+age*24)%W,(i*173+age*72)%700,3+i%5,'#f0ffff',i+age);
+  }
   if(supply.pulse>0){
     const r=(1-supply.pulse/.4)*laneWidth();
     const x=project(supply.boxX,supply.y),y=supply.y-35;
@@ -1458,76 +1546,105 @@ function launch(){
   burst(titan.x,titan.y,['#fff','#ffdb1e','#00c5ff'],28,1.5);
   note(155,43,.43,.28,0,'triangle');note(400,880,.28,.12);
 }
-function offerTactics(used){
-  if(used){
-    const spent=cards.find(card=>card.dataset.kind===used);
-    spent.dataset.kind=Object.keys(tactics).find(kind=>!cards.some(card=>card.dataset.kind===kind));
-  }else{
-    cards[0].dataset.kind='split';
-    cards[1].dataset.kind='overdrive';
+function setCard(card,kind='',rolling=false){
+  const key=card===cards[0]?'Q':'E',item=tactics[kind];
+  card.dataset.kind=kind;
+  card.className='tactic'+(!item?' empty':rolling?' rolling':'');
+  card.style.setProperty('--fill',0);
+  card.disabled=!item||rolling||!!tactic;
+  if(!item){
+    card.setAttribute('aria-label','Empty item slot ('+key+')');
+    card.innerHTML='<b>?</b><kbd>'+key+'</kbd>';
+    return;
   }
-  tactic='';jammed=false;expires=held=holding=blockedSide=0;
-  cards.forEach((card,i)=>{
-    const t=tactics[card.dataset.kind],key=i?'E':'Q';
-    card.disabled=false;
-    card.className='tactic';
-    card.style.setProperty('--fill',0);
-    card.setAttribute('aria-label',t.name+' ('+key+'), '+t.gain+', '+t.risk+' for '+duration+' seconds');
-    card.innerHTML='<span class="name"><svg viewBox="0 0 24 24"><path d="'+t.icon+'" fill="'+t.color+'" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+t.name+'<kbd>'+key+'</kbd><span class="clock"></span></span>'+
-      '<span class="trade"><span>'+t.gain+'</span><span>'+t.risk+'</span></span>';
-  });
+  card.setAttribute('aria-label',item.name+' ('+key+'), '+item.gain+', '+item.risk);
+  card.innerHTML='<span class="name"><svg viewBox="0 0 24 24"><path d="'+item.icon+'" fill="'+item.color+'" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+item.name+'<kbd>'+key+'</kbd><span class="clock"></span></span>'+
+    '<span class="trade"><span>'+item.gain+'</span><span>'+item.risk+'</span></span>';
 }
-function commit(card){
-  if(state!=='running'||tactic)return;
-  tactic=card.dataset.kind;
-  expires=elapsed+duration;
-  held=holding=0;
-  for(const choice of cards){
-    choice.disabled=true;
-    choice.classList.remove('holding');
-    choice.style.setProperty('--fill',choice===card?1:0);
-  }
-  card.classList.add('chosen');
-  arrangeSquad();
-  announce(tactics[tactic].name.toUpperCase()+'!',.75);
-  burst(squad,lineY()+25,['#fff',tactics[tactic].color,'#ffdb1e'],20,1.2);
-  note(220,740,.2,.1,0,'triangle');note(660,980,.17,.06,.08);
+function resetItems(){
+  tactic='';jammed=false;duration=expires=salvos=0;
+  activeCard=pod=roll=null;
+  bag=[];nextPod=1.3;
+  for(const card of cards)setCard(card);
 }
-function updateTactics(dt,axis){
-  // Touch and pen drags only steer, even when held against a rail.
-  const side=axis||(pointer!==null&&!touchSteering?Math.sign(target):0);
-  if(tactic){
-    const remaining=expires-elapsed;
-    if(remaining<=0){
-      offerTactics(tactic);arrangeSquad();
-      blockedSide=side;
-      return;
-    }
-    const card=cards.find(card=>card.dataset.kind===tactic);
-    card.style.setProperty('--fill',remaining/duration);
-    const clock=card.querySelector('.clock'),seconds=Math.ceil(remaining)+'s';
-    if(clock.textContent!==seconds)clock.textContent=seconds;
-    const cooling=tactic==='overdrive'&&(duration-remaining)%3>=2;
-    if(cooling!==jammed){
-      jammed=cooling;
-      if(jammed)note(430,75,.3,.12,0,'triangle');
-      else note(370,940,.14,.09);
+function movePod(dt){
+  if(roll){
+    // Resolve the shuffle on game time so pause and replay cannot leak a reward.
+    const frame=floor((elapsed-roll.start)/.08);
+    if(frame===roll.frame)return;
+    roll.frame=frame;
+    if(frame<itemKinds.length){
+      setCard(roll.card,itemKinds[frame],true);
+      note(430+frame*70,540+frame*70,.055,.035);
+    }else{
+      if(!bag.length)bag=itemKinds.slice();
+      const kind=bag.splice(floor(Math.random()*bag.length),1)[0];
+      setCard(roll.card,kind);
+      announce(tactics[kind].name.toUpperCase()+' READY',.85);
+      note(820,1320,.2,.08);
+      roll=null;
     }
     return;
   }
-  if(blockedSide&&blockedSide===side&&(axis||target===squadLimit(side)))return;
-  blockedSide=0;
-  const edge=side&&abs(squad-squadLimit(side))<.012?side:0;
-  if(edge!==holding){
-    held=0;holding=edge;
-    for(const card of cards){card.style.setProperty('--fill',0);card.classList.remove('holding')}
+  const card=cards.find(slot=>!slot.dataset.kind);
+  if(!card)return;
+  if(!pod&&elapsed>=nextPod){
+    // Keep the pod between the slow steel crate and its gate.
+    let x=0;
+    if(supply.armored&&supply.y<600)x=-Math.sign(supply.boxX)*.04;
+    else if(elapsed>=2)x=(Math.random()<.5?-1:1)*rand(.16,.32);
+    pod={x,y:112};
+    nextPod=elapsed+6;
   }
-  if(!holding)return;
-  const card=cards[holding<0?0:1];
-  held+=dt;
-  card.classList.add('holding');
-  card.style.setProperty('--fill',min(1,held/holdTime));
-  if(held>=holdTime)commit(card);
+  if(!pod)return;
+  pod.y+=dt*194;
+  const {x,y,s}=podShape(pod,elapsed),unit=squadScale();
+  if(soldiers.some(man=>{
+    const dy=abs(barrelY(man)+35*unit-y)-37*unit;
+    return dy<=41*s&&abs(laneX(barrelX(man))-16*unit-x)<=22*unit+(dy<=16*s?53:34)*s;
+  })){
+    burst(pod.x,pod.y,['#ffdb1e','#fff','#a758ff','#36f9ff'],20,1.2);
+    roll={card,start:elapsed};
+    pod=null;
+  }else if(pod.y>950)pod=null;
+}
+function useItem(card){
+  if(state!=='running'||card.disabled||!card.dataset.kind||tactic)return;
+  activeCard=card;
+  tactic=card.dataset.kind;
+  const item=tactics[tactic];
+  duration=item.seconds||8;
+  expires=elapsed+duration;
+  salvos=0;
+  for(const slot of cards)slot.disabled=true;
+  card.classList.add('chosen');
+  card.style.setProperty('--fill',1);
+  if(changesSquad())arrangeSquad();
+  announce(item.name.toUpperCase()+'!',.75);
+  burst(squad,lineY()+25,['#fff',item.color,'#ffdb1e'],20,1.2);
+  note(220,740,.2,.1,0,'triangle');note(660,980,.17,.06,.08);
+}
+function updateTactics(){
+  if(!tactic)return;
+  const remaining=expires-elapsed;
+  if(remaining<=0){
+    const regroup=changesSquad();
+    tactic='';jammed=false;
+    setCard(activeCard);
+    activeCard=null;
+    for(const slot of cards)slot.disabled=!slot.dataset.kind||slot===roll?.card;
+    if(regroup)arrangeSquad();
+    return;
+  }
+  activeCard.style.setProperty('--fill',remaining/duration);
+  const clock=activeCard.querySelector('.clock'),seconds=Math.ceil(remaining)+'s';
+  if(clock.textContent!==seconds)clock.textContent=seconds;
+  const cooling=tactic==='overdrive'&&(duration-remaining)%3>=2;
+  if(cooling!==jammed){
+    jammed=cooling;
+    if(jammed)note(430,75,.3,.12,0,'triangle');
+    else note(370,940,.14,.09);
+  }
 }
 function spawn(){
   const level=wave();
@@ -1564,7 +1681,7 @@ function spawn(){
   spawnDelay+=max(.46,.96-.055*(level-1))+(surge ? .1:0);
 }
 function events(dt){
-  spawnDelay-=dt;
+  if(tactic!=='freeze')spawnDelay-=dt;
   if(spawnDelay<=0)spawn();
   if(elapsed>=nextBoss){
     const side=(nextBoss-15)%40?-1:1;
@@ -1657,11 +1774,12 @@ function hitCrate(shot){
 }
 function shotInterval(){
   const speed=tactic==='split'?1.35:tactic==='overdrive'?3:1;
-  return weaponAt().interval/((1+rate/100)*speed);
+  return equipped().interval/((1+rate/100)*speed);
 }
 function fire(soldier){
-  const gun=weaponAt();
-  const damage=gun.damage+max(0,weaponLevel-(arsenal.length-1))+(tactic==='lance'?2:0);
+  const gun=equipped();
+  const damage=tactic==='gatling'?1+floor(weaponLevel/3)
+    :gun.damage+max(0,weaponLevel-(arsenal.length-1))+(tactic==='lance'?2:0);
   soldier.flash=1;
   for(const dx of gun.name==='TWIN'?[-4,4]:[0]){
     shots.push({x:barrelX(soldier)+dx*squadScale()/laneWidth(),y:barrelY(soldier),gun,tactic,
@@ -1675,7 +1793,7 @@ function aim(dt){
   const move=clamp((target-squad)*(1-Math.exp(-25*dt)),-dt*2.4,dt*2.4);
   squad+=move;
   stride=min(1,abs(move)/dt);
-  updateTactics(dt,axis);
+  updateTactics();
   for(let i=0;i<troops;i++){
     const soldier=soldiers[i];
     soldier.flash=max(0,soldier.flash-dt*12);
@@ -1684,15 +1802,14 @@ function aim(dt){
     if(soldier.delay>0)continue;
     soldier.delay+=shotInterval();
     fire(soldier);
-    if(i<(tactic==='overdrive'?1:3))note(weaponAt().tone,88,.065,.035,0,'triangle');
+    if(i<(tactic==='overdrive'||tactic==='gatling'?1:3))note(equipped().tone,88,.065,.035,0,'triangle');
   }
 }
 let lastHit=0;
 function strike(e,f){
-  const big=f.type===TITAN;
   const damage=min(f.hp,e.hp);
   e.hp-=damage;f.hp-=damage;
-  if(!big&&charge<fullCharge)setCharge(charge+1);
+  if(f.type!==TITAN&&!f.bomb&&charge<fullCharge)setCharge(charge+1);
   burst(e.x,e.y-17,['#ff5545','#fff','#1595ff','#ffdb1e'],e.hp?3:6);
   if((e.type===KING||e.type===GUARD)&&e.hp>0&&e.hp<=e.maxHp/2&&!e.charging){
     e.charging=true;e.speed=e.type===KING?1.34:1.58;
@@ -1793,13 +1910,24 @@ function advanceTitans(dt){
   titans=titans.filter(f=>f.hp>0&&f.y>-15);
 }
 const enemySpeed=()=>min(245,96+elapsed*1.65);
+function bombBridge(){
+  if(salvos>=5||duration+elapsed-expires<(salvos+1)*.24)return;
+  const front=salvoY(salvos++)-67;
+  for(const e of enemies){
+    if(e.y<max(20,front)||e.bombed===expires||e.hp<=0)continue;
+    e.bombed=expires;
+    strike(e,{hp:6+weaponLevel,bomb:true});
+  }
+  note(150,38,.21,.13,0,'triangle');
+}
 function fight(dt){
   const speed=enemySpeed();
   const pulse=supply.pulse>0;
   if(pulse)supply.pulse-=dt;
   for(const e of enemies){
     if(pulse&&e.y>0)e.y-=dt*e.y*2.2;
-    else e.y+=dt*e.speed*speed;
+    else if(tactic!=='freeze')e.y+=dt*e.speed*speed;
+    if(tactic==='freeze')continue;
     if(e.type===WEAVER)e.x=clamp(e.x+dt*.68*cos(elapsed*4+e.phase),-.43,.43);
     if(e.type===CAPTAIN&&!e.called&&e.y>=180){
       e.called=true;
@@ -1812,7 +1940,8 @@ function fight(dt){
       note(245,490,.2,.09,0,'sawtooth');
     }
   }
-  spread(enemies,dt);
+  if(tactic!=='freeze')spread(enemies,dt);
+  if(tactic==='airstrike')bombBridge();
   advanceShots(dt);
   advanceTitans(dt);
   for(const e of enemies){
@@ -1841,7 +1970,7 @@ function update(dt){
   }
   if(messageTime>0&&(messageTime-=dt)<=0)$('message').hidden=true;
   hitTime=max(0,hitTime-dt);events(dt);
-  aim(dt);moveSupply(dt);fight(dt);effects(dt);
+  aim(dt);moveSupply(dt);movePod(dt);fight(dt);effects(dt);
 }
 function mode(next){
   state=next;
@@ -1872,7 +2001,7 @@ function begin(){
   fading=null;
   if(coast!==0){coast=0;cacheScene()}
   savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;
-  offerTactics();
+  resetItems();
   formation();
   setCharge(0);nextBoss=15;
   spawnDelay=1.25;sequence=0;particles=[];impacts=[];messageTime=0;lastHit=0;
@@ -1894,7 +2023,7 @@ function pause(){
 }
 $('sound').onclick=toggleSound;
 $('play').onclick=begin;
-for(const card of cards)card.onclick=()=>commit(card);
+for(const card of cards)card.onclick=()=>useItem(card);
 $('launch').onclick=launch;
 // Native clicks can fire after a long press or disappear while another finger steers.
 for(const button of [...cards,$('launch')]){
@@ -1925,7 +2054,6 @@ function steer(e){
 }
 field.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
-  touchSteering=e.pointerType!=='mouse';
   if(state==='ready')begin();
   field.setPointerCapture(e.pointerId);
   pointer=e.pointerId;pointerX=e.clientX;
@@ -1949,7 +2077,7 @@ addEventListener('keydown',e=>{
     return;
   }
   if(e.repeat)return;
-  if(code==='KeyQ'||code==='KeyE')commit(cards[code==='KeyQ'?0:1]);
+  if(code==='KeyQ'||code==='KeyE')useItem(cards[code==='KeyQ'?0:1]);
   if(code==='KeyM')toggleSound();
   if(code==='KeyP'||code==='Escape')pause();
   if(code==='Space'&&state==='running'){e.preventDefault();launch();return}

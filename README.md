@@ -10,7 +10,8 @@ Defend the blue line for as long as you can. Three breaches end the run. Every r
 | --- | --- |
 | Start or retry | Play, Play Again, or Enter |
 | Move the squad | Move the mouse, drag, press A/D, or use the arrow keys |
-| Choose a tactic | Tap its button or press Q or E |
+| Collect a mystery item | Steer any soldier into a winged ? pod |
+| Use a saved item | Tap its slot or press Q for left or E for right |
 | Launch a charged Titan | Tap Launch in the middle or press Space |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle sound | Speaker button or M |
@@ -26,19 +27,22 @@ The server checks each time against a single-use start recorded before play. Thi
 
 The hosted page uses the same [Google Analytics script](https://davidhu.io/analytics.js) as the other games on davidhu.io. The offline file and local development build omit analytics.
 
-## Squad tactics
+## Mystery items
 
-Every run opens with Split on the left and Overdrive on the right. Choose either tactic when you need it or stay in your normal formation. Each choice locks you in for eight seconds. When the timer runs out, the squad regroups and a different tactic replaces the one you used.
+Each run starts with two empty slots. Catch the first winged **?** pod in the middle of the bridge. More arrive about every six seconds while you have room. Each set of six pickups gives you all six items in random order.
 
-On touchscreens, hold either edge as long as you like. You can steer with one thumb and tap a tactic or Launch with the other. Swipes and long presses on the buttons are ignored.
+Save an item as long as you like during the run. Use it once and its slot opens when the timer ends. Only one item can run at a time. Titan charges separately and can launch during any effect, including a jam.
 
-With a mouse button or movement key held down, staying against an edge for 0.65 seconds also selects that side's tactic.
+Steering against a rail never spends an item. On a touchscreen, steer with one thumb and tap a slot with the other. Swipes and long presses on the buttons are ignored.
 
-| Tactic | Advantage | Risk |
+| Item | Duration | Effect |
 | --- | --- | --- |
-| Split | Two groups cover both flanks and fire 35% faster | Enemies can slip through the gap between them |
-| Lance | Each round pierces for two extra damage in a tight column | You have to aim precisely to catch enemies on both sides |
-| Overdrive | Three bursts at triple fire rate, each lasting two seconds | Guns jam for one second between bursts. Save a charged Titan to cover a jam |
+| Gatling | 4s | Swap to rapid-fire guns. Your current weapon returns afterward, including any upgrades collected during the burst. |
+| Freeze | 3s | Stop enemies in place while the squad keeps firing. Gates and crates keep moving. |
+| Airstrike | One pass | Bomb the bridge in five rows from the blue line outward. Bombs hit enemies only. |
+| Split | 8s | Cover both flanks and fire 35% faster. Enemies can slip through the gap. |
+| Lance | 8s | Each round pierces for two extra damage in a tight column. Aim precisely to cover both sides. |
+| Overdrive | 8s | Fire three two-second bursts at triple speed with a one-second jam between bursts. |
 
 A red marker flags the next enemy within a second of crossing. Watch for a tight shield column followed by a wide line and a rush down both rails.
 
@@ -48,7 +52,7 @@ Supplies arrive at the start of a run and every 12 seconds after that. You can c
 
 - **Gate** — Touch any part of the gate with any soldier to collect its reward once. The PASS sign turns yellow when a soldier is lined up. You can still catch the gate with the back row after it passes the blue line. Bullets pass straight through.
 - **Gold crate** — Shoot it for troops or fire rate. Higher damage breaks it faster.
-- **Steel crate** — Land 150 shots for Twin or Saw, 300 for Rockets, Laser or Tesla, and 600 for Nova and its later levels. Each projectile counts once, regardless of damage. These pairs take about 9.5 seconds to reach the blue line. Breaking the crate upgrades the whole squad and pushes enemies back. Save Overdrive for the crate and use Titan to defend the other side.
+- **Steel crate** — Land 150 shots for Twin or Saw, 300 for Rockets, Laser or Tesla, and 600 for Nova and its later levels. Each projectile counts once, regardless of damage. These pairs take about 9.5 seconds to reach the blue line. Breaking the crate upgrades the whole squad and pushes enemies back. Save Gatling or Overdrive for the crate and use Titan to defend the other side.
 - **Red DODGE gate** — Starting at 18 seconds, these can appear between ordinary supply drops. If any soldier touches one, lose one soldier or ten percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
 
 Crates expire at the blue line. If you miss a steel crate, the next weapon offer is still for the same upgrade.
@@ -94,3 +98,7 @@ npx --yes wrangler@4.173.1 dev --local --assets dist
 ```
 
 [Deploy Mob Tide](.github/workflows/deploy.yml) runs on pushes to `main` or by manual dispatch on `main`. It deploys the Cloudflare Worker at `mob-tide.davidhu.workers.dev` using the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. A SQLite-backed Durable Object keeps the global standings. Once the Worker deploys, GitHub Pages publishes only the game and font license. The Pages publishing source is GitHub Actions.
+
+### Start a fresh leaderboard
+
+In [worker.js](worker.js), change `env.SCORES.getByName('global')` to an unused name such as `env.SCORES.getByName('season-2')` and push to `main`. The new board starts empty. Reusing the old name restores the old standings. Browser bests stay local. Runs started before the switch can only save locally when they finish on the new board.
