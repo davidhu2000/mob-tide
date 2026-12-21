@@ -12,7 +12,11 @@ Defend the blue line for as long as you can. Three breaches end the run. Your be
 | Pause or resume | Pause button, Escape, or P |
 | Toggle sound | Speaker button or M |
 
-The cannon fires automatically. Line up the two rows of gates to multiply your crowd twice. Break a crate to get six seconds of rapid or triple fire. Hits charge your Titan, who grows stronger with each gate.
+The cannon fires soldiers automatically. Gates rush toward you and swerve between lanes. Land three direct hits before a gate reaches the cannon. Each hit lights one lamp. The third soldier and everyone who follows through that gate multiply. Copies can chain through other open gates, but only soldiers from the cannon can light the lamps.
+
+Red flashing lights mean the gate is about to pass. A missed gate drops enemies into its lane. Miss a ×5 and you have five red soldiers to stop before they reach the blue line.
+
+Break a crate for six seconds of rapid or triple fire. Hits on enemy troops charge your Titan, who opens a gate in one hit and grows stronger with each crossing.
 
 Every 20 seconds the scenery changes and the fight continues. Watch for sprinters, shield carriers, and kings that charge at half health. Later encounters add escorts, flanking attacks, and twin kings.
 
