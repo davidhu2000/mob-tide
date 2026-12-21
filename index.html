@@ -166,7 +166,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   <div id="shade" hidden>
     <section id="panel" role="dialog" aria-modal="true" aria-labelledby="title">
       <h1 id="title">PAUSED</h1>
-      <div id="help">Drag or use A/D to steer. Touch gates and shoot crates for permanent upgrades.<br><br>Tap a tactic, press Q or E, or hold an edge to commit for 8 seconds.<br><br>Split covers two flanks. Lance pierces a narrow column. Overdrive jams after each 2s burst. Launch Titan with Space even during a jam.</div>
+      <div id="help">Drag or use A/D to steer. Touch gates and shoot crates for upgrades that last until the run ends.<br><br>Tap a tactic, press Q or E, or hold an edge to commit for 8 seconds.<br><br>Split covers two flanks. Lance pierces a narrow column. Overdrive jams after each 2s burst. Launch Titan with Space even during a jam.</div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span>LEADERBOARD ›</span></button>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
@@ -1078,26 +1078,21 @@ function drawCrate(t){
 }
 let state='ready',elapsed=0,lives=3,target=0,squad=0,stride=0,hitTime=0,spawnDelay=0,sequence=0;
 let shots=[],titans=[],enemies=[],particles=[],supply;
-let charge=0,nextBoss=15,soldiers=[],halfWidth=0,activeWeapons=[],pressure=0;
-const weapons=['ROCKETS','LASER','TWIN'];
-const levels=Object.fromEntries(weapons.map(key=>[key,max(0,parseInt(read(key),10)||0)]));
-let troops=Number(read('troops'));
-if(!squadRows[troops])troops=3;
-let rate=15*clamp(floor(Number(read('rate'))/15)||0,0,maxRate/15);
-let fullCharge=100;
+let charge=0,nextBoss=15,soldiers=[],halfWidth=0,activeWeapons=[];
+const weapons=['ROCKETS','LASER','TWIN'],fullCharge=100;
+let troops,rate,levels;
 function runner(x,y,type,rng=rand){
   const size=[0,1.46,.94,2.38,2.16][type]||rng(.92,1.1);
-  const hp=type===KING?floor((40+pressure*12+elapsed*.62)*(coast===3 ? .7:1))
-    :type===GUARD?5+pressure*2+wave()-1:type===TITAN?38:1;
+  const hp=type===KING?floor((40+elapsed*.62)*(coast===3 ? .7:1))
+    :type===GUARD?4+wave():type===TITAN?38:1;
   const speed=[0,.86,1.62,.76,.76][type]||rng(.94,1.06);
   return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed};
 }
 function formation(preview=false){
   enemies=[];shots=[];titans=[];soldiers=[];
+  troops=3;rate=0;
+  levels=Object.fromEntries(weapons.map(key=>[key,0]));
   arrangeSquad();
-  // Set the opening difficulty once. Pickups during this run retain their full benefit.
-  pressure=floor((troops-3)/4+rate/30+activeWeapons.length/2);
-  fullCharge=100+pressure*20;
   const rng=seeded(133);
   supply=nextSupply(0);
   if(preview)Object.assign(supply,{x:-.216,y:521,width:.342});
@@ -1106,7 +1101,7 @@ function formation(preview=false){
     ranks.forEach((rank,row)=>{
       for(let i=0;i<rank;i++){
         const x=cx+(i-(rank-1)/2)*.055+rng(-.011,.011)+.028*sin(row*1.55);
-        const guard=i===0&&((cx>0&&row===0)||(!preview&&pressure>=3&&row===2));
+        const guard=i===0&&cx>0&&row===0;
         enemies.push(runner(x,front-row*23+rng(-9,9)-(preview?0:90),guard?GUARD:RED,rng));
       }
     });
@@ -1399,7 +1394,7 @@ function updateTactics(dt,axis){
   if(held>=holdTime)commit(card);
 }
 function spawn(){
-  const level=wave()+pressure;
+  const level=wave();
   const side=sequence%2===0?1:-1;
   // Alternate flanks, a shield column and a wide front before the rail rush.
   const pattern=sequence%5,column=pattern===2,wall=pattern===3,surge=pattern===4;
@@ -1436,7 +1431,7 @@ function events(dt){
     if(coast===1){
       for(const d of [-1,1])enemies.push(runner(x+d*.102,-20,GUARD));
     }
-    const flank=coast===2?10:4+pressure;
+    const flank=coast===2?10:4;
     for(let i=0;i<flank;i++)enemies.push(runner(-x+rand(-.12,.12),-i*32,DASH));
     if(coast===3)enemies.push(runner(-x,0,KING));
     announce(['TIDE KING!','ROYAL GUARD!','FIRE RUSH!','TWIN KINGS!'][coast]);
@@ -1447,14 +1442,11 @@ function events(dt){
 function collect(kind,x,y){
   if(kind==='TROOPS'){
     troops+=2;
-    store('troops',troops);
     arrangeSquad();
   }else if(kind==='RATE'){
     rate+=15;
-    store('rate',rate);
   }else{
     levels[kind]++;
-    store(kind,levels[kind]);
     if(levels[kind]===1)arrangeSquad();
   }
   burst(x,y,['#ffdb1e','#fff',(palettes[kind]||palettes.WEAPON)[0]],26,1.45);
@@ -1472,7 +1464,7 @@ function rewards(index){
 }
 function nextSupply(index){
   const side=index%2?1:-1,lane=side*.33;
-  const hp=8+2*pressure+min(24,2*(wave()-1));
+  const hp=8+min(24,2*(wave()-1));
   return {index,lane,x:lane,boxX:-side*(index?rand(.25,.31):.304),y:supplyStart,width:index?rand(.21,.26):.24,
     drift:index?-side*rand(.045,.12):0,...rewards(index),hp,maxHp:hp,flash:0};
 }
@@ -1619,7 +1611,7 @@ function advanceTitans(dt){
   }
   titans=titans.filter(f=>f.hp>0&&f.y>-15);
 }
-const enemySpeed=()=>min(245,96+pressure*6+elapsed*1.65);
+const enemySpeed=()=>min(245,96+elapsed*1.65);
 function fight(dt){
   const speed=enemySpeed();
   for(const e of enemies)e.y+=dt*e.speed*speed;
