@@ -28,7 +28,7 @@ The hosted page uses the same [Google Analytics script](https://davidhu.io/analy
 
 ## Squad tactics
 
-Choose either tactic when you need it or stay in your normal formation. Each choice locks you in for eight seconds. When the timer runs out, the squad regroups and a different tactic replaces the one you used. A quick sweep or mouse hover at the edge won't commit you.
+Every run opens with Split on the left and Overdrive on the right. Choose either tactic when you need it or stay in your normal formation. Each choice locks you in for eight seconds. When the timer runs out, the squad regroups and a different tactic replaces the one you used. A quick sweep or mouse hover at the edge won't commit you.
 
 | Tactic | Advantage | Risk |
 | --- | --- | --- |

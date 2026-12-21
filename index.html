@@ -155,13 +155,13 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <div id="tip"><svg viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13H35M10 6 3 13 10 20M28 6 35 13 28 20"/></svg>Drag to move<i></i>Pass gates<i></i>Shoot crates</div>
   </div>
   <div id="orders" hidden>
-    <button id="left" class="tactic" data-kind="split"></button>
+    <button id="left" class="tactic"></button>
     <button id="launch" disabled aria-label="Launch Titan (Space)">
       <span class="fill"><span id="charge"></span></span>
     <svg viewBox="0 0 42 40" stroke="#112b50" stroke-width="2.5" stroke-linejoin="round"><path d="M6 33V18Q6 3 21 3Q36 3 36 18V33L25 37V28L32 22L21 24L10 22L17 28V37Z" fill="#ffcc24"/><path d="M10 18L1 8L2 20L10 26ZM32 18L41 8L40 20L32 26Z" fill="white"/><path d="M16 2H26L23 28L21 32L19 28Z" fill="#ffec70"/></svg>
       <span id="power">TITAN</span><kbd>SPACE</kbd>
     </button>
-    <button id="right" class="tactic" data-kind="overdrive"></button>
+    <button id="right" class="tactic"></button>
   </div>
   <div id="shade" hidden>
     <section id="panel" role="dialog" aria-modal="true" aria-labelledby="title">
@@ -1324,13 +1324,15 @@ function launch(){
   burst(titan.x,titan.y,['#fff','#ffdb1e','#00c5ff'],28,1.5);
   note(155,43,.43,.28,0,'triangle');note(400,880,.28,.12);
 }
-function offerTactics(){
-  // Replace the spent tactic. A retry without a pick also gets a fresh option.
-  if(tactic||(state!=='ready'&&!expires)){
-    const spent=cards.find(card=>card.dataset.kind===tactic) || cards[0];
+function offerTactics(used){
+  if(used){
+    const spent=cards.find(card=>card.dataset.kind===used);
     spent.dataset.kind=Object.keys(tactics).find(kind=>!cards.some(card=>card.dataset.kind===kind));
+  }else{
+    cards[0].dataset.kind='split';
+    cards[1].dataset.kind='overdrive';
   }
-  tactic='';jammed=false;held=holding=blockedSide=0;
+  tactic='';jammed=false;expires=held=holding=blockedSide=0;
   cards.forEach((card,i)=>{
     const t=tactics[card.dataset.kind],key=i?'E':'Q';
     card.disabled=false;
@@ -1362,7 +1364,7 @@ function updateTactics(dt,axis){
   if(tactic){
     const remaining=expires-elapsed;
     if(remaining<=0){
-      offerTactics();arrangeSquad();
+      offerTactics(tactic);arrangeSquad();
       blockedSide=side;
       return;
     }
@@ -1665,7 +1667,7 @@ function begin(){
   fading=null;
   if(coast!==0){coast=0;cacheScene()}
   savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;
-  offerTactics();expires=0;
+  offerTactics();
   formation();
   setCharge(0);nextBoss=15;
   spawnDelay=1.25;sequence=0;particles=[];messageTime=0;lastHit=0;
