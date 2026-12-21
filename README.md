@@ -12,13 +12,24 @@ Defend the blue line for as long as you can. Three breaches end the run. Your be
 | Pause or resume | Pause button, Escape, or P |
 | Toggle sound | Speaker button or M |
 
-Your three soldiers fire straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
+Start with three soldiers firing straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
 
-Land three direct shots on a moving gate before it reaches the blue line. Each hit lights one lamp. The third round and subsequent shots through the gate multiply into parallel streams. Copies can chain through other open gates, but only direct shots can light the lamps.
+Each approaching pair offers two rewards. You can collect both by breaking the crate first, then moving into the gate's lane.
 
-Red flashing lights mean the gate is about to pass. A missed gate drops enemies into its lane. Miss a ×5 and you have five red soldiers to stop before they reach the blue line.
+- **Gate** — Line up your gold-striped leader with the opening. The PASS sign turns yellow when you're lined up. Stay there until the gate reaches the blue line. Bullets pass straight through.
+- **Crate** — Shoot the gold crate until its health reaches zero. You get the reward immediately. An intact crate that reaches the blue line expires.
 
-Break a crate for six seconds of rapid fire or synchronized three-rifle volleys. Hits on enemy troops charge your Titan, who opens a gate in one hit and grows stronger with each crossing.
+Both offer the same kinds of upgrades. Troops and speed stack for the rest of the run. A weapon replaces the whole squad's current weapon until you pick up another. All upgrades reset on retry.
+
+| Reward | Effect |
+| --- | --- |
+| +2 troops | Two more soldiers join and fire, up to nine total |
+| +15% fire rate | Increase firing frequency and projectile speed by 15% of base, up to 160% |
+| Twin | Fire two parallel rounds from each gun |
+| Laser | Pierce up to three points of enemy health per shot |
+| Rockets | Hit a target for two damage and blast nearby enemies for one each |
+
+Hitting enemies charges your Titan. Launch it to clear a path through the crowd.
 
 A new wave starts every 10 seconds. Regular enemy groups start at 18 soldiers and grow by three each wave. Reinforcements arrive faster, with larger surges every sixth group. The scenery changes every 20 seconds. Watch for sprinters, shield carriers, and kings that charge at half health. Later encounters add escorts, flanking attacks, and twin kings.
 
