@@ -10,7 +10,7 @@ Defend the blue line for as long as you can. Three breaches end the run. Every r
 | --- | --- |
 | Start or retry | Play, Play Again, or Enter |
 | Move the squad | Move the mouse, drag, press A/D, or use the arrow keys |
-| Choose a tactic | Tap its button, press Q or E, or hold against the matching edge for 0.65 seconds |
+| Choose a tactic | Tap its button or press Q or E |
 | Launch a charged Titan | Tap Launch in the middle or press Space |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle sound | Speaker button or M |
@@ -28,7 +28,11 @@ The hosted page uses the same [Google Analytics script](https://davidhu.io/analy
 
 ## Squad tactics
 
-Every run opens with Split on the left and Overdrive on the right. Choose either tactic when you need it or stay in your normal formation. Each choice locks you in for eight seconds. When the timer runs out, the squad regroups and a different tactic replaces the one you used. A quick sweep or mouse hover at the edge won't commit you.
+Every run opens with Split on the left and Overdrive on the right. Choose either tactic when you need it or stay in your normal formation. Each choice locks you in for eight seconds. When the timer runs out, the squad regroups and a different tactic replaces the one you used.
+
+On touchscreens, hold either edge as long as you like. You can steer with one thumb and tap a tactic or Launch with the other. Swipes and long presses on the buttons are ignored.
+
+With a mouse button or movement key held down, staying against an edge for 0.65 seconds also selects that side's tactic.
 
 | Tactic | Advantage | Risk |
 | --- | --- | --- |

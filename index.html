@@ -127,7 +127,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 </head>
 <body>
 <main id="game" aria-label="Mob Tide endless survival">
-  <canvas id="field" aria-label="Move with the mouse, touch, A and D, or arrow keys. Hold a side or use Q or E to choose a tactic. Touch gates and shoot crates for upgrades. Stop enemies at the blue line."></canvas>
+  <canvas id="field" aria-label="Move with the mouse, touch, A and D, or arrow keys. Tap a tactic button or use Q or E. Touch gates and shoot crates for upgrades. Stop enemies at the blue line."></canvas>
   <canvas id="brand" aria-label="Mob Tide"></canvas>
   <svg width="0" height="0" style="position:absolute"><defs>
     <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6671"/><stop offset=".43" stop-color="#ff3d53"/><stop offset="1" stop-color="#ec152f"/></linearGradient>
@@ -166,7 +166,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   <div id="shade" hidden>
     <section id="panel" role="dialog" aria-modal="true" aria-labelledby="title">
       <h1 id="title">PAUSED</h1>
-      <div id="help">Drag or use A/D to steer. Touch gates and shoot crates for upgrades that last until the run ends.<br><br>Tap a tactic, press Q or E, or hold an edge to commit for 8 seconds.<br><br>Split covers two flanks. Lance pierces a narrow column. Overdrive jams after each 2s burst. Launch Titan with Space even during a jam.</div>
+      <div id="help">Drag or use A/D to steer. Touch gates and shoot crates for upgrades that last until the run ends.<br><br>Tap a tactic or press Q or E. Each choice lasts 8 seconds.<br><br>Split covers both flanks. Lance pierces a narrow column. Overdrive jams after each 2s burst. Tap Launch or press Space to send Titan, even during a jam.</div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span>LEADERBOARD ›</span></button>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
@@ -591,7 +591,7 @@ function defense(){
   strip(-.482,.482,y,y+24,'#287ce7');
   for(let i=-10;i<10;i++)strip(i*.047,i*.047+.022,y+4,y+20,'#c2f4ff');
   strip(-.481,.481,y+24,1010,'#f1bf7427');
-  if(state==='running'&&!tactic){
+  if(state==='running'&&!tactic&&!touchSteering){
     for(const side of [-1,1]){
       local(project(side*.443,y),y+75,scale);
       c.scale(side,1);
@@ -873,7 +873,8 @@ function drawSquad(now){
   if(state!=='ready'&&!tactic&&(holding||elapsed<3)){
     local(mid,875,min(1,W/415));
     rect(-193,-17,386,34,17,'#132e56f5','#fff9',2);
-    const hint=holding?'HOLD FOR '+cards[holding<0?0:1].dataset.kind.toUpperCase():'Hold an edge or tap a tactic • '+duration+'s';
+    const hint=holding?'HOLD FOR '+cards[holding<0?0:1].dataset.kind.toUpperCase()
+      :touchSteering?'Drag to steer • Tap a tactic below':'Hold an edge or tap a tactic • '+duration+'s';
     label(hint,0,1,22,'#fff');
     c.restore();
   }else if(tactic==='overdrive'&&expires-elapsed>2){
@@ -1163,6 +1164,7 @@ function draw(now) {
 
 // One continuous run. Positions across the bridge are fractions of its width.
 const keys=new Set();
+let touchSteering=matchMedia('(pointer: coarse)').matches;
 let pointer=null, pointerX=0, startX=0, previous=0, savedAtStart=0, messageTime=0;
 function read(key){
   try{return localStorage.getItem('mobtide.'+key)}catch{return null}
@@ -1362,7 +1364,8 @@ function commit(card){
   note(220,740,.2,.1,0,'triangle');note(660,980,.17,.06,.08);
 }
 function updateTactics(dt,axis){
-  const side=axis||(pointer===null?0:Math.sign(target));
+  // Touch and pen drags only steer, even when held against a rail.
+  const side=axis||(pointer!==null&&!touchSteering?Math.sign(target):0);
   if(tactic){
     const remaining=expires-elapsed;
     if(remaining<=0){
@@ -1382,7 +1385,6 @@ function updateTactics(dt,axis){
     }
     return;
   }
-  // Only a held input against a rail commits. Hovering or sweeping past is safe.
   if(blockedSide&&blockedSide===side&&(axis||target===squadLimit(side)))return;
   blockedSide=0;
   const edge=side&&abs(squad-squadLimit(side))<.012?side:0;
@@ -1693,6 +1695,25 @@ $('sound').onclick=toggleSound;
 $('play').onclick=begin;
 for(const card of cards)card.onclick=()=>commit(card);
 $('launch').onclick=launch;
+// Native clicks can fire after a long press or disappear while another finger steers.
+for(const button of [...cards,$('launch')]){
+  let tap;
+  button.addEventListener('touchstart',e=>{
+    e.preventDefault();
+    tap=button.disabled||e.targetTouches.length>1?null:e;
+  },{passive:false});
+  button.ontouchmove=button.ontouchend=e=>{
+    if(!tap)return;
+    const start=tap.changedTouches[0],finger=e.changedTouches[0];
+    if(finger.identifier!==start.identifier||Math.hypot(finger.clientX-start.clientX,finger.clientY-start.clientY)>12){
+      tap=null;
+    }else if(e.type==='touchend'){
+      if(e.timeStamp-tap.timeStamp<500&&button.contains(document.elementFromPoint(finger.clientX,finger.clientY)))button.click();
+      tap=null;
+    }
+  };
+  button.ontouchcancel=()=>{tap=null};
+}
 $('pause').onclick=pause;
 $('restart').onclick=begin;
 $('resume').onclick=()=>state==='over'?begin():pause();
@@ -1703,6 +1724,7 @@ function steer(e){
 }
 field.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
+  touchSteering=e.pointerType!=='mouse';
   if(state==='ready')begin();
   field.setPointerCapture(e.pointerId);
   pointer=e.pointerId;pointerX=e.clientX;
