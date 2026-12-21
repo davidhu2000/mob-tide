@@ -44,16 +44,20 @@ A red marker flags the next enemy within a second of crossing. Watch for a tight
 
 ## Upgrades
 
-A gate and a crate arrive at the start of a run and every 12 seconds after that. You can collect both by breaking the crate first, then sliding into the gate.
+Supplies arrive at the start of a run and every 12 seconds after that. You can collect both rewards by breaking the crate first, then sliding into the gate.
 
 - **Gate** — Touch any part of the gate with any soldier to collect its reward once. The PASS sign turns yellow when a soldier is lined up. You can still catch the gate with the back row after it passes the blue line. Bullets pass straight through.
-- **Crate** — Shoot the gold crate until its health reaches zero. You get the reward immediately. An intact crate that reaches the blue line expires.
+- **Gold crate** — Shoot it for troops or fire rate. Higher damage breaks it faster.
+- **Steel crate** — Land 150 shots for Twin or Saw, 300 for Rockets, Laser or Tesla, and 600 for Nova and its later levels. Each projectile counts once, regardless of damage. These pairs take about 9.5 seconds to reach the blue line. Breaking the crate upgrades the whole squad and pushes enemies back. Save Overdrive for the crate and use Titan to defend the other side.
+- **Red DODGE gate** — Starting at 18 seconds, these can appear between ordinary supply drops. If any soldier touches one, lose one soldier or ten percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
+
+Crates expire at the blue line. If you miss a steel crate, the next weapon offer is still for the same upgrade.
 
 The opening pair offers troops and fire rate. The next two pairs each offer one weapon upgrade alongside troops or fire rate. This cycle repeats every 36 seconds. Collect every weapon and you can reach Nova just after 1:36.
 
-The first troop pickup adds two soldiers. Later pickups add one each, up to 15 soldiers. Each fire rate pickup raises both firing frequency and projectile speed by 10% of base, up to 160%. Once a bonus is maxed out, it stops appearing. When both are maxed out, each drop is a single weapon gate.
+Troop pickups add two soldiers when you have three, then one each up to 15. Each fire rate pickup raises both firing frequency and projectile speed by 10% of base, up to 160%. Once a bonus is maxed out, it stops appearing. When both are maxed out, each drop is a single weapon gate.
 
-Each weapon pickup replaces the whole squad's gun, including for future recruits. Miss one and the next offer still shows the same weapon. Shots already in flight keep their original effects.
+Each weapon pickup replaces the whole squad's gun, including for future recruits. Shots already in flight keep their original effects.
 
 | Level | Weapon | Effect |
 | --- | --- | --- |
@@ -70,6 +74,10 @@ Each weapon pickup replaces the whole squad's gun, including for future recruits
 Hitting enemies charges your Titan. Launch it to clear a path through the crowd.
 
 After the opening rush, you face groups of 20 enemies. Each 10-second wave adds four enemies per group. Reinforcements arrive faster, with larger surges every fifth group.
+
+- **Wave 2** — Purple Weavers zigzag across firing lanes. Aim ahead of them.
+- **Wave 3** — Green Splitters release two orange sprinters when killed. Sweep both sides after the split.
+- **Wave 4** — Captains carry gold flags. Take them out near the top of the bridge before they speed up nearby enemies by 40%.
 
 Watch both sides of the bridge. Each surge sends charging guards down both rails. Shields block rocket and plasma splash damage, so aim directly at guards. Regular guards and kings charge at half health. Sprinters flank the kings. The scenery changes every 20 seconds. Later encounters add escorts and twin kings.
 
