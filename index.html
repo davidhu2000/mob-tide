@@ -109,7 +109,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   <div id="shade" hidden>
     <section id="panel" role="dialog" aria-modal="true" aria-labelledby="title">
       <h1 id="title">PAUSED</h1>
-      <div id="help">Drag or use A/D to move. Line up your gold-striped leader with a gate as it reaches the blue line. Your squad fires straight up. Shoot crates until they break. Both give troops, faster fire or a new weapon. Launch Titan with Space when charged.</div>
+      <div id="help">Drag or use A/D to move. Line up your gold-striped leader with a gate at the blue line. Shoot crates until they break. All upgrades carry over. Your squad uses every weapon you unlock. Extra copies level it up. Launch Titan with Space when charged.</div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
       <button id="restart">Restart</button>
@@ -654,20 +654,37 @@ function drawArmy(mobs,clock){
 // Fire lanes are measured against one fixed span, independent of bridge depth.
 const laneWidth=()=>span(820);
 const laneX=x=>mid+x*laneWidth();
-const maxTroops=9, maxRate=60;
-const leaderIndex=()=>floor(troops/2);
-const squadScale=()=>min(1.9,laneWidth()/max(435,206+troops*52));
-const lineY=()=>804+43*min(1,elapsed*1.6)-80*min(1.9,laneWidth()/435);
-const barrelX=i=>squad+(16+(i-leaderIndex())*44)*squadScale()/laneWidth();
-const barrelY=i=>lineY()+(i===leaderIndex()?1:11)*squadScale();
+const squadRows={3:[3],5:[3,2],7:[3,4],9:[5,4],11:[5,4,2],13:[5,4,4],15:[5,4,6]};
+const maxTroops=15, maxRate=60;
+const lineY=()=>664+36*min(1,elapsed*1.6);
+const squadScale=()=>min(148/(79+35*(squadRows[troops].length-1)),laneWidth()/max(350,halfWidth*3.6));
+const barrelX=soldier=>squad+(soldier.x+16)*squadScale()/laneWidth();
+const barrelY=soldier=>lineY()+soldier.y*squadScale();
 function squadLimit(x){
-  const reach=.48-(44*leaderIndex()+22)*squadScale()/laneWidth();
-  return clamp(x,-reach,reach);
+  // Keep the outer barrels in reach of both rails, including on narrow screens.
+  const unit=squadScale()/laneWidth(),reach=.48-halfWidth*unit;
+  return clamp(x,-reach-16*unit,reach-16*unit);
 }
-const flashes=Array(maxTroops).fill(0);
-
-function rifleman(x,y,i,now,flash){
-  const leader=i===leaderIndex(), navy='#082859', gold='#ffcb24';
+function arrangeSquad(){
+  const rows=squadRows[troops];
+  activeWeapons=weapons.filter(key=>levels[key]);
+  soldiers=[];
+  halfWidth=0;
+  rows.forEach((count,row)=>{
+    const stagger=rows.length<3||row===0?0:row===1?-6:6;
+    for(let col=0;col<count;col++){
+      const i=soldiers.length,leader=row===0&&col===floor(count/2);
+      const x=(col-(count-1)/2)*35+stagger;
+      const weapon=activeWeapons.length?activeWeapons[i%activeWeapons.length]:'RIFLE';
+      soldiers.push({x,y:row*35+(leader?0:6),leader,weapon,flash:0,delay:(i+.5)*shotInterval(weapon)/troops});
+      halfWidth=max(halfWidth,abs(x)+24);
+    }
+  });
+  squad=squadLimit(squad);
+}
+function rifleman(soldier,i,now,flash){
+  const {leader,weapon}=soldier, navy='#082859', gold='#ffcb24';
+  const x=laneX(barrelX(soldier)),y=barrelY(soldier);
   const s=squadScale();
   const step=sin(now*25+i*2)*stride;
   local(x,y,s);
@@ -721,7 +738,7 @@ function rifleman(x,y,i,now,flash){
   rect(-3,32,7,2,1,'#95abc4');
   c.restore();
   if(flash>0){
-    local(x,y,s*flash);
+    local(x,y,s*flash*(soldier.y>6 ? .65:1));
     oval(0,-6,17,20,glow(0,-6,18,'#fffaba','#ffb41c99','#ffce0000'));
     poly([0,-22,3,-10,10,-13,5,-4,11,-2,2,2,-3,2,-10,-3,-5,-6,-8,-13,-2,-10],'#ffaf02');
     star(0,-6,8,'#fffbe1',now*19);
@@ -730,22 +747,31 @@ function rifleman(x,y,i,now,flash){
 }
 function drawSquad(now){
   const s=squadScale(),x=laneX(squad);
-  for(let i=0;i<troops;i++){
-    const flash=state==='ready'?max(0,1-((now*3+i/3)%1)*3):flashes[i];
-    rifleman(laneX(barrelX(i)),barrelY(i),i,now,flash);
-  }
+  soldiers.forEach((soldier,i)=>{
+    const flash=state==='ready'?max(0,1-((now*3+i/troops)%1)*troops):soldier.flash;
+    rifleman(soldier,i,now,flash);
+  });
   if(state!=='ready'){
-    local(mid,875,min(1,W/435));
-    rect(-166,-18,332,36,17,'#112c54ed','#fff9',2);
-    label(troops+' TROOPS',-109,1,21,'#b2ff83');
-    label(weapon,0,1,23,'#fff');
-    label((100+rate)+'% RATE',108,1,20,'#75f4ff');
-    for(const d of [-1,1])rect(d*54,-10,2,20,1,'#ffffff52');
+    const half=activeWeapons.length===3?111:77;
+    local(mid,875,min(1,W/(half*2+245)));
+    rect(-half-111,-18,half*2+222,36,17,'#112c54ed','#fff9',2);
+    label(troops+' TROOPS',-half-55,1,20,'#b2ff83');
+    if(!activeWeapons.length)label('RIFLE',0,1,23,'white');
+    if(activeWeapons.length===1)label(activeWeapons[0]+' LV '+levels[activeWeapons[0]],0,1,20,'white');
+    if(activeWeapons.length>1)activeWeapons.forEach((kind,i)=>{
+      local((i-(activeWeapons.length-1)/2)*72,0);
+      if(kind==='TWIN')tracer(-28,-9,kind,.73);
+      tracer(-20,-10,kind,kind==='LASER' ? .4:kind==='ROCKETS' ? .58:.78);
+      label('LV '+levels[kind],9,1,17,'white');
+      c.restore();
+    });
+    label((100+rate)+'% RATE',half+54,1,20,'#75f4ff');
+    for(const d of [-1,1])rect(d*half,-10,2,20,1,'#ffffff52');
     c.restore();
   }
   if(state==='ready'){
     for(const side of [-1,1]){
-      local(x+side*(89+3*sin(now*3))*s,lineY()+44*s,s*.52);
+      local(x+side*(halfWidth+25+3*sin(now*3))*s,lineY()+64,s*.55);
       c.scale(side,1);
       for(const offset of [-10,10]){
         local(offset,0);
@@ -757,8 +783,8 @@ function drawSquad(now){
     }
   }
 }
-function tracer(x,y,kind){
-  local(x,y,scale);
+function tracer(x,y,kind,size=scale){
+  local(x,y,size);
   if(kind==='ROCKETS'){
     poly([-5,15,0,48,5,15],grad(0,15,0,45,'#fff7ae','#ff9100','#ff630000'));
     path('M-5 8L-9 20L0 17L9 20L5 8Z','#ff531d','#ad3417',1.6);
@@ -778,12 +804,12 @@ function tracer(x,y,kind){
 }
 function drawShots(t){
   if(state==='ready'){
-    for(let i=0;i<3;i++){
+    soldiers.forEach((soldier,i)=>{
       for(let j=0;j<5;j++){
-        const y=barrelY(i)-9-(j+(t*3+i/3)%1)*96;
-        if(y>=280)tracer(laneX(barrelX(i)),y,weapon);
+        const y=barrelY(soldier)-9-(j+(t*3+i/troops)%1)*(troops>5?180:96);
+        if(y>=280&&y<lineY())tracer(laneX(barrelX(soldier)),y,soldier.weapon);
       }
-    }
+    });
   }else{
     for(const shot of shots)tracer(laneX(shot.x),shot.y,shot.kind);
   }
@@ -844,7 +870,7 @@ function gate(g,now){
     label(g.gate==='TROOPS'?'TROOPS':'FIRE RATE',0,-22,26,'#fff',shadow,6);
   }else{
     label(g.gate,0,-57,g.gate==='ROCKETS'?34:43,'#fff',shadow,7);
-    label('WEAPON',0,-23,21,shine,shadow,5);
+    label(levels[g.gate]?'LEVEL '+(levels[g.gate]+1):'WEAPON',0,-23,21,shine,shadow,5);
   }
   c.restore();c.restore();
 }
@@ -879,12 +905,18 @@ function drawCrate(t){
   const [light,,,shadow]=palettes[box.crate]||palettes.WEAPON;
   rect(-76,-123,152,39,13,shadow,ink,3);
   rect(-74,-121,148,35,11,null,light,2.5);
-  label(rewardName(box.crate),0,-102,box.crate==='TROOPS'||box.crate==='RATE'?25:29,'#fff',shadow,4);
+  const name=rewardName(box.crate)+(levels[box.crate]? ' +':'');
+  label(name,0,-102,name.length>7?25:29,'#fff',shadow,4);
   c.restore();
 }
-let state='ready',elapsed=0,lives=3,target=0,squad=0,stride=0,rifle=0,hitTime=0,shotDelay=0,spawnDelay=0,sequence=0;
+let state='ready',elapsed=0,lives=3,target=0,squad=0,stride=0,hitTime=0,spawnDelay=0,sequence=0;
 let shots=[],titans=[],enemies=[],particles=[],supply;
-let charge=0,troops=3,rate=0,weapon='RIFLE',nextBoss=15;
+let charge=0,nextBoss=15,soldiers=[],halfWidth=0,activeWeapons=[];
+const weapons=['ROCKETS','LASER','TWIN'];
+const levels=Object.fromEntries(weapons.map(key=>[key,max(0,parseInt(read(key),10)||0)]));
+let troops=Number(read('troops'));
+if(!squadRows[troops])troops=3;
+let rate=15*clamp(floor(Number(read('rate'))/15)||0,0,maxRate/15);
 const fullCharge=85;
 function runner(x,y,type,rng=rand){
   const size=[0,1.46,.94,2.38,2.16][type]||rng(.92,1.1);
@@ -894,8 +926,9 @@ function runner(x,y,type,rng=rand){
 }
 function formation(preview=false){
   enemies=[];shots=[];titans=[];
+  arrangeSquad();
   const rng=seeded(133);
-  supply={index:0,x:-.216,boxX:.304,y:preview?521:412,width:.342,gate:'TROOPS',crate:'ROCKETS',hp:6,maxHp:6,flash:0};
+  supply={index:0,x:-.216,boxX:.304,y:preview?521:412,width:.342,...rewards(0),hp:6,maxHp:6,flash:0};
   for(const [cx,front,ranks] of [[-.145,343,[3,5,6,7,6,5,4,3]],[.237,316,[2,4,5,6,5,5,4,2]]]){
     ranks.forEach((rank,row)=>{
       for(let i=0;i<rank;i++){
@@ -1104,26 +1137,34 @@ function events(dt){
 function collect(kind,x,y){
   if(kind==='TROOPS'){
     troops+=2;
-    squad=squadLimit(squad);
-  }else if(kind==='RATE')rate+=15;
-  else weapon=kind;
+    store('troops',troops);
+    arrangeSquad();
+  }else if(kind==='RATE'){
+    rate+=15;
+    store('rate',rate);
+  }else{
+    levels[kind]++;
+    store(kind,levels[kind]);
+    if(levels[kind]===1)arrangeSquad();
+  }
   burst(x,y,['#ffdb1e','#fff',(palettes[kind]||palettes.WEAPON)[0]],26,1.45);
-  announce(kind==='RATE'?'+15% FIRE RATE':rewardName(kind));
+  announce(levels[kind]?kind+' LV '+levels[kind]:kind==='RATE'?'+15% FIRE RATE':rewardName(kind));
   note(440,880,.16,.095);note(660,1320,.2,.084,.1);
 }
-function nextSupply(){
-  const index=supply.index+1, side=-Math.sign(supply.x);
-  const available=['TWIN','LASER','ROCKETS'].filter(gun=>gun!==weapon);
-  const gun=available.splice(floor(Math.random()*available.length),1)[0];
+function rewards(index){
+  const available=weapons.slice().sort((a,b)=>levels[a]-levels[b]);
   const options=[];
   if(troops<maxTroops)options.push('TROOPS');
   if(rate<maxRate)options.push('RATE');
-  options.push(gun);
-  if(options.length===1)options.push(available[0]);
-  const gate=options[index%options.length],crate=options[(index+options.length-1)%options.length];
+  options.push(available[0]);
+  if(options.length===1)options.push(available[1]);
+  return {gate:options[index%options.length],crate:options[(index+options.length-1)%options.length]};
+}
+function nextSupply(){
+  const index=supply.index+1, side=-Math.sign(supply.x);
   const hp=min(24,6+2*wave());
   return {index,x:side*.22,boxX:-side*rand(.21,.29),y:152,width:rand(.27,.34)-min(.064,elapsed*.001),
-    drift:rand(-.055,.055),gate,crate,hp,maxHp:hp,flash:0};
+    drift:rand(-.055,.055),...rewards(index),hp,maxHp:hp,flash:0};
 }
 function moveSupply(dt){
   const g=supply;
@@ -1153,11 +1194,16 @@ const guns={
   LASER:{interval:.22,speed:1070,damage:3},
   ROCKETS:{interval:.30,speed:690,damage:2}
 };
-function fire(i){
+function shotInterval(weapon){
+  const bonus=1+.1*Math.log2(levels[weapon]||1);
+  return guns[weapon].interval/((1+rate/100)*bonus);
+}
+function fire(soldier){
+  const {weapon}=soldier;
   const gun=guns[weapon];
-  flashes[i]=1;
+  soldier.flash=1;
   for(const dx of weapon==='TWIN'?[-4,4]:[0]){
-    shots.push({x:barrelX(i)+dx*squadScale()/laneWidth(),y:barrelY(i),kind:weapon,
+    shots.push({x:barrelX(soldier)+dx*squadScale()/laneWidth(),y:barrelY(soldier),kind:weapon,
       hp:gun.damage,speed:gun.speed*(1+rate/100)});
   }
 }
@@ -1167,13 +1213,14 @@ function aim(dt){
   const move=clamp((target-squad)*(1-Math.exp(-25*dt)),-dt*2.4,dt*2.4);
   squad+=move;
   stride=min(1,abs(move)/dt);
-  for(let i=0;i<troops;i++)flashes[i]=max(0,flashes[i]-dt*12);
-  shotDelay-=dt;
-  while(shotDelay<=0){
-    shotDelay+=guns[weapon].interval/(troops*(1+rate/100));
-    fire(rifle);
-    rifle=(rifle+1)%troops;
-    if(rifle%3===0)note(weapon==='ROCKETS'?180:weapon==='LASER'?650:315,88,.065,.054,0,'triangle');
+  for(let i=0;i<troops;i++){
+    const soldier=soldiers[i],weapon=soldier.weapon;
+    soldier.flash=max(0,soldier.flash-dt*12);
+    soldier.delay-=dt;
+    if(soldier.delay>0)continue;
+    soldier.delay+=shotInterval(weapon);
+    fire(soldier);
+    if(i<3)note(weapon==='ROCKETS'?180:weapon==='LASER'?650:315,88,.065,.035,0,'triangle');
   }
 }
 let lastHit=0;
@@ -1304,13 +1351,12 @@ function mode(next){
 }
 function begin(){
   audioOn();
-  troops=3;rate=0;weapon='RIFLE';
   formation();
   setCharge(0);nextBoss=15;
   fading=null;
   if(coast!==0){coast=0;cacheScene()}
-  savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;rifle=0;flashes.fill(0);
-  shotDelay=.04;spawnDelay=1.8;sequence=0;particles=[];messageTime=0;lastHit=0;
+  savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;
+  spawnDelay=1.8;sequence=0;particles=[];messageTime=0;lastHit=0;
   mode('running');hud();note(440,720,.15,.1);note(660,970,.17,.09,.08);
 }
 function finish(){

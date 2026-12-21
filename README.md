@@ -2,7 +2,7 @@
 
 Open [index.html](index.html) in a browser to play. Everything runs offline with no installation or build step.
 
-Defend the blue line for as long as you can. Three breaches end the run. Your best survival time and sound preference stay in the current browser when local storage is available.
+Defend the blue line for as long as you can. Three breaches end the run. Your squad, fire rate and weapon levels carry over to every retry. The game saves each upgrade immediately in the current browser's local storage, along with your best time and sound preference. If storage is blocked, upgrades last until you close or reload the page.
 
 | Action | Controls |
 | --- | --- |
@@ -12,18 +12,18 @@ Defend the blue line for as long as you can. Three breaches end the run. Your be
 | Pause or resume | Pause button, Escape, or P |
 | Toggle sound | Speaker button or M |
 
-Start with three soldiers firing straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
+Your first squad has three riflemen. A second row forms at five soldiers and a third at eleven. Everyone fires straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
 
 Each approaching pair offers two rewards. You can collect both by breaking the crate first, then moving into the gate's lane.
 
 - **Gate** — Line up your gold-striped leader with the opening. The PASS sign turns yellow when you're lined up. Stay there until the gate reaches the blue line. Bullets pass straight through.
 - **Crate** — Shoot the gold crate until its health reaches zero. You get the reward immediately. An intact crate that reaches the blue line expires.
 
-Both offer the same kinds of upgrades. Troops and speed stack for the rest of the run. A weapon replaces the whole squad's current weapon until you pick up another. All upgrades reset on retry.
+Both offer the same kinds of upgrades. Your squad shares all the weapons you've unlocked. Picking up a weapon again raises its level and makes it fire faster. Each doubling of its level adds another 10% of its base fire rate before the squad-wide bonus.
 
 | Reward | Effect |
 | --- | --- |
-| +2 troops | Two more soldiers join and fire, up to nine total |
+| +2 troops | Two more soldiers join and fire, up to 15 total |
 | +15% fire rate | Increase firing frequency and projectile speed by 15% of base, up to 160% |
 | Twin | Fire two parallel rounds from each gun |
 | Laser | Pierce up to three points of enemy health per shot |
