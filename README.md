@@ -1,6 +1,8 @@
 # Mob Tide
 
-Open [index.html](index.html) in a browser to play. Everything runs offline with no installation or build step.
+[**Play Mob Tide**](https://davidhu.io/mob-tide/) · [Deployments](https://github.com/davidhu2000/mob-tide/actions/workflows/deploy.yml)
+
+For offline play, open [index.html](index.html) directly in a browser. No installation, build step or network connection required.
 
 Defend the blue line for as long as you can. Three breaches end the run. Your squad, fire rate and weapon levels carry over to every retry. The game saves each upgrade immediately in the current browser's local storage, along with your best time and sound preference. If storage is blocked, upgrades last until you close or reload the page.
 
@@ -12,8 +14,17 @@ Defend the blue line for as long as you can. Three breaches end the run. Your sq
 | Launch a charged Titan | Tap Launch in the middle or press Space |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle sound | Speaker button or M |
+| View global scores online | Tap the trophy beside Play or the leaderboard after a run |
 
 Your first squad has three riflemen. A second row forms at five soldiers and a third at eleven. Everyone fires straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
+
+## Global leaderboard
+
+Completed online runs submit automatically. The leaderboard shows the ten longest survival times and your own rank. Each browser gets a random player ID and a public callsign. Only its best time counts. Earlier submissions win exact ties. Clearing site data or changing browsers starts a new identity.
+
+The server checks each time against a single-use start recorded before play. This is a casual leaderboard. The browser still runs the simulation. Offline runs and failed submissions stay local.
+
+The hosted page uses the same [Google Analytics script](https://davidhu.io/analytics.js) as the other games on davidhu.io. The offline file and local development build omit analytics.
 
 ## Squad tactics
 
@@ -53,3 +64,15 @@ The squad you start with sets the opening difficulty. Upgrades collected during 
 Watch both sides of the bridge. Each surge sends charging guards down both rails. Shields block rocket splash, so aim directly at guards. Regular guards and kings charge at half health. Sprinters flank the kings. The scenery changes every 20 seconds. Later encounters add escorts and twin kings.
 
 The game uses Canvas 2D and Web Audio. The embedded Lilita One typeface is distributed under the [SIL Open Font License](FONT-LICENSE.txt).
+
+## Development and deployment
+
+To play against a local leaderboard with Node.js 24, run the following from the project root and open the local address printed by Wrangler.
+
+```sh
+mkdir -p dist
+cp index.html dist/
+npx --yes wrangler@4.173.1 dev --local --assets dist
+```
+
+[Deploy Mob Tide](.github/workflows/deploy.yml) runs on pushes to `main` or by manual dispatch on `main`. It deploys the Cloudflare Worker at `mob-tide.davidhu.workers.dev` using the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. A SQLite-backed Durable Object keeps the global standings. Once the Worker deploys, GitHub Pages publishes only the game and font license. The Pages publishing source is GitHub Actions.

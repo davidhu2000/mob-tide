@@ -1,0 +1,14 @@
+{
+  "name": "mob-tide",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "SCORES", "class_name": "Leaderboard" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Leaderboard"] }],
+  "ratelimits": [
+    { "name": "REQUESTS", "namespace_id": "721512", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

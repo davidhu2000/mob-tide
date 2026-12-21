@@ -96,6 +96,32 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #game.playing #hud{font-size:.86em}
 #game.playing.compact #hud{font-size:.78em}
 #game.playing #message{top:10.5%}
+#startButtons{display:flex;gap:.5em}
+#leaders,#ranking{background:linear-gradient(#54ddff,#159cff 53%,#0775f4 54%,#095ddb);box-shadow:inset 0 .09em #acfeff,0 .11em #0248ab,0 .2em var(--ink);color:white}
+#leaders{width:2.68em;height:2.68em;border-radius:.68em}
+#leaders svg{width:1.83em;filter:drop-shadow(0 .1em #10326d)}
+#ranking{display:flex;gap:.5em;font-size:.8em;min-width:12em;justify-content:center;padding:.5em .65em;margin:.1em 0 .45em;text-shadow:0 .1em #123362}
+#ranking svg{width:1.65em}
+#standing{display:block;color:#fff99a;font-size:.86em;margin-bottom:.13em}
+#board{width:min(94vw,16.5em);padding:.8em;border:.14em solid var(--ink);border-radius:1em;background:linear-gradient(#275687,#112649);color:white;box-shadow:inset 0 .12em #548ab6,0 .15em #0a1734,0 .5em 1em #081e47a0;max-height:94dvh;font:inherit;font-size:min(5.3vw,3.5dvh,36px)}
+#board::backdrop{background:#051a3c91;backdrop-filter:blur(4px)}
+#board header{display:flex;align-items:center;gap:.38em;margin-bottom:.55em}
+#board header>svg{width:1.55em;filter:drop-shadow(0 .1em #123362)}
+#board h2{font-size:1.25em;margin:0;font-weight:400;text-shadow:0 .09em #112442}
+#closeBoard{width:1.48em;height:1.48em;margin-left:auto}
+#closeBoard svg{width:.78em}
+#scores{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:1.95em 1fr 2.7em 3.95em;align-items:center;gap:.25em;padding:.29em .4em;margin:.17em 0;background:#102b52;border-radius:.42em;text-align:center;font-size:.81em;line-height:1.15}
+.row span:nth-child(2){text-align:left}
+.row span:last-child{text-align:right}
+.row.head{color:#9fddff;background:none}
+.row.head span{font-size:.83em}
+#scores li:nth-child(-n+3){background:#354e77}
+#scores li:first-child{color:#ffe477}
+#scores li.mine{box-shadow:inset 0 0 0 .11em #65f6ff;background:#04599d}
+#scores li.mine span:nth-child(2):after{content:'YOU';color:#7affff;margin-left:.5em;font-size:.7em}
+#scores li:nth-child(11){margin-top:.7em}
+#boardStatus{font-size:.78em;color:#c3e9ff;text-align:center;margin:.75em auto .15em;line-height:1.25}
 @media(pointer:coarse){#orders kbd{display:none}}
 </style>
 </head>
@@ -107,6 +133,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6671"/><stop offset=".43" stop-color="#ff3d53"/><stop offset="1" stop-color="#ec152f"/></linearGradient>
     <symbol id="life" viewBox="0 0 36 34"><path fill="url(#red)" stroke="#240e32" stroke-width="2.3" d="M18 31C15 30 2 20 2 11 2 1 13 -1 18 6 24 -1 34 1 34 11 34 20 21 30 18 31Z"/><path d="M6 11q1 -6 7 -5" fill="none" stroke-linecap="round" stroke="#ffd8c9" stroke-width="3"/><path d="M9 22Q23 30 33 9Q35 18 18 30Z" fill="#c9032f"/></symbol>
     <symbol id="triangle" viewBox="0 0 36 40"><path d="M4 7Q4 1 10 4L31 16Q37 20 31 24L10 36Q4 39 4 32Z" fill="white" stroke="#102953" stroke-width="5" stroke-linejoin="round"/></symbol>
+    <symbol id="cup" viewBox="0 0 32 32"><g fill="#ffca21" stroke="#d77c04" stroke-width="1.2"><path d="M8 5H1Q1 19 13 17V14Q5 14 5 8H9M24 5H31Q31 19 19 17V14Q27 14 27 8H23"/><path d="M14 18H18V25H23L25 29H7L9 25H14Z"/><path d="M7 3H25Q26 20 16 21Q6 20 7 3"/></g><path d="M10 5Q10 13 13 15L14 5Z" fill="#fff89d"/></symbol>
   </defs></svg>
   <div id="hud">
     <span id="wave">WAVE 1</span>
@@ -114,14 +141,17 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <span id="time">0:00</span>
     <div id="hearts" aria-label="3 lives"><svg><use href="#life"/></svg><svg><use href="#life"/></svg><svg><use href="#life"/></svg></div>
   </div>
-  <div id="record"><svg viewBox="0 0 32 32"><g fill="#ffca21" stroke="#d77c04" stroke-width="1.2"><path d="M8 5H1Q1 19 13 17V14Q5 14 5 8H9M24 5H31Q31 19 19 17V14Q27 14 27 8H23"/><path d="M14 18H18V25H23L25 29H7L9 25H14Z"/><path d="M7 3H25Q26 20 16 21Q6 20 7 3"/></g><path d="M10 5Q10 13 13 15L14 5Z" fill="#fff89d"/></svg><span>BEST</span><strong id="best">0:00</strong></div>
+  <div id="record"><svg><use href="#cup"/></svg><span>BEST</span><strong id="best">0:00</strong></div>
   <div id="tools">
     <button id="sound" title="Sound (M)" aria-label="Mute sound" class="muted-off"><svg viewBox="0 0 32 32"><path d="M2 12 Q2 10 4 10H8L15 4Q18 2 18 6V26Q18 30 15 28L8 22H4Q2 22 2 20Z"/><g stroke="currentColor" stroke-linecap="round" stroke-width="3.2" fill="none"><path id="on" d="M22 11Q26 16 22 21M26 6Q34 16 26 26"/><path id="off" d="M22 12 30 20M30 12 22 20"/></g></svg></button>
     <button id="pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 32 32"><rect x="5" y="3" width="8.4" height="26" rx="2.4"/><rect x="18.6" y="3" width="8.4" height="26" rx="2.4"/></svg></button>
   </div>
   <div id="message" hidden></div>
   <div id="start">
-    <button class="action" id="play"><svg><use href="#triangle"/></svg>PLAY</button>
+    <div id="startButtons">
+      <button class="action" id="play"><svg><use href="#triangle"/></svg>PLAY</button>
+      <button id="leaders" hidden title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 32 32"><use href="#cup"/></svg></button>
+    </div>
     <div id="tip"><svg viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13H35M10 6 3 13 10 20M28 6 35 13 28 20"/></svg>Drag to move<i></i>Pass gates<i></i>Shoot crates</div>
   </div>
   <div id="orders" hidden>
@@ -138,10 +168,19 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
       <h1 id="title">PAUSED</h1>
       <div id="help">Drag or use A/D to steer. Touch gates and shoot crates for permanent upgrades.<br><br>Tap a tactic, press Q or E, or hold an edge to commit for 8 seconds.<br><br>Split covers two flanks. Lance pierces a narrow column. Overdrive jams after each 2s burst. Launch Titan with Space even during a jam.</div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
+      <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span>LEADERBOARD ›</span></button>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
       <button id="restart">Restart</button>
     </section>
   </div>
+  <dialog id="board" aria-labelledby="boardTitle">
+    <header><svg viewBox="0 0 32 32"><use href="#cup"/></svg><h2 id="boardTitle">LEADERBOARD</h2>
+      <button id="closeBoard" aria-label="Close leaderboard" autofocus><svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="row head"><span>#</span><span>PLAYER</span><span>WAVE</span><span>TIME</span></div>
+    <ol id="scores"></ol>
+    <p id="boardStatus" role="status"></p>
+  </dialog>
 </main>
 <script>
 "use strict";
@@ -1138,6 +1177,62 @@ function store(key,value){
 }
 let best=Number(read('best'))||0, muted=read('muted')==='true', audio;
 function timeText(t){return floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')}
+const scoreText=score=>timeText(score/100)+'.'+String(score%100).padStart(2,'0');
+const api=['davidhu.io','www.davidhu.io','davidhu2000.github.io'].includes(location.hostname)
+  ? 'https://mob-tide.davidhu.workers.dev'
+  : ['localhost','127.0.0.1'].includes(location.hostname)?location.origin:null;
+const board=$('board');
+let player,ticket,submission;
+if(api){
+  player=read('player')||crypto.randomUUID();
+  store('player',player);
+  $('leaders').hidden=false;
+}
+async function request(path,fields={}){
+  const response=await fetch(api+'/'+path,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({player,...fields}),signal:AbortSignal.timeout(6000)
+  });
+  if(!response.ok)throw Error('Leaderboard unavailable');
+  return response.json();
+}
+async function submitScore(start,score){
+  $('standing').textContent='Saving time…';
+  try{
+    const run=await start;
+    if(!run)throw Error('No ranked run');
+    const {rows}=await request('score',{run,score});
+    const me=rows.find(row=>row.mine);
+    if(start===ticket)$('standing').textContent='WORLD #'+me.rank+' · '+me.name;
+  }catch{
+    if(start===ticket)$('standing').textContent='Local score only';
+  }
+}
+async function showBoard(){
+  board.showModal();
+  const scores=$('scores'),status=$('boardStatus');
+  scores.replaceChildren();
+  status.textContent='Loading times…';
+  try{
+    await submission;
+    const {rows}=await request('leaderboard');
+    scores.replaceChildren(...rows.map(row=>{
+      const item=document.createElement('li');
+      item.className=row.mine?'row mine':'row';
+      for(const text of [row.rank,row.name,1+floor(row.score/1000),scoreText(row.score)]){
+        const cell=document.createElement('span');
+        cell.textContent=text;
+        item.append(cell);
+      }
+      return item;
+    }));
+    status.textContent=rows.length?'Global top 10 · Best time per browser':'No scores yet. Set the first time!';
+  }catch{
+    status.textContent='Leaderboard unavailable. You can still play offline.';
+  }
+}
+$('leaders').onclick=$('ranking').onclick=showBoard;
+$('closeBoard').onclick=()=>board.close();
 const wave=()=>1+floor(elapsed/10);
 function hud(){
   $('wave').textContent='WAVE '+wave();
@@ -1564,6 +1659,7 @@ function mode(next){
     const over=next==='over';
     $('title').textContent=over?'GAME OVER':'PAUSED';
     $('stats').hidden=!over;
+    $('ranking').hidden=!over||!api;
     $('help').hidden=over;
     $('restart').hidden=over;
     $('resume').querySelector('span').textContent=over?'PLAY AGAIN':'RESUME';
@@ -1573,6 +1669,7 @@ function mode(next){
 }
 function begin(){
   audioOn();
+  if(api)ticket=request('start').then(data=>data.run).catch(()=>null);
   fading=null;
   if(coast!==0){coast=0;cacheScene()}
   savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;
@@ -1583,8 +1680,11 @@ function begin(){
   mode('running');hud();note(440,720,.15,.1);note(660,970,.17,.09,.08);
 }
 function finish(){
-  $('result').textContent=timeText(elapsed);
-  $('summary').textContent='WAVE '+wave()+'  •  '+(best>savedAtStart?'NEW BEST!':'BEST  '+timeText(best));
+  const score=floor(elapsed*100);
+  if(score>Math.round(best*100)){best=score/100;store('best',best);hud()}
+  $('result').textContent=scoreText(score);
+  $('summary').textContent='WAVE '+wave()+'  •  '+(best>savedAtStart?'NEW BEST!':'BEST  '+scoreText(Math.round(best*100)));
+  if(api)submission=submitScore(ticket,score);
   mode('over');
   for(let i=0;i<3;i++)note(390-i*95,230-i*75,.38,.115,i*.18,'triangle');
 }
@@ -1621,7 +1721,7 @@ field.addEventListener('pointermove',e=>{
 });
 field.addEventListener('lostpointercapture',()=>{pointer=null});
 addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(board.open||e.ctrlKey||e.altKey||e.metaKey)return;
   const code=e.code;
   if(['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(code)){
     e.preventDefault();
