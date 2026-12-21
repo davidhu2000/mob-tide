@@ -45,7 +45,7 @@ A gate and a crate arrive at the start of a run and every 12 seconds after that.
 - **Gate** — Touch any part of the gate with any soldier to collect its reward once. The PASS sign turns yellow when a soldier is lined up. You can still catch the gate with the back row after it passes the blue line. Bullets pass straight through.
 - **Crate** — Shoot the gold crate until its health reaches zero. You get the reward immediately. An intact crate that reaches the blue line expires.
 
-Both offer the same kinds of upgrades. Your squad shares all the weapons you've unlocked. Picking up a weapon again raises its level and makes it fire faster. Each doubling of its level adds another 10% of its base fire rate before the squad-wide bonus.
+Both offer the same kinds of upgrades. Each run starts with rockets, lasers and twin guns at level 0. The first pickup unlocks that weapon at level 1 for your squad. Further pickups of the same weapon raise its level until the run ends. Each doubling of its level adds another 10% of its base fire rate before the squad-wide bonus.
 
 | Reward | Effect |
 | --- | --- |

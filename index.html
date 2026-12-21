@@ -1170,6 +1170,8 @@ function read(key){
 function store(key,value){
   try{localStorage.setItem('mobtide.'+key,value)}catch{}
 }
+// Clear upgrades saved by versions that carried them between runs.
+try{for(const key of ['troops','rate',...weapons])localStorage.removeItem('mobtide.'+key)}catch{}
 let best=Number(read('best'))||0, muted=read('muted')==='true', audio;
 function timeText(t){return floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')}
 const scoreText=score=>timeText(score/100)+'.'+String(score%100).padStart(2,'0');
