@@ -49,15 +49,19 @@ A gate and a crate arrive at the start of a run and every 12 seconds after that.
 - **Gate** — Touch any part of the gate with any soldier to collect its reward once. The PASS sign turns yellow when a soldier is lined up. You can still catch the gate with the back row after it passes the blue line. Bullets pass straight through.
 - **Crate** — Shoot the gold crate until its health reaches zero. You get the reward immediately. An intact crate that reaches the blue line expires.
 
-Both offer the same kinds of upgrades. Each run starts with rockets, lasers and twin guns at level 0. The first pickup unlocks that weapon at level 1 for your squad. Further pickups of the same weapon raise its level until the run ends. Each doubling of its level adds another 10% of its base fire rate before the squad-wide bonus.
+One reward offers the next weapon. The other adds two troops (up to 15) or raises fire rate and projectile speed by 15% of base (up to 160%). Once both bonuses are maxed out, both rewards upgrade your weapon.
 
-| Reward | Effect |
-| --- | --- |
-| +2 troops | Two more soldiers join and fire, up to 15 total |
-| +15% fire rate | Increase firing frequency and projectile speed by 15% of base, up to 160% |
-| Twin | Fire two parallel rounds from each gun |
-| Laser | Pierce up to three points of enemy health per shot |
-| Rockets | Hit a target for two damage and blast nearby enemies for one each |
+Each weapon pickup replaces the whole squad's gun, including for future recruits. Miss one and the next offer still shows the same weapon. Shots already in flight keep their original effects.
+
+| Level | Weapon | Effect |
+| --- | --- | --- |
+| 0 | Rifle | Each soldier fires one round straight ahead |
+| 1 | Twin | Fire two parallel rounds per shot |
+| 2 | Saw | Cut a wide path through up to three points of enemy health |
+| 3 | Rockets | Deal four damage on impact and one to nearby enemies |
+| 4 | Laser | Fire fast beams that pierce up to five points of enemy health |
+| 5 | Tesla | Deal seven damage and arc to up to three more enemies for two each |
+| 6+ | Nova | Fire piercing plasma for ten damage and blast nearby enemies for three each. Each further upgrade adds one point of piercing damage |
 
 ## Survival
 
@@ -65,7 +69,7 @@ Hitting enemies charges your Titan. Launch it to clear a path through the crowd.
 
 After the opening rush, you face groups of 20 enemies. Each 10-second wave adds four enemies per group. Reinforcements arrive faster, with larger surges every fifth group.
 
-Watch both sides of the bridge. Each surge sends charging guards down both rails. Shields block rocket splash, so aim directly at guards. Regular guards and kings charge at half health. Sprinters flank the kings. The scenery changes every 20 seconds. Later encounters add escorts and twin kings.
+Watch both sides of the bridge. Each surge sends charging guards down both rails. Shields block rocket and plasma splash damage, so aim directly at guards. Regular guards and kings charge at half health. Sprinters flank the kings. The scenery changes every 20 seconds. Later encounters add escorts and twin kings.
 
 The game uses Canvas 2D and Web Audio. The embedded Lilita One typeface is distributed under the [SIL Open Font License](FONT-LICENSE.txt).
 
