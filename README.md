@@ -8,11 +8,26 @@ Defend the blue line for as long as you can. Three breaches end the run. Your sq
 | --- | --- |
 | Start or retry | Play, Play Again, or Enter |
 | Move the squad | Move the mouse, drag, press A/D, or use the arrow keys |
-| Launch a charged Titan | Tap Launch Titan or press Space |
+| Choose a tactic | Tap its button, press Q or E, or hold against the matching edge for 0.65 seconds |
+| Launch a charged Titan | Tap Launch in the middle or press Space |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle sound | Speaker button or M |
 
 Your first squad has three riflemen. A second row forms at five soldiers and a third at eleven. Everyone fires straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
+
+## Squad tactics
+
+Choose either tactic when you need it or stay in your normal formation. Each choice locks you in for eight seconds. When the timer runs out, the squad regroups and a different tactic replaces the one you used. A quick sweep or mouse hover at the edge won't commit you.
+
+| Tactic | Advantage | Risk |
+| --- | --- | --- |
+| Split | Two groups cover both flanks and fire 35% faster | Enemies can slip through the gap between them |
+| Lance | Each round pierces for two extra damage in a tight column | You have to aim precisely to catch enemies on both sides |
+| Overdrive | Three bursts at triple fire rate, each lasting two seconds | Guns jam for one second between bursts. Save a charged Titan to cover a jam |
+
+A red marker flags the next enemy within a second of crossing. Watch for a tight shield column followed by a wide line and a rush down both rails.
+
+## Permanent upgrades
 
 A gate and a crate arrive at the start of a run and every 12 seconds after that. You can collect both by breaking the crate first, then sliding into the gate.
 
@@ -28,6 +43,8 @@ Both offer the same kinds of upgrades. Your squad shares all the weapons you've 
 | Twin | Fire two parallel rounds from each gun |
 | Laser | Pierce up to three points of enemy health per shot |
 | Rockets | Hit a target for two damage and blast nearby enemies for one each |
+
+## Survival
 
 Hitting enemies charges your Titan. Launch it to clear a path through the crowd. Larger, better-equipped squads need more hits to charge it.
 

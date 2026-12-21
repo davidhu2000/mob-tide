@@ -58,27 +58,50 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #game.compact #start{font-size:min(1.12em,var(--start-size));bottom:3.2%}
 #game.compact #panel{font-size:min(1.15em,7.2vw)}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
-#launch{position:absolute;left:50%;bottom:max(2.7%,env(safe-area-inset-bottom));transform:translateX(-50%);width:12em;height:1.82em;font-size:1.03em;border-radius:.72em;color:white;background:linear-gradient(#325480,#192e56);box-shadow:inset 0 2px #699cc1,0 .09em #0b1c3b,0 .19em .12em #21185250;display:flex;gap:.34em;justify-content:center;align-items:center;letter-spacing:.02em;text-shadow:0 .085em #122550;-webkit-text-stroke:.094em #122550;paint-order:stroke fill;isolation:isolate}
+#orders{position:absolute;left:50%;bottom:1.65%;transform:translateX(-50%);width:min(96%,25em);height:8.1%;display:grid;grid-template-columns:1fr .69fr 1fr;gap:.3em}
+#orders button{min-width:0;overflow:hidden;isolation:isolate;box-shadow:inset 0 .08em #ffffff62,0 .12em #0b1c3b,0 .2em .12em #21185250;color:#fff;text-shadow:0 .08em #102953}
+#orders kbd{font:inherit;font-size:.57em;line-height:1;padding:.17em .32em;color:white;border:.1em solid #ffffff78;border-radius:.32em;background:#10295396}
+.tactic{display:flex;flex-direction:column;justify-content:center;gap:.1em;background:linear-gradient(var(--top),var(--bottom));padding:0 .1em .17em}
+.tactic .name{display:flex;align-items:center;justify-content:center;gap:.26em;text-transform:uppercase;font-size:.89em;white-space:nowrap;-webkit-text-stroke:.11em #102953;paint-order:stroke fill}
+.tactic .name kbd{-webkit-text-stroke:0}
+.tactic svg{height:1.06em;width:1.09em;filter:drop-shadow(0 .08em #102953)}
+.tactic .trade{display:flex;justify-content:center;gap:.36em;font-size:.57em;white-space:nowrap;line-height:1.1}
+.trade span+span{color:#ffeb92}
+.trade span+span:before{content:'•';color:#fff;margin-right:.36em}
+.tactic:after{content:'';position:absolute;bottom:0;left:0;height:.18em;width:100%;background:#ffdf42;transform-origin:left;transform:scaleX(var(--fill,0))}
+.tactic:disabled{cursor:default;transform:none;filter:saturate(.25) brightness(.72)}
+.tactic:disabled.chosen,.tactic.holding{filter:none;box-shadow:0 0 0 .1em #fff490,0 0 .65em #ffbb1a!important}
+.tactic.chosen kbd,.clock:empty{display:none}
+.tactic .clock{font-size:.74em;color:#ffef77;text-transform:none}
+#game.narrow .tactic.chosen svg{display:none}
+.tactic[data-kind=split]{--top:#00bfd3;--bottom:#005693}
+.tactic[data-kind=lance]{--top:#b46aff;--bottom:#5623ab}
+.tactic[data-kind=overdrive]{--top:#ff8926;--bottom:#b5251a}
+#launch{background:linear-gradient(#325480,#192e56);display:flex;gap:.14em;justify-content:center;align-items:center}
 #launch .fill{position:absolute;inset:.075em;border-radius:.53em;overflow:hidden;z-index:-1}
 #charge{display:block;transform-origin:left center;height:100%;background:linear-gradient(#75e6ff,#1bb9ff 46%,#0091ff 47%,#0463d4)}
-#launch svg{height:1.29em;width:1.36em}
-#launch kbd{font:inherit;font-size:.59em;letter-spacing:.035em;line-height:1;padding:.29em .44em;color:white;-webkit-text-stroke:0;border:2px solid #d3eeff;border-radius:.45em;background:#16315a}
-#launch.ready{cursor:pointer;box-shadow:0 0 .36em #fff,0 0 1em #ffb100,0 .1em 0 #102953}
+#launch svg{height:1.1em;width:1.12em}
+#orders #launch kbd{font-size:.48em}
+#power{font-size:.82em;-webkit-text-stroke:.12em #102953;paint-order:stroke fill}
+#orders #launch.ready{cursor:pointer;box-shadow:0 0 .36em #fff,0 0 1em #ffb100,0 .1em 0 #102953}
 #launch.ready #charge{background:linear-gradient(#fff67c,#ffce00 45%,#ffa800 46%,#fc8200)}
 #launch:disabled{cursor:default;filter:none}
-#launch.ready:active{transform:translate(-50%,.08em)}
-#game.compact #launch{font-size:1.24em}
-#help{max-width:13em;text-align:center;font-size:.74em;line-height:1.32;color:#d8f3ff;margin-bottom:.36em}
+#game.compact #launch{flex-direction:column;gap:.07em}
+#game.compact #orders kbd{display:none}
+#game.compact .tactic .trade{font-size:.56em}
+#game.narrow #orders{gap:.23em}
+@media(max-aspect-ratio:3/5){#game.compact .tactic .trade{flex-direction:column;gap:.08em;font-size:.64em}.trade span+span:before{display:none}}
+#help{max-width:15em;text-align:center;font-size:.74em;line-height:1.32;color:#d8f3ff;margin-bottom:.36em}
 #game.playing #record{display:none}
 #game.playing #hud{font-size:.86em}
 #game.playing.compact #hud{font-size:.78em}
 #game.playing #message{top:10.5%}
-@media(pointer:coarse){#launch kbd{display:none}}
+@media(pointer:coarse){#orders kbd{display:none}}
 </style>
 </head>
 <body>
 <main id="game" aria-label="Mob Tide endless survival">
-  <canvas id="field" aria-label="Move the squad with the mouse, touch, A and D, or the arrow keys. Touch gates with any soldier and shoot crates to upgrade your squad. Keep enemies behind the blue line."></canvas>
+  <canvas id="field" aria-label="Move with the mouse, touch, A and D, or arrow keys. Hold a side or use Q or E to choose a tactic. Touch gates and shoot crates for upgrades. Stop enemies at the blue line."></canvas>
   <canvas id="brand" aria-label="Mob Tide"></canvas>
   <svg width="0" height="0" style="position:absolute"><defs>
     <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6671"/><stop offset=".43" stop-color="#ff3d53"/><stop offset="1" stop-color="#ec152f"/></linearGradient>
@@ -101,15 +124,19 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <button class="action" id="play"><svg><use href="#triangle"/></svg>PLAY</button>
     <div id="tip"><svg viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13H35M10 6 3 13 10 20M28 6 35 13 28 20"/></svg>Drag to move<i></i>Pass gates<i></i>Shoot crates</div>
   </div>
-  <button id="launch" disabled hidden aria-label="Launch Titan (Space)">
-    <span class="fill"><span id="charge"></span></span>
+  <div id="orders" hidden>
+    <button id="left" class="tactic" data-kind="split"></button>
+    <button id="launch" disabled aria-label="Launch Titan (Space)">
+      <span class="fill"><span id="charge"></span></span>
     <svg viewBox="0 0 42 40" stroke="#112b50" stroke-width="2.5" stroke-linejoin="round"><path d="M6 33V18Q6 3 21 3Q36 3 36 18V33L25 37V28L32 22L21 24L10 22L17 28V37Z" fill="#ffcc24"/><path d="M10 18L1 8L2 20L10 26ZM32 18L41 8L40 20L32 26Z" fill="white"/><path d="M16 2H26L23 28L21 32L19 28Z" fill="#ffec70"/></svg>
-    <span id="power">TITAN</span><kbd>SPACE</kbd>
-  </button>
+      <span id="power">TITAN</span><kbd>SPACE</kbd>
+    </button>
+    <button id="right" class="tactic" data-kind="overdrive"></button>
+  </div>
   <div id="shade" hidden>
     <section id="panel" role="dialog" aria-modal="true" aria-labelledby="title">
       <h1 id="title">PAUSED</h1>
-      <div id="help">Drag or use A/D to move. Touch a gate with any soldier, even in the back row. Shoot crates until they break. Upgrades carry over and extra weapon copies level them up. Launch Titan with Space when charged.</div>
+      <div id="help">Drag or use A/D to steer. Touch gates and shoot crates for permanent upgrades.<br><br>Tap a tactic, press Q or E, or hold an edge to commit for 8 seconds.<br><br>Split covers two flanks. Lance pierces a narrow column. Overdrive jams after each 2s burst. Launch Titan with Space even during a jam.</div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
       <button id="restart">Restart</button>
@@ -525,6 +552,37 @@ function defense(){
   strip(-.482,.482,y,y+24,'#287ce7');
   for(let i=-10;i<10;i++)strip(i*.047,i*.047+.022,y+4,y+20,'#c2f4ff');
   strip(-.481,.481,y+24,1010,'#f1bf7427');
+  if(state==='running'&&!tactic){
+    for(const side of [-1,1]){
+      local(project(side*.443,y),y+75,scale);
+      c.scale(side,1);
+      const color=tactics[cards[side<0?0:1].dataset.kind].color;
+      c.globalAlpha=holding===side?1:.65;
+      path('M-15 -13L-4 0L-15 13M2 -13L13 0L2 13',null,'#162c54',10);
+      path('M-15 -13L-4 0L-15 13M2 -13L13 0L2 13',null,color,5);
+      c.restore();
+    }
+  }
+}
+function warnBreach(){
+  if(hitTime>0||state!=='running')return;
+  const y=lineY(),speed=enemySpeed();
+  let urgent=null,seconds=1;
+  for(const e of enemies){
+    const time=(y-e.y)/(e.speed*speed);
+    if(time<seconds){urgent=e;seconds=time}
+  }
+  if(!urgent)return;
+  // Flag the point that needs defending, even when a gate passes over it.
+  const x=project(urgent.x,y),w=span(y)*.042;
+  const pulse=sin(elapsed*19);
+  rect(x-w,y,w*2,24,4,'#ff2639','#fffad2',2.5);
+  local(project(urgent.x,urgent.y),urgent.y,scale);
+  oval(0,0,28+2*pulse,10,null,'#fd1d36',4);
+  c.translate(0,-max(span(urgent.y)/755,.59)*urgent.size*58/scale-17+3*pulse);
+  path('M0 20L-8 10Q-22 3 -14 -12Q0 -23 14 -12Q22 3 8 10Z','#ff183d','#fff6ce',3);
+  label('!',0,-1,26,'#fff');
+  c.restore();
 }
 const RED=0, GUARD=1, DASH=2, KING=3, TITAN=4;
 const sprites=[];
@@ -657,29 +715,51 @@ const laneX=x=>mid+x*laneWidth();
 const squadRows={3:[3],5:[3,2],7:[3,4],9:[5,4],11:[5,4,2],13:[5,4,4],15:[5,4,6]};
 const maxTroops=15, maxRate=60;
 const lineY=()=>664+36*min(1,elapsed*1.6);
-const squadScale=()=>min(148/(79+35*(squadRows[troops].length-1)),laneWidth()/max(350,halfWidth*3.6));
-const barrelX=soldier=>squad+(soldier.x+16)*squadScale()/laneWidth();
-const barrelY=soldier=>lineY()+soldier.y*squadScale();
+const tactics={
+  split:{name:'Split',gain:'+35% fire',risk:'Open center',color:'#39ffff',icon:'M5 4L1 11H3V21H8V11H11ZM19 4L13 11H16V21H21V11H23Z'},
+  overdrive:{name:'Overdrive',gain:'3× for 2s',risk:'1s jam',color:'#ffbf36',icon:'M12 1H20L14 10H22L6 23L10 14H3Z'},
+  lance:{name:'Lance',gain:'Pierce +2',risk:'Narrow aim',color:'#df9bff',icon:'M12 1L2 12L12 8L22 12ZM12 12L2 22L12 18L22 22Z'}
+};
+const cards=[$('left'),$('right')], duration=8, holdTime=.65;
+let tactic='',expires=0,holding=0,held=0,blockedSide=0,jammed=false,rankCount=1,wing=0,forming=0;
+let leftWidth=0,rightWidth=0;
+const squadScale=()=>min(148/(79+35*(rankCount-1)),laneWidth()/max(350,halfWidth*(wing?9:3.6)));
+const barrelX=s=>mix(squad+s.side*wing+(s.x+16)*squadScale()/laneWidth(),s.fromX,forming);
+const barrelY=s=>mix(lineY()+s.y*squadScale(),s.fromY,forming);
 function squadLimit(x){
   // Keep the outer barrels in reach of both rails, including on narrow screens.
-  const unit=squadScale()/laneWidth(),reach=.48-halfWidth*unit;
-  return clamp(x,-reach-16*unit,reach-16*unit);
+  const unit=squadScale()/laneWidth(),reach=.48-wing;
+  return clamp(x,-reach+(leftWidth-16)*unit,reach-(rightWidth+16)*unit);
 }
 function arrangeSquad(){
-  const rows=squadRows[troops];
+  const old=soldiers.map(s=>({x:barrelX(s),y:barrelY(s)}));
+  forming=old.length?1:0;
+  wing=tactic==='split' ? .19:0;
   activeWeapons=weapons.filter(key=>levels[key]);
   soldiers=[];
-  halfWidth=0;
-  rows.forEach((count,row)=>{
-    const stagger=rows.length<3||row===0?0:row===1?-6:6;
-    for(let col=0;col<count;col++){
-      const i=soldiers.length,leader=row===0&&col===floor(count/2);
-      const x=(col-(count-1)/2)*35+stagger;
-      const weapon=activeWeapons.length?activeWeapons[i%activeWeapons.length]:'RIFLE';
-      soldiers.push({x,y:row*35+(leader?0:6),leader,weapon,flash:0,delay:(i+.5)*shotInterval(weapon)/troops});
-      halfWidth=max(halfWidth,abs(x)+24);
-    }
-  });
+  halfWidth=rankCount=leftWidth=rightWidth=0;
+  function group(rows,side=0){
+    rankCount=max(rankCount,rows.length);
+    rows.forEach((count,row)=>{
+      const stagger=rows.length<3||row===0?0:row%2?-6:6;
+      for(let col=0;col<count;col++){
+        const i=soldiers.length,leader=row===0&&col===floor(count/2);
+        const x=(col-(count-1)/2)*35+stagger;
+        const weapon=activeWeapons.length?activeWeapons[i%activeWeapons.length]:'RIFLE';
+        soldiers.push({x,y:row*35+(leader?0:6),side,leader,weapon,flash:0,delay:(i+.5)*shotInterval(weapon)/troops,
+          fromX:old[i]?.x??squad,fromY:old[i]?.y??lineY()+45});
+        if(side<=0)leftWidth=max(leftWidth,24-x);
+        if(side>=0)rightWidth=max(rightWidth,24+x);
+        halfWidth=max(halfWidth,abs(x)+24);
+      }
+    });
+  }
+  const ranks=(n,width)=>Array.from({length:Math.ceil(n/width)},(_,i)=>min(width,n-i*width));
+  if(tactic==='split'){
+    group(ranks(Math.ceil(troops/2),3),-1);
+    group(ranks(floor(troops/2),3),1);
+  }else if(tactic==='lance')group(ranks(troops,Math.ceil(troops/4)));
+  else group(squadRows[troops]);
   squad=squadLimit(squad);
 }
 function rifleman(soldier,i,now,flash){
@@ -713,7 +793,7 @@ function rifleman(soldier,i,now,flash){
   oval(0,5,16,11,'#0f3266',navy,1.6);
   path('M-17 6C-21 -26 21 -26 17 6Q0 14 -17 6Z',
     glow(-6,-11,29,'#8bf4ff','#28b6ff','#087fff','#123dbd'),navy,1.6);
-  path('M-17 4Q0 10 17 4L17 8Q0 15 -17 8Z',leader?gold:'#269dfb',navy,1.3);
+  path('M-17 4Q0 10 17 4L17 8Q0 15 -17 8Z',tactics[tactic]?.color||(leader?gold:'#269dfb'),navy,1.3);
   path('M-16 4Q0 9 16 4',null,'#89edff',1.2);
   oval(-8,-9,4.7,2,'#d0ffffb3',null,0,-.66);
   star(0,-3,6.8,'#0d62bc');star(0,-4,6.4,leader?'#ffdf32':'#e1fcff');
@@ -751,7 +831,21 @@ function drawSquad(now){
     const flash=state==='ready'?max(0,1-((now*3+i/troops)%1)*troops):soldier.flash;
     rifleman(soldier,i,now,flash);
   });
-  if(state!=='ready'){
+  if(state!=='ready'&&!tactic&&(holding||elapsed<3)){
+    local(mid,875,min(1,W/415));
+    rect(-193,-17,386,34,17,'#132e56f5','#fff9',2);
+    const hint=holding?'HOLD FOR '+cards[holding<0?0:1].dataset.kind.toUpperCase():'Hold an edge or tap a tactic • '+duration+'s';
+    label(hint,0,1,22,'#fff');
+    c.restore();
+  }else if(tactic==='overdrive'&&expires-elapsed>2){
+    const phase=(duration-expires+elapsed)%3;
+    const heat=jammed?3-phase:phase/2;
+    local(mid,875,min(1,W/415));
+    rect(-167,-17,334,34,16,'#252a49','#ffdb64',2);
+    label(jammed?'JAMMED':'HEAT',-112,1,21,jammed?'#ff8356':'#fff');
+    for(let i=0;i<16;i++)rect(-60+i*13,-9,10,18,2,i>=heat*16?'#515a77':i>11?'#ff4144':i>7?'#ff8a20':'#ffdb35');
+    c.restore();
+  }else if(state!=='ready'){
     const half=activeWeapons.length===3?111:77;
     local(mid,875,min(1,W/(half*2+245)));
     rect(-half-111,-18,half*2+222,36,17,'#112c54ed','#fff9',2);
@@ -811,7 +905,15 @@ function drawShots(t){
       }
     });
   }else{
-    for(const shot of shots)tracer(laneX(shot.x),shot.y,shot.kind);
+    for(const shot of shots){
+      const x=laneX(shot.x);
+      if(shot.tactic==='lance'){
+        const length=102*scale;
+        rect(x-7*scale,shot.y,14*scale,length,6,grad(0,shot.y,0,shot.y+length,'#8121ff','#f267ff99','#d53cff00'));
+        rect(x-2*scale,shot.y,4*scale,length*.58,2,'#fff5ff');
+      }
+      tracer(x,shot.y,shot.kind,shot.tactic==='overdrive'?scale*.82:scale);
+    }
   }
 }
 const palettes={
@@ -952,7 +1054,7 @@ function runner(x,y,type,rng=rand){
   return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed};
 }
 function formation(preview=false){
-  enemies=[];shots=[];titans=[];
+  enemies=[];shots=[];titans=[];soldiers=[];
   arrangeSquad();
   // Set the opening difficulty once. Pickups during this run retain their full benefit.
   pressure=floor((troops-3)/4+rate/30+activeWeapons.length/2);
@@ -960,12 +1062,13 @@ function formation(preview=false){
   const rng=seeded(133);
   supply=nextSupply(0);
   if(preview)Object.assign(supply,{x:-.216,y:521,width:.342});
+  else supply.y=355;
   for(const [cx,front,ranks] of [[-.145,343,[3,5,6,7,6,5,4,3]],[.237,316,[2,4,5,6,5,5,4,2]]]){
     ranks.forEach((rank,row)=>{
       for(let i=0;i<rank;i++){
         const x=cx+(i-(rank-1)/2)*.055+rng(-.011,.011)+.028*sin(row*1.55);
         const guard=i===0&&((cx>0&&row===0)||(!preview&&pressure>=3&&row===2));
-        enemies.push(runner(x,front-row*23+rng(-9,9),guard?GUARD:RED,rng));
+        enemies.push(runner(x,front-row*23+rng(-9,9)-(preview?0:90),guard?GUARD:RED,rng));
       }
     });
   }
@@ -1021,7 +1124,7 @@ function draw(now) {
   }
   c.globalAlpha=1;
   drawArmy(mobs.slice(front),t);
-  drawEffects();drawSquad(t);
+  drawEffects();warnBreach();drawSquad(t);
 }
 
 // One continuous run. Positions across the bridge are fractions of its width.
@@ -1117,7 +1220,7 @@ function setCharge(next){
   const ready=charge===fullCharge;
   $('launch').disabled=!ready;
   $('launch').classList.toggle('ready',ready);
-  $('power').textContent=ready?'LAUNCH TITAN':'TITAN';
+  $('power').textContent=ready?'LAUNCH':'TITAN';
   $('charge').style.transform='scaleX('+charge/fullCharge+')';
   if(!wasReady&&ready){
     note(524,740,.2,.07);note(740,1048,.22,.07,.12);
@@ -1131,19 +1234,89 @@ function launch(){
   burst(titan.x,titan.y,['#fff','#ffdb1e','#00c5ff'],28,1.5);
   note(155,43,.43,.28,0,'triangle');note(400,880,.28,.12);
 }
+function offerTactics(){
+  // Replace the spent tactic. A retry without a pick also gets a fresh option.
+  if(tactic||(state!=='ready'&&!expires)){
+    const spent=cards.find(card=>card.dataset.kind===tactic) || cards[0];
+    spent.dataset.kind=Object.keys(tactics).find(kind=>!cards.some(card=>card.dataset.kind===kind));
+  }
+  tactic='';jammed=false;held=holding=blockedSide=0;
+  cards.forEach((card,i)=>{
+    const t=tactics[card.dataset.kind],key=i?'E':'Q';
+    card.disabled=false;
+    card.className='tactic';
+    card.style.setProperty('--fill',0);
+    card.setAttribute('aria-label',t.name+' ('+key+'), '+t.gain+', '+t.risk+' for '+duration+' seconds');
+    card.innerHTML='<span class="name"><svg viewBox="0 0 24 24"><path d="'+t.icon+'" fill="'+t.color+'" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+t.name+'<kbd>'+key+'</kbd><span class="clock"></span></span>'+
+      '<span class="trade"><span>'+t.gain+'</span><span>'+t.risk+'</span></span>';
+  });
+}
+function commit(card){
+  if(state!=='running'||tactic)return;
+  tactic=card.dataset.kind;
+  expires=elapsed+duration;
+  held=holding=0;
+  for(const choice of cards){
+    choice.disabled=true;
+    choice.classList.remove('holding');
+    choice.style.setProperty('--fill',choice===card?1:0);
+  }
+  card.classList.add('chosen');
+  arrangeSquad();
+  announce(tactics[tactic].name.toUpperCase()+'!',.75);
+  burst(squad,lineY()+25,['#fff',tactics[tactic].color,'#ffdb1e'],20,1.2);
+  note(220,740,.2,.1,0,'triangle');note(660,980,.17,.06,.08);
+}
+function updateTactics(dt,axis){
+  const side=axis||(pointer===null?0:Math.sign(target));
+  if(tactic){
+    const remaining=expires-elapsed;
+    if(remaining<=0){
+      offerTactics();arrangeSquad();
+      blockedSide=side;
+      return;
+    }
+    const card=cards.find(card=>card.dataset.kind===tactic);
+    card.style.setProperty('--fill',remaining/duration);
+    const clock=card.querySelector('.clock'),seconds=Math.ceil(remaining)+'s';
+    if(clock.textContent!==seconds)clock.textContent=seconds;
+    const cooling=tactic==='overdrive'&&(duration-remaining)%3>=2;
+    if(cooling!==jammed){
+      jammed=cooling;
+      if(jammed)note(430,75,.3,.12,0,'triangle');
+      else note(370,940,.14,.09);
+    }
+    return;
+  }
+  // Only a held input against a rail commits. Hovering or sweeping past is safe.
+  if(blockedSide&&blockedSide===side&&(axis||target===squadLimit(side)))return;
+  blockedSide=0;
+  const edge=side&&abs(squad-squadLimit(side))<.012?side:0;
+  if(edge!==holding){
+    held=0;holding=edge;
+    for(const card of cards){card.style.setProperty('--fill',0);card.classList.remove('holding')}
+  }
+  if(!holding)return;
+  const card=cards[holding<0?0:1];
+  held+=dt;
+  card.classList.add('holding');
+  card.style.setProperty('--fill',min(1,held/holdTime));
+  if(held>=holdTime)commit(card);
+}
 function spawn(){
   const level=wave()+pressure;
   const side=sequence%2===0?1:-1;
-  const surge=sequence%5===4;
-  const split=sequence%3===1||surge;
-  const center=!split&&sequence%7===5?rand(-.08,.08):side*rand(.19,.31);
+  // Alternate flanks, a shield column and a wide front before the rail rush.
+  const pattern=sequence%5,column=pattern===2,wall=pattern===3,surge=pattern===4;
+  const split=pattern===1||surge;
+  const center=wall?0:column?rand(-.1,.1):side*rand(.19,.31);
   const count=16+level*4+(surge?14:0);
-  const cols=min(9,6+floor(level/2));
+  const cols=wall?15:column?3:min(9,6+floor(level/2));
   for(let i=0;i<count;i++){
     const row=floor(i/cols);
     const lane=split&&row%2?-center:center;
     const x=clamp(lane+((i%cols)-(cols-1)/2)*.053+rand(-.014,.014),-.431,.431);
-    const guard=i%max(7,22-2*level)===0;
+    const guard=i%max(7,22-2*level)===(column?1:0);
     const sprint=split&&row===1&&i-cols<min(cols,level+2);
     const type=guard?GUARD:sprint?DASH:RED;
     enemies.push(runner(x,-row*27-rand(2,20),type));
@@ -1236,31 +1409,35 @@ const guns={
 };
 function shotInterval(weapon){
   const bonus=1+.1*Math.log2(levels[weapon]||1);
-  return guns[weapon].interval/((1+rate/100)*bonus);
+  const speed=tactic==='split'?1.35:tactic==='overdrive'?3:1;
+  return guns[weapon].interval/((1+rate/100)*bonus*speed);
 }
 function fire(soldier){
   const {weapon}=soldier;
   const gun=guns[weapon];
   soldier.flash=1;
   for(const dx of weapon==='TWIN'?[-4,4]:[0]){
-    shots.push({x:barrelX(soldier)+dx*squadScale()/laneWidth(),y:barrelY(soldier),kind:weapon,
-      hp:gun.damage,speed:gun.speed*(1+rate/100)});
+    shots.push({x:barrelX(soldier)+dx*squadScale()/laneWidth(),y:barrelY(soldier),kind:weapon,tactic,
+      hp:gun.damage+(tactic==='lance'?2:0),speed:gun.speed*(1+rate/100)});
   }
 }
 function aim(dt){
+  forming=max(0,forming-dt*4.5);
   const axis=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
   target=squadLimit(target+axis*.88*dt);
   const move=clamp((target-squad)*(1-Math.exp(-25*dt)),-dt*2.4,dt*2.4);
   squad+=move;
   stride=min(1,abs(move)/dt);
+  updateTactics(dt,axis);
   for(let i=0;i<troops;i++){
     const soldier=soldiers[i],weapon=soldier.weapon;
     soldier.flash=max(0,soldier.flash-dt*12);
+    if(jammed)continue;
     soldier.delay-=dt;
     if(soldier.delay>0)continue;
     soldier.delay+=shotInterval(weapon);
     fire(soldier);
-    if(i<3)note(weapon==='ROCKETS'?180:weapon==='LASER'?650:315,88,.065,.035,0,'triangle');
+    if(i<(tactic==='overdrive'?1:3))note(weapon==='ROCKETS'?180:weapon==='LASER'?650:315,88,.065,.035,0,'triangle');
   }
 }
 let lastHit=0;
@@ -1320,7 +1497,10 @@ function advanceShots(dt){
       const s=max(span(e.y)/755,.59)*e.size;
       if(before<e.y-52*s||abs(x-project(e.x,e.y))>17*s+5*scale)continue;
       strike(e,shot);
-      if(shot.kind==='ROCKETS'){explode(e);shot.hp=0}
+      if(shot.kind==='ROCKETS'&&!shot.blasted){
+        explode(e);shot.blasted=true;
+        if(shot.tactic!=='lance')shot.hp=0;
+      }
       if(!shot.hp)break;
     }
     if(box&&shot.hp)hitCrate(shot);
@@ -1344,8 +1524,9 @@ function advanceTitans(dt){
   }
   titans=titans.filter(f=>f.hp>0&&f.y>-15);
 }
+const enemySpeed=()=>min(245,96+pressure*6+elapsed*1.65);
 function fight(dt){
-  const speed=min(245,96+pressure*6+elapsed*1.65);
+  const speed=enemySpeed();
   for(const e of enemies)e.y+=dt*e.speed*speed;
   spread(enemies,dt);
   advanceShots(dt);
@@ -1377,7 +1558,7 @@ function mode(next){
   $('shade').hidden=!dialog;
   $('tools').inert=dialog;
   $('start').hidden=next!=='ready';
-  $('launch').hidden=next!=='running';
+  $('orders').hidden=next!=='running';
   $('message').hidden=dialog||messageTime<=0;
   if(dialog){
     const over=next==='over';
@@ -1395,6 +1576,7 @@ function begin(){
   fading=null;
   if(coast!==0){coast=0;cacheScene()}
   savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;
+  offerTactics();expires=0;
   formation();
   setCharge(0);nextBoss=15;
   spawnDelay=1.25;sequence=0;particles=[];messageTime=0;lastHit=0;
@@ -1413,6 +1595,7 @@ function pause(){
 }
 $('sound').onclick=toggleSound;
 $('play').onclick=begin;
+for(const card of cards)card.onclick=()=>commit(card);
 $('launch').onclick=launch;
 $('pause').onclick=pause;
 $('restart').onclick=begin;
@@ -1447,6 +1630,7 @@ addEventListener('keydown',e=>{
     return;
   }
   if(e.repeat)return;
+  if(code==='KeyQ'||code==='KeyE')commit(cards[code==='KeyQ'?0:1]);
   if(code==='KeyM')toggleSound();
   if(code==='KeyP'||code==='Escape')pause();
   if(code==='Space'&&state==='running'){e.preventDefault();launch();return}
