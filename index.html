@@ -25,6 +25,8 @@ svg{display:block;overflow:visible;flex:none}
 #brand{width:7.9em;height:5.9em;left:calc(var(--pad) - .5em);top:calc(var(--pad) - .5em);pointer-events:none}
 #hud,#record{display:flex;align-items:center;justify-content:center;top:var(--pad);left:50%;transform:translateX(-50%);white-space:nowrap;border:solid .10em var(--ink);border-radius:1.4em;background:linear-gradient(#294b77,#193460);box-shadow:inset 0 .08em #527aa0,inset 0 -.09em #122a53,0 .095em #081f49,0 .18em .14em #003c6728;height:1.85em;padding:0 .63em;gap:.32em;pointer-events:none}
 #hud svg{width:1em;height:1.08em}
+#wave{display:none;font-size:.8em;color:#ffda41;border-right:.09em solid #ffffff4d;padding-right:.6em;margin-right:.1em;text-shadow:0 .09em #0c2044}
+#game.playing #wave{display:block}
 #time{font-size:1.08em;min-width:2.06em;text-align:center;text-shadow:0 .08em #0c2044;font-variant-numeric:tabular-nums}
 #hearts{display:flex;gap:.07em;padding-left:.43em;margin-left:.08em;border-left:.07em solid #ffffff4d}
 #hearts svg{width:1.09em;filter:drop-shadow(0 .08em #071836);transition:filter .2s}
@@ -76,7 +78,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 </head>
 <body>
 <main id="game" aria-label="Mob Tide endless survival">
-  <canvas id="field" aria-label="Send three soldiers through an incoming gate to open it. Stop the red squad from crossing your line. Drag, or use A and D or the arrow keys."></canvas>
+  <canvas id="field" aria-label="Move the squad sideways. Land three rifle shots to open an incoming gate. Stop the red squad from crossing your line. Drag, or use A and D or the arrow keys."></canvas>
   <canvas id="brand" aria-label="Mob Tide"></canvas>
   <svg width="0" height="0" style="position:absolute"><defs>
     <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6671"/><stop offset=".43" stop-color="#ff3d53"/><stop offset="1" stop-color="#ec152f"/></linearGradient>
@@ -84,6 +86,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <symbol id="triangle" viewBox="0 0 36 40"><path d="M4 7Q4 1 10 4L31 16Q37 20 31 24L10 36Q4 39 4 32Z" fill="white" stroke="#102953" stroke-width="5" stroke-linejoin="round"/></symbol>
   </defs></svg>
   <div id="hud">
+    <span id="wave">WAVE 1</span>
     <svg viewBox="0 0 34 38" fill="none"><rect x="12" y="1" width="10" height="5" rx="2" fill="white"/><path d="M17 3V8M27 11 30 8" stroke="white" stroke-width="3.5" stroke-linecap="round"/><circle cx="17" cy="21" r="13.5" stroke="white" stroke-width="4"/><path d="M17 13V21L23 24" stroke="#ffd339" stroke-width="3.4" stroke-linecap="round"/></svg>
     <span id="time">0:00</span>
     <div id="hearts" aria-label="3 lives"><svg><use href="#life"/></svg><svg><use href="#life"/></svg><svg><use href="#life"/></svg></div>
@@ -96,7 +99,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   <div id="message" hidden></div>
   <div id="start">
     <button class="action" id="play"><svg><use href="#triangle"/></svg>PLAY</button>
-    <div id="tip"><svg viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13H35M10 6 3 13 10 20M28 6 35 13 28 20"/></svg>Drag to aim<i></i>3 hits open a gate</div>
+    <div id="tip"><svg viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13H35M10 6 3 13 10 20M28 6 35 13 28 20"/></svg>Drag to move<i></i>3 shots open a gate</div>
   </div>
   <button id="launch" disabled hidden aria-label="Launch Titan (Space)">
     <span class="fill"><span id="charge"></span></span>
@@ -106,7 +109,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   <div id="shade" hidden>
     <section id="panel" role="dialog" aria-modal="true" aria-labelledby="title">
       <h1 id="title">PAUSED</h1>
-      <div id="help">Drag or use A/D to aim. Open each gate with three direct hits or one Titan. Miss it and red soldiers pour out. Tap Launch Titan or press Space when charged.</div>
+      <div id="help">Drag or use A/D to move. Your squad shoots straight up. Three direct hits open a gate and multiply your shots. Miss it and enemies pour out. Tap Launch Titan or press Space when charged.</div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
       <button id="restart">Restart</button>
@@ -518,15 +521,15 @@ function road(){
 }
 function defense(){
   const strip=(x,u,y,z,color)=>poly([project(x,y),y,project(u,y),y,project(u,z),z,project(x,z),z],color);
-  const y=gunY()+50;
+  const y=lineY();
   strip(-.482,.482,y,y+24,'#287ce7');
   for(let i=-10;i<10;i++)strip(i*.047,i*.047+.022,y+4,y+20,'#c2f4ff');
   strip(-.481,.481,y+24,1010,'#f1bf7427');
 }
-const BLUE=0, RED=1, GUARD=2, DASH=3, KING=4, TITAN=5;
+const RED=0, GUARD=1, DASH=2, KING=3, TITAN=4;
 const sprites=[];
 function makeRunner(type,phase){
-  const red=type!==BLUE&&type!==TITAN;
+  const red=type!==TITAN;
   c=surface(120,148);c.scale(2,2);c.translate(30,65);
   const [hi,light,tone,shade,dark,edge]=type===DASH
     ? ['#fffabb','#ffbc29','#ff7406','#f0340c','#bd1b13','#b31d00']
@@ -536,7 +539,7 @@ function makeRunner(type,phase){
   const swing=sin(phase), rise=abs(swing)*3;
   const plastic=(x,y,r)=>glow(x-r*.34,y-r*.48,r*1.52,light,tone,tone,shade,dark);
   const limb=(x,y,w,h,a)=>oval(x,y,w,h,plastic(x,y,w*1.27),edge,1.15,a);
-  const soldier=type===BLUE||type===RED;
+  const soldier=type===RED;
   const ink=red?'#541931':'#092959';
   const steel=grad(-5,0,5,0,'#152641','#586584','#1e2c4b');
   for(let dir of [-1,1]){
@@ -547,23 +550,18 @@ function makeRunner(type,phase){
   limb(0,-18-rise,10.8,13,0);
   rect(-10,-13-rise,20,5,2,ink);
   if(soldier){
-    // The blue squad is seen from behind, with field packs and raised carbines.
-    if(!red){
-      rect(-9,-24-rise,18,14,3,'#124db3',ink,1.8);
-      path('M-5 -15L0 -19L5 -15',null,'#a2f9ff',2.8);
-    }
-    local(red?0:16,-16-rise,1,red?1.92:.26);
+    local(0,-16-rise,1,1.92);
     rect(-2,-24,4,25,1,'#152441');
     rect(-3,-24,6,5,1,'#3c4c65','#091c36',1);
     rect(-4,-15,8,22,2,steel,'#152040',1.3);
-    rect(-3,-12,6,4,1,red?'#ff704c':'#ffcc38');
+    rect(-3,-12,6,4,1,'#ff704c');
     rect(-3,6,6,6,1,'#192644');
     c.restore();
   }
   for(let dir of [-1,1]){
-    let stride=soldier&&(red||dir>0)?0:dir*swing;
+    let stride=soldier?0:dir*swing;
     limb(dir*12,-17-rise-stride*4,5.2,7,dir*(.48+stride*.39));
-    if(soldier)oval(dir*(red?10:14),-13-rise-stride*5,4.7,4.8,'#354664','#0e2347',1.2);
+    if(soldier)oval(dir*10,-13-rise-stride*5,4.7,4.8,'#354664','#0e2347',1.2);
     else limb(dir*13,-12-rise-stride*6,5,5.4,dir*.3);
   }
   c.translate(1.35*swing,(soldier?-38:-33)-rise);
@@ -579,13 +577,6 @@ function makeRunner(type,phase){
     path('M-18 0Q0 -5 18 0V4Q0 0 -18 4Z',shade,ink,1.4);
     path('M-16 0Q0 -4 16 0',null,light,1.7);
     for(const d of [-1,1])rect(d*15-2.8,2,5.6,7,2,dark,ink,1.2);
-  }else if(type===BLUE){
-    for(const d of [-1,1])rect(d*15-2.8,1,5.6,10,2,dark,ink,1.2);
-    path('M-17 6C-22 -27 21 -27 17 6Q0 11 -17 6Z',
-      glow(-7,-11,29,'#79eaff','#30b6ff','#0c7dfc','#124dd9'),ink,1.5);
-    oval(-9,-9,4.1,2.4,'#c6ffffb3',null,0,-.74);
-    path('M-16 5Q0 10 16 5',null,'#52cdff',2.2);
-    star(0,-3,6.5,'#fff1a8');
   }else if(red){
     for(let dir of [-1,1]){
       oval(dir*5.5,4.1,2.35,4.05,'#4a1325',null,0,dir*.14);
@@ -642,7 +633,7 @@ function drawArmy(mobs,clock){
   for(const m of mobs){
     if(m.y<0)continue;
     const s=max(span(m.y)/755, .59)*m.size;
-    const rate=m.type===DASH?35:m.type===KING?11:m.type===BLUE?26:19;
+    const rate=m.type===DASH?35:m.type===KING?11:m.type===TITAN?26:19;
     const art=sprites[m.type][floor((m.phase+clock*rate)%12)];
     let x=project(m.x,m.y);
     if(m.type===DASH||m.charging){
@@ -660,98 +651,87 @@ function drawArmy(mobs,clock){
     }
   }
 }
-const gunY=()=>765+41*min(1,elapsed*1.6);
-function wheel(dir) {
-  c.save();c.scale(dir,1);
-  const rim='#101c3d';
-  // Round tire, with tread blocks wrapping away from the camera.
-  rect(39,-46,41,91,16,grad(0,-46,0,44,'#486894','#132b4e','#10182b'),rim,3.5);
-  oval(77,0,11,42,'#0c1a35',rim,2);
-  for(let i=0;i<8;i++){
-    const a=-1.47+i*.39,y=43*sin(a),h=14*cos(a);
-    const x=45-6*cos(a);
-    const rubber=grad(x,y,78,y,'#0d2240','#355175','#243b59','#151f37');
-    rect(x,y,31+cos(a)*5,max(2,h),3,rubber);
-    rect(x+3,y,25+cos(a)*4,max(1.5,h*.2),1.5,i<4?'#6d89a3':'#3a526f');
-    path('M'+(x+12)+' '+(y+h*.45)+'l5 '+h*.33+' 6 -2',null,'#111e36',1.6);
+// Fire lanes are measured against one fixed span, independent of bridge depth.
+const laneWidth=()=>span(820);
+const laneX=x=>mid+x*laneWidth();
+const squadScale=()=>min(1.9,laneWidth()/435);
+const rifleSpacing=()=>46*squadScale()/laneWidth();
+const lineY=()=>804+43*min(1,elapsed*1.6)-80*squadScale();
+const barrelY=i=>lineY()+(i===1?1:11)*squadScale();
+const squadLimit=x=>clamp(x,-.48+82*squadScale()/laneWidth(),.48-54*squadScale()/laneWidth());
+const flashes=[0,0,0];
+
+function rifleman(x,y,i,now,flash){
+  const leader=i===1, navy='#082859', gold='#ffcb24';
+  const s=squadScale();
+  const step=sin(now*25+i*2)*stride;
+  local(x,y,s);
+  c.translate(0,3);
+  oval(-15,65,22,7,'#7039133f');
+  for(const side of [-1,1]){
+    const foot=-16+side*7, h=60+step*side*4;
+    rect(foot-5,48,10,14,4,'#1552ba',navy,1.6);
+    rect(foot-6,h-2,12,9,4,grad(0,h-1,0,h+6,'#475d7c','#142640'),navy,1.4);
+    rect(foot-4,h+3,8,1.3,1,'#18243d');
   }
-  oval(81,1,10,31,grad(0,-27,0,34,'#d6e5fc','#526b93','#20365a'),rim,2.8);
-  oval(83,2,8,23,'#132d5b');
-  oval(85,3,7,18,grad(0,-12,0,21,'#fff983','#ffae02','#d15c08'));
-  oval(87,3,4.5,11,'#8c4310');oval(88,3,3,8,'#ffe671');
+  c.translate(0,abs(step)*1.8+sin(now*4+i)*.5);
+  rect(-29,29,26,28,7,grad(-29,0,-3,0,'#2569cf','#29aaff','#0538a0'),navy,1.7);
+  rect(-29,49,26,7,2,'#233b64',navy);
+  rect(-20,50,8,5,1,gold,navy,1);
+  // Arms hold the rifle at the right shoulder. The muzzle stays on the shot column.
+  oval(-30,40,6,10,grad(-35,36,-24,39,'#2ebcff','#0059ee'),navy,1.5,-.18);
+  oval(-31,46,5,6,'#30496b',navy,1.5);
+  oval(-2,39,6.6,10,'#0b6bee',navy,1.5,.25);
+  // Field pack with stitched flap and rank chevrons.
+  rect(-26,32,20,19,4,'#0d51ad',navy,1.7);
+  rect(-24,33,16,7,2,'#2589ee',navy);
+  path('M-21 42L-16 45L-11 42',null,leader?gold:'#a1eaff',2.5);
+  for(const d of [-1,1])rect(-19+15*d,22,6,12,2.5,'#163b78',navy,1.6);
+  c.save();c.translate(-16,22+flash*1.3);
+  oval(0,5,16,11,'#0f3266',navy,1.6);
+  path('M-17 6C-21 -26 21 -26 17 6Q0 14 -17 6Z',
+    glow(-6,-11,29,'#8bf4ff','#28b6ff','#087fff','#123dbd'),navy,1.6);
+  path('M-17 4Q0 10 17 4L17 8Q0 15 -17 8Z',leader?gold:'#269dfb',navy,1.3);
+  path('M-16 4Q0 9 16 4',null,'#89edff',1.2);
+  oval(-8,-9,4.7,2,'#d0ffffb3',null,0,-.66);
+  star(0,-3,6.8,'#0d62bc');star(0,-4,6.4,leader?'#ffdf32':'#e1fcff');
   c.restore();
+  c.translate(0,flash*3-3);
+  rect(-3,1,6,30,1.6,grad(-3,0,3,0,'#365079','#7083a0','#192d54'),navy,1.4);
+  rect(-4,0,8,7,1.2,'#273955','#071933',1.4);
+  rect(-3,4,6,2,1,'#92acbf');
+  rect(-5,13,10,31,2.8,grad(-5,0,5,0,'#3d5a78','#536e90','#142539'),'#0a1b38',1.7);
+  rect(-4,14,8,4,1,gold);
+  for(let j=0;j<3;j++)rect(-3,20+3*j,6,1.5,.5,navy);
+  rect(-4,30,10,9,3,'#455878',navy,1.5);
+  rect(-3,32,7,2,1,'#95abc4');
+  c.restore();
+  if(flash>0){
+    local(x,y,s*flash);
+    oval(0,-6,17,20,glow(0,-6,18,'#fffaba','#ffb41c99','#ffce0000'));
+    poly([0,-22,3,-10,10,-13,5,-4,11,-2,2,2,-3,2,-10,-3,-5,-6,-8,-13,-2,-10],'#ffaf02');
+    star(0,-6,8,'#fffbe1',now*19);
+    c.restore();
+  }
 }
-function barrel(kick){
-  const line='#092954';
-  // The far lip is hidden. The bands follow the near-facing side of the cylinder.
-  const enamel=grad(-48,0,49,0,'#0e43a7','#137bf7','#54d2ff','#178dff','#0961ed','#1136a1','#084591');
-  const gold=grad(-48,0,49,0,'#ae4c09','#ffa006','#fff47b','#ffca12','#ffa004','#d76a05','#fbaa05');
-  c.translate(0,kick);
-  path('M-33 -103L-52 -9Q-54 38 0 49Q53 40 52 -9L33 -103Z',enamel,line,4);
-  path('M-32 -88L-40 -24L-26 -37L-19 -98Z','#9ceaff66');
-  path('M-39 -76Q-7 -102 39 -76L43 -58Q-2 -81 -43 -58Z','#013ea194');
-  // Flared blue collar with a brass reinforcement and rounded bevel.
-  path('M-40 -109C-40 -135 40 -135 40 -109L42 -84C34 -107 -35 -107 -42 -84Z',enamel,line,4);
-  path('M-38 -107C-36 -130 37 -130 38 -107C26 -123 -27 -122 -38 -102Z','#82e8ff');
-  path('M-27 -115L-29 -100L-17 -104L-16 -119Z','#aef2ff87');
-  path('M-42 -91C-42 -117 42 -117 42 -91L43 -80C43 -70 39 -70 36 -76C24 -91 -27 -90 -36 -76C-40 -71 -44 -75 -43 -80Z',gold,line,3);
-  path('M-39 -92C-34 -110 30 -110 39 -92C20 -105 -23 -105 -39 -92Z','#fff6ae');
-  path('M-49 -30C-37 -69 37 -69 49 -30L53 -8C48 -46 -48 -46 -53 -8Z',gold,line,3);
-  path('M-44 -33C-35 -58 33 -55 45 -33C19 -53 -24 -51 -44 -33Z','#fff9b8');
-  path('M-37 -40L-40 -26L-24 -34L-22 -47Z','#fff69796');
-  // Rounded breech, inset metal backplate and its raised badge.
-  oval(0,5,55,46,glow(-17,-31,84,'#70dbff','#169fff','#065aea','#10297c'),line,4);
-  path('M-46 -14Q-38 -33 -12 -35',null,'#a2ebff',4);
-  oval(0,14,45,33,'#07317c','#348efa',2.7);
-  oval(0,17,43,31,grad(0,-16,0,48,'#2ec8ff','#0b6edb','#112d87'),line,2);
-  oval(0,17,36,25,grad(0,-9,0,41,'#051f68','#083ca9','#1276e6'),'#57bdff',2.2);
-  for(const dir of [-1,1]){
-    for(const y of [-7,9]){
-      oval(dir*(y<0?44:49),y,3,3.5,'#082d74');
-      oval(dir*(y<0?44:49)-.6,y-1,2.7,3,'#8be3ff');
-    }
+function drawSquad(now){
+  const s=squadScale(),x=laneX(squad);
+  for(const i of [1,0,2]){
+    const flash=state==='ready'?max(0,1-((now*3+i/3)%1)*3):flashes[i];
+    rifleman(x+(i-1)*46*s,barrelY(i),i,now,flash);
   }
-  local(0,16);c.scale(1,.81);
-  star(0,4,26,'#683005');star(0,2,26,'#e47409');star(0,0,26,'#ffbf07');
-  poly([0,0,0,-26,-8,-11,-25,-8,-12,4,-15,21],'#ffe537');
-  poly([0,-26,7.7,-10,0,0],'#fff899');
-  poly([0,0,24,-8,11,4,15,21],'#ff9800');
-  c.restore();
-}
-function cannon(x,recoil,now){
-  const y=gunY(),a=state==='ready'?-.48:-x*.48;
-  const s=scale;
-  local(project(x,y),y,s);
-  c.save();c.translate(5,29);c.scale(114,50);c.fillStyle=glow(0,0,1,'#6028008c','#66351865','#60250000');c.fillRect(-1,-1,2,2);c.restore();
-  oval(3,32,85,19,'#7d492849');
-  c.save();c.rotate(-x*.19);
-  rect(-69,-23,138,60,19,grad(0,-23,0,39,'#284971','#061c3b'),'#0c1d3c',4);
-  rect(-48,12,96,34,12,'#0c3880','#0f203e',3);
-  wheel(-1);wheel(1);c.restore();
-  if(boost>0&&weapon==='TRIPLE'){
-    for(const dir of [-1,1]){
-      local(dir*35,-26,.72,a+dir*.31);barrel(8*recoil);c.restore();
-    }
-  }
-  c.save();c.rotate(a);barrel(10*recoil);
-  if(boost>0&&weapon==='RAPID'){
-    for(let i=0;i<2;i++){
-      local(0,10*recoil-i*10-61);
-      path('M-17 5L0 -4L17 5',null,'#ffdf26',5);c.restore();
-    }
-  }
-  c.restore();
   if(boost>0){
-    local(0,-153);
+    local(x-15*s,lineY()-19*scale,scale);
     rect(-76,-16,152,34,14,'#12234c');
     rect(-70,11,140*boost/6,5,2,'#ffce11');
     label(weapon+' FIRE',0,-2,21,'#fff');
     c.restore();
   }
   if(state==='ready'){
-    for(let side of [-1,1]){
-      local((138+sin(now*3)*5)*side,1);c.scale(side,1);
-      for(let offset of [-10,10]){
+    for(const side of [-1,1]){
+      local(x-15*s+side*(89+3*sin(now*3))*s,lineY()+44*s,s*.52);
+      c.scale(side,1);
+      for(const offset of [-10,10]){
         local(offset,0);
         path('M-8 -13L5 0L-8 13',null,'#a5753d80',11);
         path('M-8 -15L5 -2L-8 11',null,'#fffdf4',8);
@@ -760,7 +740,32 @@ function cannon(x,recoil,now){
       c.restore();
     }
   }
+}
+function tracer(x,y,charged){
+  const s=scale;
+  local(x,y,s);
+  const edge=charged?'#005ecb':'#dc5900',color=charged?'#27edff':'#ffbd14';
+  poly([-4,7,0,41,4,7],grad(0,8,0,41,color+'e0',color+'00'));
+  rect(-4,-2,8,22,4,color,edge,1.6);
+  rect(-1.7,.5,3.4,15,1.7,'#fffedb');
   c.restore();
+}
+function drawShots(t){
+  if(state==='ready'){
+    for(let i=0;i<3;i++){
+      const x=laneX(squad+(i-1)*rifleSpacing());
+      const start=barrelY(i)-9;
+      for(let j=0;j<5;j++){
+        const y=start-(j+(t*3+i/3)%1)*96;
+        if(y<280)continue;
+        const split=y<gates[0].y&&abs(x-project(gates[0].x,gates[0].y))<gates[0].width*span(gates[0].y)/2;
+        tracer(x,y,split);
+        if(split)tracer(x-laneWidth()*.043,y,true);
+      }
+    }
+  }else{
+    for(const shot of shots)tracer(laneX(shot.x),shot.y,shot.charged);
+  }
 }
 const palette={
   2:['#00dcff','#009bff','#0364d7','#0052a9','#bbffff'],
@@ -769,14 +774,13 @@ const palette={
   5:['#ffdf35','#ffa009','#ff6a02','#b54202','#fffbb6']
 };
 const gateHits=3;
-const muzzleY=()=>gunY()-119*scale;
 const gateSpeed=()=>145+min(1,elapsed/85)*131;
 function gate(g,now){
   const w=g.width*span(g.y),h=min(112,w*.56),s=h/110;
   const [light,color,dim,shadow,shine]=palette[g.mult];
   const open=g.hits===gateHits;
   const past=g.passedAt?clamp((g.y-g.passedAt)/96,0,1):0;
-  const warning=state==='running'&&!open&&muzzleY()-g.y<gateSpeed()*.8;
+  const warning=state==='running'&&!open&&lineY()-g.y<gateSpeed()*.8;
   local(project(g.x,g.y),g.y);
   c.globalAlpha*=1-past;
   c.scale(1,1-past*.86);
@@ -829,39 +833,33 @@ function gate(g,now){
   }
   c.restore();
 }
-let state='ready',elapsed=0,lives=3,target=0,gun=0,recoil=0,hitTime=0,shotDelay=0,spawnDelay=0,sequence=0;
-let friends=[],enemies=[],gates=[],particles=[];
+let state='ready',elapsed=0,lives=3,target=0,squad=0,stride=0,rifle=0,hitTime=0,shotDelay=0,spawnDelay=0,sequence=0;
+let shots=[],titans=[],enemies=[],gates=[],particles=[];
 let charge=0,boost=0,weapon='',crate=null,nextCrate=5,nextBoss=15;
 const fullCharge=85;
 function runner(x,y,type,rng=rand){
-  const size=[0,0,1.46,.94,2.38,2.16][type]||rng(.92,1.1);
+  const size=[0,1.46,.94,2.38,2.16][type]||rng(.92,1.1);
   const hp=type===KING?floor((28+elapsed*.28)*(coast===3 ? .63:1)):type===GUARD?5:type===TITAN?38:1;
-  const speed=[0,0,.86,1.62,.76,.76][type]||rng(.94,1.06);
-  return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed,dx:0};
+  const speed=[0,.86,1.62,.76,.76][type]||rng(.94,1.06);
+  return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed};
 }
 function formation(preview=false){
-  enemies=[];friends=[];
+  enemies=[];shots=[];titans=[];
   const rng=seeded(133);
   gates=[incoming(-.219,518,-.31,2,.314),incoming(.219,474,.29,3,.303)];
-  if(!preview)gates.push(incoming(-.29,144,-.13,3,.25));
-  for(const [cx,front,ranks] of [[-.238,264,[3,5,6,6,5,3]],[.22,335,[2,4,5,6,5,6,4,3]]]){
+  if(preview){
+    squad=15*squadScale()/laneWidth();
+    gates[0]=incoming(-.085,514,-.085,2,.34);
+    gates[0].hits=gateHits;
+    gates[1]=incoming(.278,479,.278,3,.285);
+  }else gates.push(incoming(-.29,144,-.13,3,.25));
+  for(const [cx,front,ranks] of [[-.145,343,[3,5,6,7,6,5,4,3]],[.237,316,[2,4,5,6,5,5,4,2]]]){
     ranks.forEach((rank,row)=>{
       for(let i=0;i<rank;i++){
         const x=cx+(i-(rank-1)/2)*.055+rng(-.011,.011)+.028*sin(row*1.55);
         enemies.push(runner(x,front-row*23+rng(-9,9),cx>0&&row===0&&i===0?GUARD:RED,rng));
       }
     });
-  }
-  for(let i=0;preview&&i<5;i++){
-    const y=551+i*(206-scale*106)/4;
-    friends.push(runner(-.17+.097*i/4+rng(-.012,.012),y,BLUE,rng));
-  }
-  for(let row=0;row<7;row++){
-    const count=[2,4,5,5,5,4,3][row];
-    for(let i=0;i<count;i++){
-      const x=-.21+(i-(count-1)/2)*.051+rng(-.014,.014)+row*.0025;
-      friends.push(runner(x,333+row*22+rng(-8,8),0,rng));
-    }
   }
 }
 function resize(){
@@ -902,7 +900,8 @@ function draw(now) {
   }
   weather(elapsed);defense();
   const t=state==='ready'?now*.56:elapsed;
-  const mobs=friends.concat(enemies).sort((a,b)=>a.y-b.y);
+  drawShots(t);
+  const mobs=titans.concat(enemies).sort((a,b)=>a.y-b.y);
   let first=0;
   // Draw the gates into the same depth order as the crowd.
   for(let i=gates.length-1;i>=0;i--){
@@ -918,7 +917,7 @@ function draw(now) {
   }
   drawArmy(mobs.slice(first),t);
   if(crate)drawCrate(t);
-  drawEffects();cannon(gun,recoil,t);
+  drawEffects();drawSquad(t);
 }
 
 // One continuous run. Positions across the bridge are fractions of its width.
@@ -932,7 +931,9 @@ function store(key,value){
 }
 let best=Number(read('best'))||0, muted=read('muted')==='true', audio;
 function timeText(t){return floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')}
+const wave=()=>1+floor(elapsed/10);
 function hud(){
+  $('wave').textContent='WAVE '+wave();
   $('time').textContent=timeText(elapsed);
   $('best').textContent=timeText(best);
   $('hearts').setAttribute('aria-label',lives+' lives');
@@ -989,7 +990,7 @@ function damage(){
   if(hitTime>0)return;
   lives--;hitTime=1.25;
   for(const e of enemies){
-    if(e.y>gunY()-173){
+    if(e.y>lineY()-165){
       e.hp=0;
       burst(e.x,e.y,['#fff','#ff5943','#ffdb1e'],4);
     }
@@ -1021,9 +1022,9 @@ function setCharge(next){
 function launch(){
   if(state!=='running'||charge<fullCharge)return;
   setCharge(0);
-  const titan=runner(gun,gunY()-95*scale,TITAN);
-  friends.push(titan);
-  burst(gun,titan.y,['#fff','#ffdb1e','#00c5ff'],28,1.5);
+  const titan=runner(squad*laneWidth()/span(lineY()),lineY(),TITAN);
+  titans.push(titan);
+  burst(titan.x,titan.y,['#fff','#ffdb1e','#00c5ff'],28,1.5);
   note(155,43,.43,.28,0,'triangle');note(400,880,.28,.12);
 }
 function drawCrate(t){
@@ -1044,7 +1045,9 @@ function drawCrate(t){
   c.restore();
 }
 function hitCrate(f){
-  if(!crate||abs(f.y-crate.y)>28||abs(f.x-crate.x)>.069)return;
+  if(!crate||abs(f.y-crate.y+32)>34)return;
+  const x=f.type===TITAN?project(f.x,f.y):laneX(f.x);
+  if(abs(x-project(crate.x,crate.y))>46*clamp(span(crate.y)/735,.69,1))return;
   const box=crate;
   if(f.type===TITAN)box.hp=0;
   else {box.hp--;f.hp=0}
@@ -1056,23 +1059,23 @@ function hitCrate(f){
   }
 }
 function spawn(){
-  const t=elapsed;
+  const level=wave();
   const side=sequence%2===0?1:-1;
-  const center=sequence%7===5?rand(-.08,.08):side*rand(.16,.3);
+  const center=sequence%7===5?rand(-.08,.08):side*rand(.15,.285);
   const surge=sequence%6===5;
-  const count=floor(rand(13,20)+min(12,t/7))+(surge?13:0);
-  const cols=surge?8:floor(rand(4,7));
+  const count=15+level*3+(surge?12:0);
+  const cols=surge?8:min(9,5+floor(level/2));
   const sprint=sequence%4===2;
   for(let i=0;i<count;i++){
-    const row=floor(i/cols), split=sequence%5===3||surge;
+    const row=floor(i/cols),split=sequence%5===3||surge;
     const lane=split&&row%2?-center:center;
     const x=clamp(lane+((i%cols)-(cols-1)/2)*.053+rand(-.014,.014),-.431,.431);
-    const guard=(i===0&&sequence%3===1)||(t>43&&i===count-1&&sequence%2===0);
-    const type=guard?GUARD:sprint&&i<(t>35?6:3)?DASH:RED;
+    const guard=(i===0&&sequence%3===1)||(level>=4&&i===count-1&&sequence%2===0);
+    const type=guard?GUARD:sprint&&i<min(10,level+2)?DASH:RED;
     enemies.push(runner(x,-row*27-rand(2,20),type));
   }
   sequence++;
-  spawnDelay+=(surge?count-9:count)/(15.5+.245*t)*rand(.84,1.16);
+  spawnDelay+=max(.52,1.04-.045*(level-1))+(surge ? .15:0);
 }
 function events(dt){
   spawnDelay-=dt;
@@ -1130,18 +1133,19 @@ function gateMotion(dt){
 }
 function crossGate(f,x,y){
   for(const g of gates){
-    // Intersect the soldier and the moving gate between frames. Neither can turn back.
+    // Sweep against the gate at the exact instant their vertical paths cross.
     if(g.passedAt||y<=g.fromY||f.y>g.y)continue;
     const t=(y-g.fromY)/(y-f.y+g.y-g.fromY);
-    if(abs(mix(x-g.fromX,f.x-g.x,t))>g.width/2)continue;
-    if(mix(g.fromY,g.y,t)>muzzleY())continue;
+    const depth=mix(g.fromY,g.y,t);
+    const position=f.type===TITAN?mix(x,f.x,t):f.x*laneWidth()/span(depth);
+    if(depth>lineY()||abs(position-mix(g.fromX,g.x,t))>g.width/2)continue;
     if(g.hits<gateHits){
       if(!f.direct&&f.type!==TITAN)return;
       g.hits=f.type===TITAN?gateHits:g.hits+1;
       g.flash=1;
       if(g.hits<gateHits){
         note(320*g.hits,480*g.hits,.12,.048);
-        burst(f.x,f.y,['#fff','#ffdb1e'],5,.8);
+        burst(position,depth,['#fff','#ffdb1e'],5,.8);
         return;
       }
       burst(g.x,g.y-22,['#fff','#ffdb1e',palette[g.mult][0]],16,1.3);
@@ -1154,58 +1158,59 @@ function crossGate(f,x,y){
 function resolveGates(){
   // Settle after collisions so a last-moment shot still counts.
   for(const g of gates){
-    if(g.passedAt||g.y<muzzleY())continue;
+    if(g.passedAt||g.y<lineY())continue;
     g.passedAt=g.y;
     if(g.hits===gateHits)continue;
     for(let i=0;i<g.mult;i++){
       const x=g.x+(i-(g.mult-1)/2)*.048;
-      enemies.push(runner(x,g.y-38+rand(-12,12),RED));
+      enemies.push(runner(x,g.y-122+rand(-10,10),RED));
     }
     burst(g.x,g.y-30,['#ff5246','#ffc423','#fff'],11);
     note(260,98,.24,.105,0,'triangle');
   }
 }
-function multiply(m,g){
+function multiply(shot,g){
   g.flash=max(g.flash,.5);
-  m.boosted=true;
-  if(m.type===TITAN){
-    m.size+=.22*g.mult;m.hp+=g.mult*6;
-    burst(m.x,m.y,['#fff','#ffdb1e'],17);
+  if(shot.type===TITAN){
+    shot.size+=.22*g.mult;shot.hp+=g.mult*6;
+    burst(shot.x,shot.y,['#fff','#ffdb1e'],17);
     return;
   }
-  const side=Math.random()<.5?-1:1;
-  for(let i=1;i<g.mult;i++){
-    const clone=runner(m.x,m.y-rand(0,10),BLUE);
-    clone.boosted=true;
-    clone.dx=side*(i%2?1:-1)*Math.ceil(i/2)*.39+rand(-.09,.09);
-    clone.x=clamp(m.x+clone.dx*.051,-.44,.44);
-    friends.push(clone);
+  // Copies start in parallel columns. The original round keeps its firing lane.
+  shot.charged=true;
+  const width=g.width*span(g.y)/laneWidth();
+  const left=g.x*span(g.y)/laneWidth()-width/2;
+  const step=min(.041,width/g.mult);
+  const index=clamp(Math.round((shot.x-left)/width*(g.mult-1)),0,g.mult-1);
+  for(let i=0;i<g.mult;i++){
+    if(i===index)continue;
+    shots.push({x:shot.x+(i-index)*step,y:shot.y,hp:1,charged:true});
   }
-  burst(m.x,g.y-9,['#fff',palette[g.mult][0]],3,.72);
-  note(340+g.mult*70,650+g.mult*135,.085,.018);
+  burst(shot.x*laneWidth()/span(g.y),g.y-9,['#fff',palette[g.mult][0]],2,.6);
+  if(shot.direct)note(340+g.mult*70,650+g.mult*135,.075,.017);
+}
+function fire(i){
+  flashes[i]=1;
+  shots.push({x:squad+(i-1)*rifleSpacing(),y:barrelY(i),hp:1,direct:true});
 }
 function aim(dt){
   const axis=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
-  if(axis)target=clamp(target+axis*.86*dt,-.394,.394);
-  gun+=clamp((target-gun)*(1-Math.exp(-25*dt)),-dt*2.4,dt*2.4);
-  recoil=max(0,recoil-dt*11);
+  target=squadLimit(target+axis*.88*dt);
+  const move=clamp((target-squad)*(1-Math.exp(-25*dt)),-dt*2.4,dt*2.4);
+  squad+=move;
+  stride=min(1,abs(move)/dt);
+  for(let i=0;i<flashes.length;i++)flashes[i]=max(0,flashes[i]-dt*12);
   shotDelay-=dt;
   if(shotDelay>0)return;
   const triple=boost>0&&weapon==='TRIPLE';
-  shotDelay+=boost<=0 ? .11:triple ? .145:.054;
-  const y=muzzleY();
-  for(let i=triple?-1:0;i<=(triple?1:0);i++){
-    const x=clamp(gun+rand(-.017,.017)+i*.065,-.442,.442);
-    const m=runner(x,y+abs(i)*17,BLUE);
-    m.direct=true;
-    // A last-second shot can still catch a runner beside the wheels.
-    const close=enemies.find(e=>e.hp>0&&e.y>m.y-10&&abs(e.x-x)<.08);
-    if(close){m.y=close.y;strike(close,m)}
-    else friends.push(m);
+  shotDelay+=boost<=0 ? .054:triple ? .081:.028;
+  if(triple){
+    for(let i=0;i<3;i++)fire(i);
+  }else{
+    fire(rifle);
+    rifle=(rifle+1)%3;
   }
-  recoil=1;
-  burst(gun,y,['#fff','#fff','#98e7ff'],3,.8);
-  note(triple?112:172,62,.09,.07);
+  note(triple?255:315,88,.057,triple ? .078:.042,0,'triangle');
 }
 let lastHit=0;
 function strike(e,f){
@@ -1213,7 +1218,7 @@ function strike(e,f){
   const damage=big?min(f.hp,e.hp):1;
   e.hp-=damage;f.hp-=damage;
   if(!big&&charge<fullCharge)setCharge(charge+1);
-  burst((e.x+f.x)*.5,f.y-17,['#ff5545','#fff','#1595ff','#ffdb1e'],e.hp?3:6);
+  burst(e.x,e.y-17,['#ff5545','#fff','#1595ff','#ffdb1e'],e.hp?3:6);
   if(e.type===KING&&e.hp>0&&e.hp<=e.maxHp/2&&!e.charging){
     e.charging=true;e.speed=1.34;
     burst(e.x,e.y,['#ffdb1e','#fff'],18,1.6);
@@ -1241,48 +1246,55 @@ function spread(army,dt){
     }
   }
 }
-function fight(dt){
-  let breach=false;
-  for(const e of enemies){
-    e.y+=dt*e.speed*min(198,86+elapsed*.91);
-    if(e.y>=gunY()+50){e.hp=0;breach=true}
+function advanceShots(dt){
+  // Only Y changes in flight, including after moving the squad or crossing a gate.
+  for(let i=shots.length-1;i>=0;i--){
+    const shot=shots[i],before=shot.y,x=laneX(shot.x);
+    shot.y-=dt*795;
+    if(shot.y<0||abs(x-mid)>span(shot.y)*.49){shot.hp=0;continue}
+    crossGate(shot,shot.x,before);
+    hitCrate(shot);
+    if(!shot.hp)continue;
+    // Take the first body intersected along the vertical path, nearest to the squad.
+    for(let j=enemies.length-1;j>=0;j--){
+      const e=enemies[j];
+      if(!e.hp||e.y<20||shot.y>e.y)continue;
+      const s=max(span(e.y)/755,.59)*e.size;
+      if(before<e.y-52*s||abs(x-project(e.x,e.y))>17*s+5*scale)continue;
+      strike(e,shot);
+      break;
+    }
   }
-  if(breach)damage();
-  if(state!=='running')return;
-  for(let i=friends.length-1;i>=0;i--){
-    const f=friends[i],x=f.x,y=f.y;
+  shots=shots.filter(shot=>shot.hp>0);
+}
+function advanceTitans(dt){
+  for(const f of titans){
+    const x=f.x,y=f.y;
     hitCrate(f);
-    if(f.hp<=0)continue;
-    let targetEnemy=null,closest=Infinity;
-    const titan=f.type===TITAN;
+    let nearest=null,closest=Infinity;
     for(const e of enemies){
-      if(e.hp<=0||e.y<28)continue;
       const dy=f.y-e.y,dx=e.x-f.x;
-      if(dy < -35||dy>200||abs(dx)>(titan ? .34:.197))continue;
+      if(e.hp<=0||e.y<28||dy < -35||dy>200||abs(dx)>.34)continue;
       const dist=dx*dx*540000+dy*dy;
-      if(dist<closest){closest=dist;targetEnemy=e}
+      if(dist<closest){closest=dist;nearest=e}
     }
-    if(targetEnemy){
-      const e=targetEnemy;
-      if(closest<(16*(f.size+e.size))**2){
-        strike(e,f);
-        if(!titan)continue;
-      }
-      const dx=e.x-f.x;
-      if(f.boosted||f.y-e.y<102){
-        f.x+=clamp(dx,-dt*.49,dt*.49);
-        if(abs(dx)<.18)e.x-=clamp(dx,-dt*.054,dt*.054);
-      }
+    if(nearest){
+      if(closest<(16*(f.size+nearest.size))**2)strike(nearest,f);
+      f.x+=clamp(nearest.x-f.x,-dt*.49,dt*.49);
     }
-    f.x=clamp(f.x+f.dx*dt,-.445,.445);
-    f.dx*=Math.exp(-dt*6);
-    f.y-=dt*f.speed*(targetEnemy&&targetEnemy.y>f.y-42?67:258);
+    f.y-=dt*f.speed*(nearest&&nearest.y>f.y-42?67:258);
     if(f.hp>0)crossGate(f,x,y);
   }
+  titans=titans.filter(f=>f.hp>0&&f.y>-15);
+}
+function fight(dt){
+  for(const e of enemies)e.y+=dt*e.speed*min(210,84+elapsed*1.09);
+  spread(enemies,dt);
+  advanceShots(dt);
+  advanceTitans(dt);
   resolveGates();
-  spread(friends,dt);spread(enemies,dt);
-  enemies=enemies.filter(e=>e.hp>0);
-  friends=friends.filter(f=>f.hp>0&&f.y>-15);
+  if(enemies.some(e=>e.hp>0&&e.y>=lineY()))damage();
+  enemies=enemies.filter(e=>e.hp>0&&e.y<lineY());
 }
 function update(dt){
   const last=floor(elapsed);
@@ -1327,13 +1339,13 @@ function begin(){
   setCharge(0);crate=null;boost=0;nextCrate=5;nextBoss=15;
   fading=null;
   if(coast!==0){coast=0;cacheScene()}
-  savedAtStart=best;elapsed=0;target=0;gun=0;lives=3;hitTime=0;recoil=0;
-  shotDelay=.085;spawnDelay=.8;sequence=0;particles=[];messageTime=0;lastHit=0;
+  savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;rifle=0;flashes.fill(0);
+  shotDelay=.04;spawnDelay=1.8;sequence=0;particles=[];messageTime=0;lastHit=0;
   mode('running');hud();note(440,720,.15,.1);note(660,970,.17,.09,.08);
 }
 function finish(){
   $('result').textContent=timeText(elapsed);
-  $('summary').textContent=(best>savedAtStart?'NEW BEST!':'BEST  '+timeText(best));
+  $('summary').textContent='WAVE '+wave()+'  •  '+(best>savedAtStart?'NEW BEST!':'BEST  '+timeText(best));
   mode('over');
   for(let i=0;i<3;i++)note(390-i*95,230-i*75,.38,.115,i*.18,'triangle');
 }
@@ -1351,8 +1363,7 @@ $('resume').onclick=()=>state==='over'?begin():pause();
 function steer(e){
   const box=field.getBoundingClientRect();
   const x=(e.clientX-box.left)*W/box.width;
-  const y=clamp((e.clientY-box.top)*1000/box.height,345,gunY());
-  return clamp((x-mid)/span(y),-.4,.4);
+  return squadLimit((x-mid)/laneWidth());
 }
 field.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
@@ -1365,7 +1376,7 @@ field.addEventListener('pointermove',e=>{
   if(state!=='running'||!e.isPrimary)return;
   if(e.pointerType==='mouse')target=steer(e);
   else if(pointer===e.pointerId){
-    target=clamp(startX+(e.clientX-pointerX)*W/(field.clientWidth*span(685)),-.4,.4);
+    target=squadLimit(startX+(e.clientX-pointerX)*W/(field.clientWidth*laneWidth()));
   }
 });
 field.addEventListener('lostpointercapture',()=>{pointer=null});
