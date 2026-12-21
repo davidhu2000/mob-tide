@@ -49,7 +49,9 @@ A gate and a crate arrive at the start of a run and every 12 seconds after that.
 - **Gate** — Touch any part of the gate with any soldier to collect its reward once. The PASS sign turns yellow when a soldier is lined up. You can still catch the gate with the back row after it passes the blue line. Bullets pass straight through.
 - **Crate** — Shoot the gold crate until its health reaches zero. You get the reward immediately. An intact crate that reaches the blue line expires.
 
-One reward offers the next weapon. The other adds two troops (up to 15) or raises fire rate and projectile speed by 15% of base (up to 160%). Once both bonuses are maxed out, both rewards upgrade your weapon.
+The opening pair offers troops and fire rate. The next two pairs each offer one weapon upgrade alongside troops or fire rate. This cycle repeats every 36 seconds. Collect every weapon and you can reach Nova just after 1:36.
+
+The first troop pickup adds two soldiers. Later pickups add one each, up to 15 soldiers. Each fire rate pickup raises both firing frequency and projectile speed by 10% of base, up to 160%. Once a bonus is maxed out, it stops appearing. When both are maxed out, each drop is a single weapon gate.
 
 Each weapon pickup replaces the whole squad's gun, including for future recruits. Miss one and the next offer still shows the same weapon. Shots already in flight keep their original effects.
 
@@ -59,9 +61,9 @@ Each weapon pickup replaces the whole squad's gun, including for future recruits
 | 1 | Twin | Fire two parallel rounds per shot |
 | 2 | Saw | Cut a wide path through up to three points of enemy health |
 | 3 | Rockets | Deal four damage on impact and one to nearby enemies |
-| 4 | Laser | Fire fast beams that pierce up to five points of enemy health |
-| 5 | Tesla | Deal seven damage and arc to up to three more enemies for two each |
-| 6+ | Nova | Fire piercing plasma for ten damage and blast nearby enemies for three each. Each further upgrade adds one point of piercing damage |
+| 4 | Laser | Fire fast beams that pierce up to four points of enemy health |
+| 5 | Tesla | Deal six damage and arc to up to three more enemies for two each |
+| 6+ | Nova | Fire piercing plasma for eight damage and blast nearby enemies for two each. Each further upgrade adds one point of piercing damage |
 
 ## Survival
 

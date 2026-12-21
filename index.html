@@ -757,16 +757,17 @@ function drawArmy(mobs,clock){
 // Fire lanes are measured against one fixed span, independent of bridge depth.
 const laneWidth=()=>span(820);
 const laneX=x=>mid+x*laneWidth();
-const squadRows={3:[3],5:[3,2],7:[3,4],9:[5,4],11:[5,4,2],13:[5,4,4],15:[5,4,6]};
-const maxTroops=15, maxRate=60;
+const squadRows={3:[3],5:[3,2],6:[3,3],7:[3,4],8:[4,4],9:[5,4],10:[5,5]};
+const maxTroops=15, maxRate=60, rateStep=10;
+const recruits=()=>troops===3?2:1;
 const arsenal=[
   {name:'RIFLE',  interval:.15,speed:795, damage:1, radius:5, tone:315,color:'#fff'},
-  {name:'TWIN',   interval:.15,speed:840, damage:1, radius:5, tone:400,color:'#ffabff',effect:'DOUBLE SHOT'},
-  {name:'SAW',    interval:.20,speed:940, damage:3, radius:15,tone:240,color:'#ffe456',effect:'WIDE CUT'},
-  {name:'ROCKETS',interval:.19,speed:900, damage:4, radius:6, tone:180,color:'#ffb76a',effect:'SPLASH'},
-  {name:'LASER',  interval:.14,speed:1070,damage:5, radius:7, tone:650,color:'#76faff',effect:'PIERCE'},
-  {name:'TESLA',  interval:.18,speed:1080,damage:7, radius:7, tone:830,color:'#6bffc2',effect:'CHAIN BOLT'},
-  {name:'NOVA',   interval:.20,speed:1120,damage:10,radius:11,tone:490,color:'#ff94bc',effect:'PLASMA BLAST'}
+  {name:'TWIN',   interval:.18,speed:840, damage:1, radius:5, tone:400,color:'#ffabff',effect:'DOUBLE SHOT'},
+  {name:'SAW',    interval:.24,speed:940, damage:3, radius:15,tone:240,color:'#ffe456',effect:'WIDE CUT'},
+  {name:'ROCKETS',interval:.26,speed:900, damage:4, radius:6, tone:180,color:'#ffb76a',effect:'SPLASH'},
+  {name:'LASER',  interval:.21,speed:1070,damage:4, radius:7, tone:650,color:'#76faff',effect:'PIERCE'},
+  {name:'TESLA',  interval:.27,speed:1080,damage:6, radius:7, tone:830,color:'#6bffc2',effect:'CHAIN BOLT'},
+  {name:'NOVA',   interval:.31,speed:1120,damage:8, radius:11,tone:490,color:'#ff94bc',effect:'PLASMA BLAST'}
 ];
 let weaponLevel=0;
 const weaponAt=(level=weaponLevel)=>arsenal[min(level,arsenal.length-1)];
@@ -814,7 +815,7 @@ function arrangeSquad(){
     group(ranks(Math.ceil(troops/2),3),-1);
     group(ranks(floor(troops/2),3),1);
   }else if(tactic==='lance')group(ranks(troops,Math.ceil(troops/4)));
-  else group(squadRows[troops]);
+  else group(squadRows[troops]||[5,4,troops-9]);
   squad=squadLimit(squad);
 }
 function rifleman(soldier,i,now,flash){
@@ -1007,7 +1008,11 @@ const palettes={
   RATE:['#00eaff','#009bff','#0364d7','#0052a9','#bbffff'],
   WEAPON:['#df97ff','#ad58ff','#7c32e0','#5821a2','#fff2ff']
 };
-const rewardName=kind=>kind==='TROOPS'?'+2 TROOPS':kind==='RATE'?'+15% RATE':weaponAt(weaponLevel+1).name;
+function rewardName(kind){
+  if(kind==='TROOPS')return recruits()===2?'+2 TROOPS':'+1 TROOP';
+  if(kind==='RATE')return '+'+rateStep+'% RATE';
+  return weaponAt(weaponLevel+1).name;
+}
 const gateSpeed=()=>145+min(1,elapsed/85)*131;
 const supplyInterval=12, supplyStart=195, supplyExit=1140;
 function gateShape(g,atLine=false){
@@ -1080,8 +1085,9 @@ function gate(g,now){
       path('M-9 11L0 4L9 11M-9 -1L0 -8L9 -1',null,'#ffffffee',5);
       c.restore();
     }
-    label(g.gate==='TROOPS'?'+2':'+15%',0,-60,g.gate==='TROOPS'?56:42,'#fff',shadow,8);
-    label(g.gate==='TROOPS'?'TROOPS':'FIRE RATE',0,-22,26,'#fff',shadow,6);
+    const [amount,unit]=rewardName(g.gate).split(' ');
+    label(amount,0,-60,g.gate==='TROOPS'?56:42,'#fff',shadow,8);
+    label(g.gate==='RATE'?'FIRE RATE':unit,0,-22,26,'#fff',shadow,6);
   }else{
     const name=rewardName(g.gate);
     label(name,0,-57,name.length>5?34:43,'#fff',shadow,7);
@@ -1517,12 +1523,12 @@ function events(dt){
 function collect(kind,x,y){
   let message;
   if(kind==='TROOPS'){
-    troops+=2;
-    arrangeSquad();
     message=rewardName(kind);
+    troops+=recruits();
+    arrangeSquad();
   }else if(kind==='RATE'){
-    rate+=15;
-    message='+15% FIRE RATE';
+    rate+=rateStep;
+    message='+'+rateStep+'% FIRE RATE';
   }else{
     weaponLevel++;
     message=weaponLabel(weaponLevel);
@@ -1533,18 +1539,19 @@ function collect(kind,x,y){
   note(440,880,.16,.095);note(660,1320,.2,.084,.1);
 }
 function rewards(index){
-  const support=[];
-  if(troops<maxTroops)support.push('TROOPS');
-  if(rate<maxRate)support.push('RATE');
-  const bonus=support.length?support[index%support.length]:'WEAPON';
-  // Vary both the side and the pickup method without adding more gates.
-  return index%4===1||index%4===2?{gate:'WEAPON',crate:bonus}:{gate:bonus,crate:'WEAPON'};
+  // Rotate through three pairs, opening with troops and fire rate.
+  const options=['WEAPON'];
+  if(troops<maxTroops)options.unshift('TROOPS');
+  if(rate<maxRate)options.push('RATE');
+  const n=options.length;
+  return {gate:options[index%n],crate:n>1?options[(index+n-1)%n]:null};
 }
 function nextSupply(index){
   const side=index%2?1:-1,lane=side*.33;
-  const hp=8+min(24,2*(wave()-1));
+  const {gate,crate}=rewards(index);
+  const hp=crate?8+min(24,2*(wave()-1)):0;
   return {index,lane,x:lane,boxX:-side*(index?rand(.25,.31):.304),y:supplyStart,width:index?rand(.21,.26):.24,
-    drift:index?-side*rand(.045,.12):0,...rewards(index),hp,maxHp:hp,flash:0};
+    drift:index?-side*rand(.045,.12):0,gate,crate,hp,maxHp:hp,flash:0};
 }
 function moveSupply(dt){
   if(elapsed>=(supply.index+1)*supplyInterval)supply=nextSupply(supply.index+1);
@@ -1638,7 +1645,7 @@ function explode(target,nova){
   burst(target.x,target.y-20,[nova?'#ff2675':'#ff7e15','#fff','#ffdb1e'],15,1.25);
   for(const e of enemies){
     if(e===target||e.type===GUARD||e.hp<=0||e.y<20)continue;
-    if(((e.x-target.x)*760)**2+(e.y-target.y)**2<radius**2)strike(e,{hp:nova?3:1});
+    if(((e.x-target.x)*760)**2+(e.y-target.y)**2<radius**2)strike(e,{hp:nova?2:1});
   }
 }
 function chainLightning(from){
