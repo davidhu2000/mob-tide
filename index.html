@@ -1390,11 +1390,11 @@ function runner(x,y,type,rng=rand){
   const speed=[0,.86,1.62,.76,.76,1.24,.94,.93][type]||rng(.94,1.06);
   return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed};
 }
-// Each opening sends 72 runners, including one guard. Only the approach changes.
+// Each opening sends 60 runners, including one guard. Only the approach changes.
 const openings=[
-  [[.237,316,[2,4,5,6,5,5,4,2]],[-.145,343,[3,5,6,7,6,5,4,3]]],
-  [[0,336,[12,13,14,13,12,8]]],
-  [[0,309,[3,4,5,6,6,5,4,3]],[-.335,347,[4,5,5,4]],[.335,347,[4,5,5,4]]]
+  [[.237,316,[2,4,5,6,5,4,2]],[-.145,343,[3,4,5,6,6,5,3]]],
+  [[0,336,[11,13,14,13,9]]],
+  [[0,309,[3,4,5,6,5,4,3]],[-.335,347,[3,4,5,3]],[.335,347,[3,4,5,3]]]
 ];
 let opening,flank=1,swapRewards=false,patterns;
 function formation(preview=false){
@@ -2223,7 +2223,7 @@ function advanceTitans(dt){
   }
   titans=titans.filter(f=>f.hp>0&&f.y>-15);
 }
-const enemySpeed=()=>min(245,96+elapsed*1.65);
+const enemySpeed=()=>min(245,96+elapsed*1.65)-2*max(0,10-elapsed);
 function bombBridge(){
   const raid=active.airstrike;
   if(raid.salvos>=5||elapsed-raid.start<(raid.salvos+1)*.24)return;
@@ -2359,7 +2359,8 @@ function begin(){
   resetItems();
   formation();
   setCharge(0);nextBoss=15;
-  spawnDelay=1.25;sequence=0;particles=[];impacts=[];messageTime=0;lastHit=0;
+  // Give the squad time to catch both pods before the first rail rush reaches the line.
+  spawnDelay=3.5;sequence=0;particles=[];impacts=[];messageTime=0;lastHit=0;
   mode('running');hud();announce(weaponLabel(0),1.6);
   note(440,720,.15,.1);note(660,970,.17,.09,.08);
 }

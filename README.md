@@ -96,7 +96,7 @@ Each weapon pickup replaces the whole squad's gun, including for future recruits
 
 Hitting enemies charges your Titan. Launch it to clear a path through the crowd.
 
-The opening rush can come in two packs, a wide front or a center column with flanking squads. All three formations have 72 enemies. After that, groups start at 20 enemies. Each 10-second wave adds four enemies per group. The order of attacks shuffles between surges, with a rush down both rails every fifth group.
+The opening rush sends 60 enemies in two packs, a wide front or a center column with flanking squads. Enemies start slower and reach their usual pace by wave 2. The first reinforcements arrive after 3.5 seconds in groups of 20. Each 10-second wave adds four enemies per group. The order of attacks shuffles between surges, with a rush down both rails every fifth group.
 
 - **Wave 2** — Purple Weavers zigzag across firing lanes. Aim ahead of them.
 - **Wave 3** — Green Splitters release two orange sprinters when killed. Sweep both sides after the split.
