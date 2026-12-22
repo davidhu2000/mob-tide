@@ -4,7 +4,7 @@
 
 For offline play, open [index.html](index.html) directly in a browser. No installation, build step or network connection required.
 
-Defend the blue line for as long as you can. Three breaches end the run. Every run starts with three riflemen at base fire rate. Upgrades last for the rest of that run, including through pauses. Play Again and Restart reset your squad and upgrades. Your browser keeps your best time, sound preference and leaderboard identity when local storage is available.
+Defend the blue line for as long as you can. Three breaches end the run. You always start with three soldiers, 100% fire rate and a level-zero weapon. Play Again and Restart give you a different starting weapon, coast and enemy formation. They clear all upgrades and items. Your browser keeps your best time, sound preference and leaderboard identity when local storage is available.
 
 | Action | Controls |
 | --- | --- |
@@ -34,12 +34,16 @@ The hosted page uses the same [Google Analytics script](https://davidhu.io/analy
 
 ## Mystery items
 
-Each run starts with two empty slots. Catch the first winged **?** pod in the middle of the bridge. More arrive about every six seconds while you have room. Each set of six pickups gives you all six items in random order.
+Each run starts with two empty slots. Catch the first winged **?** pod in the middle of the bridge. Its reward changes on replay. More pods arrive about every six seconds while you have room. Each set of ten pickups gives you all ten items in random order.
 
 Save an item as long as you like during the run. Use it once and its slot opens when the timer ends. Only one item can run at a time. Titan charges separately and can launch during any effect, including a jam.
 
 | Item | Duration | Effect |
 | --- | --- | --- |
+| Sentry | 7s | Drop a turret in your current lane. It keeps firing at enemies and crates while you move away. |
+| Vortex | 4s | Pull nearby enemies toward your lane and slow them down. Kings resist the pull. |
+| Mines | Up to 6s | Lay five traps across the bridge. Each explodes once when an enemy steps on it. |
+| Flamer | 4s | Burn through crowds on the near half of the bridge. Your permanent weapon returns when the flames stop. |
 | Gatling | 4s | Swap to rapid-fire guns. Your current weapon returns afterward, including any upgrades collected during the burst. |
 | Freeze | 3s | Stop enemies in place while the squad keeps firing. Gates and crates keep moving. |
 | Airstrike | One pass | Bomb the bridge in five rows from the blue line outward. Bombs hit enemies only. |
@@ -55,38 +59,43 @@ Supplies arrive at the start of a run and every 12 seconds after that. You can c
 
 - **Gate** — Touch any part of the gate with any soldier to collect its reward once. The PASS sign turns yellow when a soldier is lined up. You can still catch the gate with the back row after it passes the blue line. Bullets pass straight through.
 - **Gold crate** — Shoot it for troops or fire rate. Higher damage breaks it faster.
-- **Steel crate** — Land 150 shots for Twin or Saw, 300 for Rockets, Laser or Tesla, and 600 for Nova and its later levels. Each projectile counts once, regardless of damage. These pairs take about 9.5 seconds to reach the blue line. Breaking the crate upgrades the whole squad and pushes enemies back. Save Gatling or Overdrive for the crate and use Titan to defend the other side.
+- **Steel crate** — Land 150 shots for levels 1–2, 300 for levels 3–5, and 600 for level 6 and beyond. Each projectile counts once, regardless of damage. These pairs take about 9.5 seconds to reach the blue line. Breaking the crate upgrades the whole squad and pushes enemies back. Save Gatling or Overdrive for the crate and use Titan to defend the other side.
 - **Red DODGE gate** — Starting at 18 seconds, these can appear between ordinary supply drops. If any soldier touches one, lose one soldier or ten percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
 
 Crates expire at the blue line. If you miss a steel crate, the next weapon offer is still for the same upgrade.
 
-The opening pair offers troops and fire rate. The next two pairs each offer one weapon upgrade alongside troops or fire rate. This cycle repeats every 36 seconds. Collect every weapon and you can reach Nova just after 1:36.
+The opening pair offers troops and fire rate. Which reward you shoot for and which side it appears on can change each run. The next two pairs each offer one weapon upgrade alongside troops or fire rate. This cycle repeats every 36 seconds. Collect every weapon and you can reach Nova just after 1:36 and Quake just after 2:00.
 
 Troop pickups add two soldiers when you have three, then one each up to 15. Each fire rate pickup raises both firing frequency and projectile speed by 10% of base, up to 160%. Once a bonus is maxed out, it stops appearing. When both are maxed out, each drop is a single weapon gate.
 
-Each weapon pickup replaces the whole squad's gun, including for future recruits. Shots already in flight keep their original effects.
+Each weapon pickup replaces the whole squad's gun, including for future recruits. Shots already in flight keep their original effects. All three starters have the same base damage per second. Levels 2 and 4 each have two possible weapons. The game picks one for each level when the run starts. Pause to see the next upgrade.
 
 | Level | Weapon | Effect |
 | --- | --- | --- |
 | 0 | Rifle | Each soldier fires one round straight ahead |
+| 0 | Burst | Fire three rounds in quick succession, then reload |
+| 0 | Bolt | Fire slower bolts that pierce up to two points of enemy health |
 | 1 | Twin | Fire two parallel rounds per shot |
 | 2 | Saw | Cut a wide path through up to three points of enemy health |
+| 2 | Frost | Pierce for three damage and slow nearby enemies by half for 1.2 seconds on the first hit |
 | 3 | Rockets | Deal four damage on impact and one to nearby enemies |
 | 4 | Laser | Fire fast beams that pierce up to four points of enemy health |
+| 4 | Sonic | Fire a wave that widens as it travels and pierces for five damage |
 | 5 | Tesla | Deal six damage and arc to up to three more enemies for two each |
-| 6+ | Nova | Fire piercing plasma for eight damage and blast nearby enemies for two each. Each further upgrade adds one point of piercing damage |
+| 6 | Nova | Fire piercing plasma for eight damage and blast nearby enemies for two each |
+| 7+ | Quake | Pierce for ten damage. Once every 1.2 seconds, a hit sends a shockwave across the bridge for four more damage. Further upgrades add one piercing damage each |
 
 ## Survival
 
 Hitting enemies charges your Titan. Launch it to clear a path through the crowd.
 
-After the opening rush, you face groups of 20 enemies. Each 10-second wave adds four enemies per group. Reinforcements arrive faster, with larger surges every fifth group.
+The opening rush can come in two packs, a wide front or a center column with flanking squads. All three formations have 72 enemies. After that, groups start at 20 enemies. Each 10-second wave adds four enemies per group. The order of attacks shuffles between surges, with a rush down both rails every fifth group.
 
 - **Wave 2** — Purple Weavers zigzag across firing lanes. Aim ahead of them.
 - **Wave 3** — Green Splitters release two orange sprinters when killed. Sweep both sides after the split.
 - **Wave 4** — Captains carry gold flags. Take them out near the top of the bridge before they speed up nearby enemies by 40%.
 
-Watch both sides of the bridge. Each surge sends charging guards down both rails. Shields block rocket and plasma splash damage, so aim directly at guards. Regular guards and kings charge at half health. Sprinters flank the kings. The scenery changes every 20 seconds. Later encounters add escorts and twin kings.
+Shields block rocket and plasma splash damage, so aim directly at guards. Regular guards and kings charge at half health. Sprinters flank the kings. The four coasts appear in a shuffled order and change every 20 seconds. Boss difficulty follows the clock, so escorts and twin kings still arrive later in the run.
 
 The game uses Canvas 2D and Web Audio. The embedded Lilita One typeface is distributed under the [SIL Open Font License](FONT-LICENSE.txt).
 

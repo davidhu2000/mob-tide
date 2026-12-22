@@ -93,6 +93,10 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 .tactic[data-kind=gatling]{--top:#67c91b;--bottom:#076035}
 .tactic[data-kind=freeze]{--top:#4ecbff;--bottom:#1749c8}
 .tactic[data-kind=airstrike]{--top:#ff5879;--bottom:#aa135e}
+.tactic[data-kind=flamer]{--top:#ff662a;--bottom:#9f1025}
+.tactic[data-kind=sentry]{--top:#0cdccf;--bottom:#006063}
+.tactic[data-kind=mines]{--top:#ffa700;--bottom:#8e4518}
+.tactic[data-kind=vortex]{--top:#9363ff;--bottom:#271488}
 #launch{background:linear-gradient(#325480,#192e56);display:flex;gap:.14em;justify-content:center;align-items:center}
 #launch .fill{position:absolute;inset:.075em;border-radius:.53em;overflow:hidden;z-index:-1}
 #charge{display:block;transform-origin:left center;height:100%;background:linear-gradient(#75e6ff,#1bb9ff 46%,#0091ff 47%,#0463d4)}
@@ -222,7 +226,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
       <div id="help">
         <div id="nextWeapon"></div>
         Drag to steer. Pass bonus gates and dodge red ones. Each shot counts once on steel crates. Break one to push enemies back.<br><br>
-        Catch ? pods to save up to two items. Tap a slot while steering to use one. Only one item can run at a time.<br><br>
+        Catch ? pods to hold two items. Tap one at a time. Aim Sentry and Vortex by steering into a lane before you tap.<br><br>
         Hits charge Titan. Tap Launch even during a jam.<span id="keysHelp"> On keyboard, steer with A/D, use Q/E for items and Space for Titan.</span>
       </div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
@@ -253,6 +257,15 @@ const PI = Math.PI, tau = PI*2, {sin,cos,abs,min,max,floor} = Math;
 const clamp = (n,a,b) => min(b,max(a,n));
 const mix = (a,b,t) => a+(b-a)*t;
 const rand = (a,b) => mix(a,b,Math.random());
+function shuffle(items,previous){
+  const order=items.slice();
+  for(let i=order.length-1;i>0;i--){
+    const j=floor(rand(0,i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+  if(order[0]===previous)order.push(order.shift());
+  return order;
+}
 function seeded(seed) {
   return (a=0,b=1) => {
     seed = (Math.imul(seed,1664525)+1013904223)>>>0;
@@ -421,7 +434,7 @@ const coasts=[
   {name:'CINDER STRAIT',sea:['#ec3120','#ff9932','#f5520a','#bf251e'],deck:['#665071','#99767a','#a88780','#725576']},
   {name:'BLOSSOM BAY',sea:['#ffbab2','#e48eca','#9269bc','#7054ac'],deck:['#e89d90','#ffd2bd','#ffdaca','#eea492']}
 ];
-let coast=0, fading=null;
+let coast=0,route=[],fading=null;
 function pine(x,y,s){
   local(x,y,s);
   oval(9,1,49,11,'#33599142');
@@ -825,6 +838,7 @@ function drawArmy(mobs,clock){
       oval(x,m.y,23*s,7*s,null,'#fffec7',2);
     }
     c.drawImage(art,x-30*s,m.y-65*s,60*s,74*s);
+    if(m.chilled>elapsed)oval(x,m.y-3*s,22*s,8*s,'#64eaff99','#dfffff',2*s);
     if(frozen){
       local(x,m.y,s);
       poly([-19,-7,-22,-38,-11,-54,8,-57,21,-37,17,-4,0,2],'#4ccaff88','#d9ffff',2);
@@ -844,20 +858,39 @@ const laneX=x=>mid+x*laneWidth();
 const squadRows={3:[3],4:[4],5:[3,2],6:[3,3],7:[3,4],8:[4,4],9:[5,4],10:[5,5]};
 const maxTroops=15, maxRate=60, rateStep=10;
 const recruits=()=>troops===3?2:1;
+// All starters average one point of damage per 150 ms before upgrades.
+const starters=[
+  {name:'RIFLE',interval:.15,speed:795,damage:1,radius:5,tone:315,color:'#fff',effect:'STEADY FIRE'},
+  {name:'BURST',interval:.15,speed:880,damage:1,radius:5,tone:480,color:'#ffacfa',effect:'3-ROUND SALVO'},
+  {name:'BOLT',interval:.30,speed:1040,damage:2,radius:7,tone:215,color:'#ffdf68',effect:'PIERCING SHOTS'}
+];
+const levelTwo=[
+  {name:'SAW',interval:.24,speed:940,damage:3,radius:15,tone:240,color:'#ffe456',effect:'WIDE CUT'},
+  {name:'FROST',interval:.24,speed:940,damage:3,radius:7,tone:720,color:'#a5fbff',effect:'SLOW CROWDS'}
+];
+const levelFour=[
+  {name:'LASER',interval:.21,speed:1070,damage:4,radius:7,tone:650,color:'#76faff',effect:'PIERCE'},
+  {name:'SONIC',interval:.26,speed:940,damage:5,radius:7,tone:550,color:'#ddadff',effect:'WIDENING WAVE'}
+];
 const arsenal=[
-  {name:'RIFLE',  interval:.15,speed:795, damage:1, radius:5, tone:315,color:'#fff'},
+  starters[0],
   {name:'TWIN',   interval:.18,speed:840, damage:1, radius:5, tone:400,color:'#ffabff',effect:'DOUBLE SHOT'},
-  {name:'SAW',    interval:.24,speed:940, damage:3, radius:15,tone:240,color:'#ffe456',effect:'WIDE CUT'},
+  levelTwo[0],
   {name:'ROCKETS',interval:.26,speed:900, damage:4, radius:6, tone:180,color:'#ffb76a',effect:'SPLASH'},
-  {name:'LASER',  interval:.21,speed:1070,damage:4, radius:7, tone:650,color:'#76faff',effect:'PIERCE'},
+  levelFour[0],
   {name:'TESLA',  interval:.27,speed:1080,damage:6, radius:7, tone:830,color:'#6bffc2',effect:'CHAIN BOLT'},
-  {name:'NOVA',   interval:.31,speed:1120,damage:8, radius:11,tone:490,color:'#ff94bc',effect:'PLASMA BLAST'}
+  {name:'NOVA',   interval:.31,speed:1120,damage:8, radius:11,tone:490,color:'#ff94bc',effect:'PLASMA BLAST'},
+  {name:'QUAKE',  interval:.29,speed:1180,damage:10,radius:14,tone:155,color:'#ffb75d',effect:'SHOCKWAVE'}
 ];
 let weaponLevel=0;
 const weaponAt=(level=weaponLevel)=>arsenal[min(level,arsenal.length-1)];
 const weaponLabel=level=>weaponAt(level).name+' • '+(level<arsenal.length?weaponAt(level).effect:'+1 DAMAGE');
 const lineY=()=>664+36*min(1,elapsed*1.6);
 const tactics={
+  flamer:{name:'Flamer',gain:'Short range',risk:'4 seconds',seconds:4,color:'#ffdf59',icon:'M12 1Q23 11 20 18Q17 24 9 22Q0 19 6 8L10 13Q14 7 12 1Z'},
+  sentry:{name:'Sentry',gain:'Hold this lane',risk:'7 seconds',seconds:7,color:'#73ffdd',icon:'M9 1H15V9H20V17H15L21 23H15L12 19L9 23H3L9 17H4V9H9Z'},
+  mines:{name:'Mines',gain:'5 traps',risk:'6 seconds',seconds:6,color:'#ffe694',icon:'M10 1H14V6L19 4L21 7L17 10L23 12V16H1V12L7 10L3 7L5 4L10 6ZM2 18H22V22H2Z'},
+  vortex:{name:'Vortex',gain:'Pull to lane',risk:'4 seconds',seconds:4,color:'#ebacff',icon:'M22 6C10 -2 0 10 8 18Q16 24 21 13Q12 21 10 12Q12 7 16 11L13 11L12 14Q20 18 22 9L23 14Q20 26 7 22C-10 9 13 -9 22 6Z'},
   split:{name:'Split',gain:'+35% fire',risk:'Open center',color:'#39ffff',icon:'M5 4L1 11H3V21H8V11H11ZM19 4L13 11H16V21H21V11H23Z'},
   overdrive:{name:'Overdrive',gain:'3× for 2s',risk:'1s jam',color:'#ffbf36',icon:'M12 1H20L14 10H22L6 23L10 14H3Z'},
   lance:{name:'Lance',gain:'Pierce +2',risk:'Narrow aim',color:'#df9bff',icon:'M12 1L2 12L12 8L22 12ZM12 12L2 22L12 18L22 22Z'},
@@ -867,10 +900,14 @@ const tactics={
 };
 const cards=[$('left'),$('right')],itemKinds=Object.keys(tactics);
 let tactic='',expires=0,duration=0,jammed=false,rankCount=1,wing=0,forming=0;
-let activeCard,pod,roll,nextPod,bag,salvos;
-const gatling={name:'GATLING',interval:.045,speed:1220,radius:5,tone:180,color:tactics.gatling.color};
-const equipped=()=>tactic==='gatling'?gatling:weaponAt();
-const changesSquad=()=>tactic!=='airstrike'&&tactic!=='freeze';
+let activeCard,pod,roll,nextPod,bag,firstItem,salvos,anchor,nextShot,mines;
+const specials={
+  gatling:{name:'GATLING',interval:.045,speed:1220,damage:1,radius:5,tone:180,color:tactics.gatling.color},
+  flamer:{name:'FLAMER',interval:.085,speed:770,damage:3,radius:20,tone:135,color:tactics.flamer.color}
+};
+const sentryGun={name:'SENTRY',speed:1160,radius:8};
+const equipped=()=>specials[tactic]||weaponAt();
+const changesSquad=()=>tactic==='split'||tactic==='lance'||tactic==='overdrive'||!!specials[tactic];
 let leftWidth=0,rightWidth=0;
 const squadScale=()=>min(148/(79+35*(rankCount-1)),laneWidth()/max(350,halfWidth*(wing?9:3.6)));
 const barrelX=s=>mix(squad+s.side*wing+(s.x+16)*squadScale()/laneWidth(),s.fromX,forming);
@@ -946,13 +983,31 @@ function rifleman(soldier,i,now,flash){
   star(0,-3,6.8,'#0d62bc');star(0,-4,6.4,leader?'#ffdf32':'#e1fcff');
   c.restore();
   c.translate(0,flash*3-3);
-  if(weapon==='ROCKETS'){
+  if(weapon==='BOLT'){
+    rect(-3,-6,6,25,2,'#ffea8c',navy,1.5);
+    path('M-10 0Q0 12 10 0L9 7L0 14L-9 7Z','#ffb426',navy,1.6);
+  }else if(weapon==='FROST'){
+    path('M-8 8L-6 -2L-2 5L0 -6L4 4L8 -2L6 17H-6Z','#9cffff','#0956a0',1.8);
+    rect(-7,10,14,6,2,'#40afff',navy,1.6);
+  }else if(weapon==='QUAKE'||weapon==='FLAMER'){
+    rect(-7,-1,14,26,3,weapon==='QUAKE'?'#3f405b':'#e63415',navy,1.6);
+    for(const y of [0,6])rect(-8,y,16,3,1.5,color,navy,1.2);
+    if(weapon==='FLAMER')oval(0,-3,3,6,'#fff578','#ff7a00',1.6);
+  }else if(weapon==='ROCKETS'){
     rect(-7,2,14,32,3,grad(-7,0,7,0,'#bd3e12','#ff9140','#932119'),navy,1.7);
     for(const dy of [0,10])rect(-8,dy,16,5,1.5,'#ffc342',navy,1.5);
   }else if(weapon==='GATLING'){
     for(const dx of [-6,0,6])rect(dx-2.5,-3,5,25,2,'#7682a5',navy,1.7);
     rect(-10,3,20,6,2,color,navy,1.5);
     rect(-10,12,20,7,2,'#428b36',navy,1.5);
+  }else if(weapon==='SONIC'){
+    rect(-6,5,12,19,4,'#6f27bc',navy,1.6);
+    for(const y of [0,6]){
+      local(0,y);
+      path('M-8 0Q0 6 8 0',null,navy,6);
+      path('M-8 0Q0 6 8 0',null,color,3);
+      c.restore();
+    }
   }else if(weapon==='LASER'){
     rect(-5,0,10,28,3,'#052675',navy,1.5);
     rect(-2.5,-2,5,24,2,'#58ffff','#0076ed',1);
@@ -973,7 +1028,7 @@ function rifleman(soldier,i,now,flash){
   }else for(const dx of weapon==='TWIN'?[-4,4]:[0]){
     rect(dx-3,1,6,30,1.6,grad(dx-3,0,dx+3,0,'#365079','#7083a0','#192d54'),navy,1.4);
     rect(dx-4,0,8,7,1.2,'#273955','#071933',1.4);
-    rect(dx-3,4,6,2,1,weapon==='TWIN'?gold:'#92acbf');
+    rect(dx-3,4,6,2,1,weapon==='TWIN'?gold:color);
   }
   rect(-5,13,10,31,2.8,grad(-5,0,5,0,'#3d5a78','#536e90','#142539'),'#0a1b38',1.7);
   rect(-4,14,8,4,1,weapon==='RIFLE'?gold:color);
@@ -1013,7 +1068,7 @@ function drawSquad(now){
     local(mid,875,min(1,W/(half*2+245)));
     rect(-half-111,-18,half*2+222,36,17,'#112c54ed','#fff9',2);
     label(troops+' TROOPS',-half-55,1,20,'#b2ff83');
-    label(gun.name+(weaponLevel&&gun!==gatling?'  LV '+weaponLevel:''),0,1,22,gun.color);
+    label(gun.name+(weaponLevel&&!specials[tactic]?'  LV '+weaponLevel:''),0,1,22,gun.color);
     label((100+rate)+'% RATE',half+54,1,20,'#75f4ff');
     for(const d of [-1,1])rect(d*half,-10,2,20,1,'#ffffff52');
     c.restore();
@@ -1047,9 +1102,38 @@ function blade(x,y,size,t){
   oval(0,0,4,4,'#283557','#fff',1.5);
   c.restore();
 }
+const sonicWidth=y=>7+28*clamp(1-y/700,0,1);
 function tracer(x,y,kind,size=scale){
   local(x,y,size);
-  if(kind==='GATLING'){
+  if(kind==='BOLT'){
+    path('M0 -6L-7 12L-2 10L0 54L2 10L7 12Z','#fff179','#ac5115',2);
+    path('M0 2V20',null,'#fff',2);
+  }else if(kind==='BURST'||kind==='SENTRY'){
+    const sentry=kind==='SENTRY';
+    rect(-5,-2,10,26,4,sentry?'#19ffda':'#ff60dc',sentry?'#00687c':'#8c1a9b',1.7);
+    rect(-2,1,4,14,2,'#fff');
+    rect(-4,29,8,5,2,sentry?'#67ffed':'#ff87ec');
+  }else if(kind==='FLAMER'){
+    c.rotate(sin(y*.03+x+elapsed*19)*.1);
+    c.scale(1,1/size);
+    path('M0 80Q-33 29 -12 4L-8 16L2 -13L10 11L16 3Q24 40 0 80Z','#ff4516b0');
+    path('M0 70Q-20 32 -4 12L1 23L7 5Q16 34 0 70Z','#ffb20c');
+    oval(0,39,5,18,'#fff9a9');
+    oval(-12,0,2,4,'#ffb20c');
+  }else if(kind==='SONIC'){
+    const r=sonicWidth(y);
+    c.scale(r/24,1);
+    path('M-24 20Q0 -13 24 20',null,'#7026bc',10);
+    path('M-24 20Q0 -13 24 20',null,'#ffeaff',5);
+    path('M-16 28Q0 6 16 28',null,'#b75cff',5);
+  }else if(kind==='FROST'){
+    poly([0,-7,8,11,0,46,-8,11],'#75eeff','#196dc7',1.8);
+    poly([0,-4,2,12,0,32,-5,10],'white');
+  }else if(kind==='QUAKE'){
+    poly([-11,8,0,54,11,8],'#ff881b93');
+    poly([0,-5,12,4,12,17,0,25,-12,17,-12,4],'#ff8727','#722347',2);
+    path('M-7 12L0 5L7 12M-5 17L0 13L5 17',null,'#fffba5',3);
+  }else if(kind==='GATLING'){
     rect(-3,-2,6,31,3,'#bcff42','#288226',1.4);
     rect(-1,0,2,15,1,'#fff');
   }else if(kind==='ROCKETS'){
@@ -1135,7 +1219,7 @@ function touchesGate(g,checkLane=false){
         (far>=w/2-16*s&&near<=w/2+16*s&&upper<=0&&lower>=-122*s)||
         (far>=w/2-17*s&&upper<=15*s&&lower>=-14*s);
     }
-    const gun=weaponLevel?9:5;
+    const gun=equipped().name==='RIFLE'?5:9;
     return overlaps(-35,7,3,40)||overlaps(-39,28,7,58)||
       overlaps(-30,53,-2,77)||overlaps(-gun,-3,gun,45);
   });
@@ -1245,7 +1329,7 @@ function drawCrate(t){
   c.restore();
 }
 let state='ready',elapsed=0,lives=3,target=0,squad=0,stride=0,hitTime=0,spawnDelay=0,sequence=0;
-let shots=[],titans=[],enemies=[],particles=[],impacts=[],supply;
+let shots=[],titans=[],enemies=[],particles=[],impacts=[],supply,quake;
 function podShape(drop,t){
   const s=clamp(span(drop.y)/530,.72,1.08);
   return {x:project(drop.x,drop.y),y:drop.y+4*sin(5*t)*s,s};
@@ -1272,28 +1356,36 @@ function drawPod(drop,t){
 }
 let charge=0,nextBoss=15,soldiers=[],halfWidth=0;
 const fullCharge=100;
+const bossStage=()=>floor(elapsed/20)%4;
 let troops,rate;
 function runner(x,y,type,rng=rand){
   const size=[0,1.46,.94,2.38,2.16,1.14,1.36,1.64][type]||rng(.92,1.1);
-  const hp=type===KING?floor((40+elapsed*.62)*(coast===3 ? .7:1))
+  const hp=type===KING?floor((40+elapsed*.62)*(bossStage()===3 ? .7:1))
     :type===WEAVER?2+floor(wave()/4):type===SPLITTER?3+floor(wave()/2):type===CAPTAIN?7+wave()
     :type===GUARD?4+wave():type===TITAN?38:1;
   const speed=[0,.86,1.62,.76,.76,1.24,.94,.93][type]||rng(.94,1.06);
   return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed};
 }
+// Each opening sends 72 runners, including one guard. Only the approach changes.
+const openings=[
+  [[.237,316,[2,4,5,6,5,5,4,2]],[-.145,343,[3,5,6,7,6,5,4,3]]],
+  [[0,336,[12,13,14,13,12,8]]],
+  [[0,309,[3,4,5,6,6,5,4,3]],[-.335,347,[4,5,5,4]],[.335,347,[4,5,5,4]]]
+];
+let opening,flank=1,swapRewards=false,patterns;
 function formation(preview=false){
   enemies=[];shots=[];titans=[];soldiers=[];
   troops=3;rate=0;weaponLevel=0;
   arrangeSquad();
-  const rng=seeded(133);
+  const rng=preview?seeded(133):rand;
   supply=nextSupply(0);
   if(preview)Object.assign(supply,{x:-.216,y:521,width:.342});
   else supply.y=355;
-  for(const [cx,front,ranks] of [[-.145,343,[3,5,6,7,6,5,4,3]],[.237,316,[2,4,5,6,5,5,4,2]]]){
+  for(const [cx,front,ranks] of preview?openings[0]:opening){
     ranks.forEach((rank,row)=>{
       for(let i=0;i<rank;i++){
-        const x=cx+(i-(rank-1)/2)*.055+rng(-.011,.011)+.028*sin(row*1.55);
-        const guard=i===0&&cx>0&&row===0;
+        const x=clamp(flank*(cx+(i-(rank-1)/2)*.055+rng(-.011,.011)+.028*sin(row*1.55)),-.43,.43);
+        const guard=!enemies.length;
         enemies.push(runner(x,front-row*23+rng(-9,9)-(preview?0:90),guard?GUARD:RED,rng));
       }
     });
@@ -1337,6 +1429,7 @@ function draw(now) {
   }
   weather(elapsed);defense();
   const t=state==='ready'?now*.56:elapsed;
+  if(tactic==='vortex')drawVortex();
   drawShots(t);
   const mobs=titans.concat(enemies).sort((a,b)=>a.y-b.y);
   let front=0;
@@ -1504,7 +1597,61 @@ function drawAirstrike(){
     }
   }
 }
+function drawVortex(){
+  const {x,y}=anchor;
+  local(project(x,y),y);
+  c.scale(span(y)/760,1);
+  oval(0,0,210,210,glow(0,0,210,'#190946','#6325e885','#a772ff47'),'#9163ffc9',4);
+  c.rotate(-elapsed*3);
+  for(let i=0;i<5;i++){
+    c.rotate(tau/5);
+    path('M0 -208Q-181 -86 -30 30Q-140 -71 0 -208','#dcbdffae');
+    const r=205-((i*33+elapsed*113)%182);
+    star(r,0,8,'#fff2ff',elapsed*6);
+  }
+  oval(0,0,33,33,'#200952','#ffd8ff',5);
+  c.restore();
+}
+function drawSentry(){
+  const flash=clamp((nextShot-elapsed-.04)/.045,0,1);
+  local(project(anchor.x,anchor.y),anchor.y,scale);
+  oval(0,0,35,13,'#1130506b');
+  for(const d of [-1,1]){
+    poly([0,-17,d*20,-13,d*32,5,d*16,6],'#226d89','#0a234e',3);
+    rect(d*8-5,-42+5*flash,10,29,3,'#3d5982','#0a234e',3);
+    rect(d*8-6,-42+5*flash,12,7,2,'#48e6d5','#0a234e',2);
+  }
+  rect(-22,-26,44,29,9,grad(0,-27,0,4,'#76fff5','#00a593','#006380'),'#092751',3);
+  rect(-17,-20,34,16,5,'#073853');
+  for(const d of [-1,1])oval(d*7,-12,3.5,5,'#78ffe5');
+  star(0,-46,flash*17,'#fff788');
+  c.restore();
+}
+function drawMine(m){
+  local(project(m.x,m.y),m.y,scale);
+  oval(0,1,27,9,'#52263560');
+  rect(-21,-15,42,18,6,'#293858','#1a2347',3);
+  for(const x of [-14,0,14])rect(x-3,-10,6,10,1,'#ffc42d');
+  oval(0,-14,21,9,'#61677d','#17274b',2.5);
+  oval(0,-15,12,7,'#e4391a','#102751',2);
+  oval(0,-17,8,4,sin(elapsed*16)>0?'#fffca0':'#ff6924');
+  c.restore();
+}
 function drawEffects(){
+  if(tactic==='sentry')drawSentry();
+  if(tactic==='mines')for(const m of mines)drawMine(m);
+  if(quake&&elapsed-quake.at<.36){
+    const y=quake.y,age=(elapsed-quake.at)/.36;
+    local(mid,y-12);
+    c.globalAlpha=1-age;
+    for(const d of [-1,1]){
+      c.beginPath();
+      for(let i=-16;i<=16;i++)c.lineTo(i*span(y)*.03,d*(age*48+sin(i*17)*9));
+      c.strokeStyle='#e94817';c.lineWidth=13*scale;c.stroke();
+      c.strokeStyle='#fff492';c.lineWidth=6*scale;c.stroke();
+    }
+    c.restore();
+  }
   if(tactic==='airstrike')drawAirstrike();
   if(tactic==='freeze'){
     const age=duration+elapsed-expires;
@@ -1521,7 +1668,7 @@ function drawEffects(){
     oval(x,y,r,r,'#b07aff26','#ad58ff',14*scale);
     oval(x,y,r,r,null,'#fff',5*scale);
   }
-  for(const {from,to,at} of impacts){
+  for(const {from,to,at,radius=90} of impacts){
     const age=(elapsed-at)/.14;
     const x=project(from.x,from.y),y=from.y-20*scale;
     c.globalAlpha=1-age;
@@ -1536,7 +1683,7 @@ function drawEffects(){
       c.strokeStyle='#00cb85';c.lineWidth=8*scale;c.stroke();
       c.strokeStyle='#eaffff';c.lineWidth=3*scale;c.stroke();
     }else{
-      const r=(.18+.82*age)*90;
+      const r=(.18+.82*age)*radius;
       oval(x,y,r*span(from.y)/760,r,'#ff286c26','#ff246b',5*scale);
       oval(x,y,r*span(from.y)/760,r,null,'#fff7ba',2*scale);
     }
@@ -1613,8 +1760,10 @@ function setCard(card,kind='',rolling=false){
 }
 function resetItems(){
   tactic='';jammed=false;duration=expires=salvos=0;
-  activeCard=pod=roll=null;
-  bag=[];nextPod=1.3;
+  activeCard=pod=roll=anchor=null;
+  mines=[];nextShot=0;nextPod=1.3;
+  bag=shuffle(itemKinds,firstItem);
+  firstItem=bag[0];
   for(const card of cards)setCard(card);
 }
 function movePod(dt){
@@ -1623,12 +1772,12 @@ function movePod(dt){
     const frame=floor((elapsed-roll.start)/.08);
     if(frame===roll.frame)return;
     roll.frame=frame;
-    if(frame<itemKinds.length){
-      setCard(roll.card,itemKinds[frame],true);
+    if(frame<6){
+      setCard(roll.card,itemKinds[(frame+roll.offset)%itemKinds.length],true);
       note(430+frame*70,540+frame*70,.055,.035);
     }else{
-      if(!bag.length)bag=itemKinds.slice();
-      const kind=bag.splice(floor(Math.random()*bag.length),1)[0];
+      const kind=bag.shift();
+      if(!bag.length)bag=shuffle(itemKinds,kind);
       setCard(roll.card,kind);
       announce(tactics[kind].name.toUpperCase()+' READY',.85);
       note(820,1320,.2,.08);
@@ -1654,7 +1803,7 @@ function movePod(dt){
     return dy<=41*s&&abs(laneX(barrelX(man))-16*unit-x)<=22*unit+(dy<=16*s?53:34)*s;
   })){
     burst(pod.x,pod.y,['#ffdb1e','#fff','#a758ff','#36f9ff'],20,1.2);
-    roll={card,start:elapsed};
+    roll={card,start:elapsed,offset:floor(rand(0,itemKinds.length))};
     pod=null;
   }else if(pod.y>950)pod=null;
 }
@@ -1666,6 +1815,12 @@ function useItem(card){
   duration=item.seconds||8;
   expires=elapsed+duration;
   salvos=0;
+  if(tactic==='sentry'||tactic==='vortex'){
+    const y=tactic==='sentry'?650:420;
+    anchor={x:clamp(squad*laneWidth()/span(y),-.41,.41),y};
+    nextShot=elapsed;
+  }
+  if(tactic==='mines')mines=[-.38,-.19,0,.19,.38].map(x=>({x,y:570}));
   for(const slot of cards)slot.disabled=true;
   card.classList.add('chosen');
   card.style.setProperty('--fill',1);
@@ -1679,7 +1834,7 @@ function updateTactics(){
   const remaining=expires-elapsed;
   if(remaining<=0){
     const regroup=changesSquad();
-    tactic='';jammed=false;
+    tactic='';jammed=false;mines=[];anchor=null;
     setCard(activeCard);
     activeCard=null;
     for(const slot of cards)slot.disabled=!slot.dataset.kind||slot===roll?.card;
@@ -1698,9 +1853,11 @@ function updateTactics(){
 }
 function spawn(){
   const level=wave();
-  const side=sequence%2===0?1:-1;
-  // Alternate flanks, a shield column and a wide front before the rail rush.
-  const pattern=sequence%5,column=pattern===2,wall=pattern===3,surge=pattern===4;
+  const side=sequence%2===0?flank:-flank;
+  // Shuffle the four approaches but keep a rail rush every fifth group.
+  if(sequence%5===0)patterns=shuffle([0,1,2,3]).concat(4);
+  const pattern=patterns[sequence%5];
+  const column=pattern===2,wall=pattern===3,surge=pattern===4;
   const split=pattern===1||surge;
   const center=wall?0:column?rand(-.1,.1):side*rand(.19,.31);
   const count=16+level*4+(surge?14:0);
@@ -1734,16 +1891,15 @@ function events(dt){
   if(tactic!=='freeze')spawnDelay-=dt;
   if(spawnDelay<=0)spawn();
   if(elapsed>=nextBoss){
-    const side=(nextBoss-15)%40?-1:1;
+    const stage=bossStage(),side=(nextBoss-15)%40?-flank:flank;
     const x=side*.245;
     enemies.push(runner(x,0,KING));
-    if(coast===1){
+    if(stage===1){
       for(const d of [-1,1])enemies.push(runner(x+d*.102,-20,GUARD));
     }
-    const flank=coast===2?10:4;
-    for(let i=0;i<flank;i++)enemies.push(runner(-x+rand(-.12,.12),-i*32,DASH));
-    if(coast===3)enemies.push(runner(-x,0,KING));
-    announce(['TIDE KING!','ROYAL GUARD!','FIRE RUSH!','TWIN KINGS!'][coast]);
+    for(let i=0;i<(stage===2?10:4);i++)enemies.push(runner(-x+rand(-.12,.12),-i*32,DASH));
+    if(stage===3)enemies.push(runner(-x,0,KING));
+    announce(['TIDE KING!','ROYAL GUARD!','FIRE RUSH!','TWIN KINGS!'][stage]);
     note(170,73,.48,.21,0,'triangle');
     nextBoss+=20;
   }
@@ -1767,7 +1923,7 @@ function collect(kind,x,y){
   note(440,880,.16,.095);note(660,1320,.2,.084,.1);
 }
 function rewards(index){
-  // Rotate through three pairs, opening with troops and fire rate.
+  if(!index&&swapRewards)return {gate:'RATE',crate:'TROOPS'};
   const options=['WEAPON'];
   if(troops<maxTroops)options.unshift('TROOPS');
   if(rate<maxRate)options.push('RATE');
@@ -1775,7 +1931,7 @@ function rewards(index){
   return {gate:options[index%n],crate:n>1?options[(index+n-1)%n]:null};
 }
 function nextSupply(index){
-  const side=index%2?1:-1,lane=side*.33;
+  const side=index%2?flank:-flank,lane=side*.33;
   const {gate,crate}=rewards(index);
   const armored=crate==='WEAPON';
   let hp=crate?8+min(24,2*(wave()-1)):0;
@@ -1822,13 +1978,19 @@ function hitCrate(shot){
   }
   else note(180,90,.08,.05,0,'triangle');
 }
-function shotInterval(){
+function shotInterval(soldier){
   const speed=tactic==='split'?1.35:tactic==='overdrive'?3:1;
-  return equipped().interval/((1+rate/100)*speed);
+  const gun=equipped();
+  let interval=gun.interval;
+  if(soldier&&gun.name==='BURST'){
+    soldier.round=((soldier.round||0)+1)%3;
+    interval=soldier.round ? .05:.35;
+  }
+  return interval/((1+rate/100)*speed);
 }
 function fire(soldier){
   const gun=equipped();
-  const damage=tactic==='gatling'?1+floor(weaponLevel/3)
+  const damage=specials[tactic]?gun.damage+floor(weaponLevel/3)
     :gun.damage+max(0,weaponLevel-(arsenal.length-1))+(tactic==='lance'?2:0);
   soldier.flash=1;
   for(const dx of gun.name==='TWIN'?[-4,4]:[0]){
@@ -1854,9 +2016,9 @@ function aim(dt){
     if(jammed)continue;
     soldier.delay-=dt;
     if(soldier.delay>0)continue;
-    soldier.delay+=shotInterval();
+    soldier.delay+=shotInterval(soldier);
     fire(soldier);
-    if(i<(tactic==='overdrive'||tactic==='gatling'?1:3))note(equipped().tone,88,.065,.035,0,'triangle');
+    if(i<(tactic==='overdrive'||specials[tactic]?1:3))note(equipped().tone,88,.065,.035,0,'triangle');
   }
 }
 let lastHit=0;
@@ -1922,9 +2084,9 @@ function advanceShots(dt){
   for(let i=shots.length-1;i>=0;i--){
     const shot=shots[i],before=shot.y,x=laneX(shot.x);
     shot.y-=dt*shot.speed;
-    if(shot.y<0||abs(x-mid)>span(shot.y)*.49){shot.hp=0;continue}
+    if(shot.y<(shot.tactic==='flamer'?350:0)||abs(x-mid)>span(shot.y)*.49){shot.hp=0;continue}
     // A round keeps its original effects if the squad upgrades mid-flight.
-    const kind=shot.gun.name,radius=shot.gun.radius*scale;
+    const kind=shot.gun.name,radius=(kind==='SONIC'?sonicWidth(shot.y):shot.gun.radius)*scale;
     const box=supply.y<lineY()&&supply.hp>0&&shot.y<=supply.y&&before>=supply.y-80*crateScale()
       &&abs(x-project(supply.boxX,supply.y))<=72*crateScale()+radius;
     for(let j=enemies.length-1;j>=0;j--){
@@ -1936,6 +2098,19 @@ function advanceShots(dt){
       strike(e,shot);
       if(!shot.triggered){
         shot.triggered=true;
+        if(kind==='FROST'){
+          burst(e.x,e.y-12,['#fff','#61eaff'],6);
+          for(const foe of enemies){
+            if(((foe.x-e.x)*760)**2+(foe.y-e.y)**2<85**2)foe.chilled=elapsed+1.2;
+          }
+        }
+        if(kind==='QUAKE'&&(!quake||elapsed-quake.at>=1.2)){
+          quake={y:e.y,at:elapsed};
+          for(const foe of enemies){
+            if(foe.hp>0&&foe.y>=20&&abs(foe.y-e.y)<48)strike(foe,{hp:4,bomb:true});
+          }
+          note(120,35,.3,.13,0,'triangle');
+        }
         if(kind==='TESLA')chainLightning(e);
         if(kind==='ROCKETS'||kind==='NOVA')explode(e,kind==='NOVA');
         if((kind==='ROCKETS'||kind==='TESLA')&&shot.tactic!=='lance')shot.hp=0;
@@ -1974,13 +2149,34 @@ function bombBridge(){
   }
   note(150,38,.21,.13,0,'triangle');
 }
+function detonateMines(){
+  for(let i=mines.length-1;i>=0;i--){
+    const m=mines[i];
+    if(!enemies.some(e=>e.hp>0&&abs(e.y-m.y)<35&&abs(e.x-m.x)<.1))continue;
+    mines.splice(i,1);
+    for(const e of enemies){
+      if(e.hp>0&&((e.x-m.x)*760)**2+(e.y-m.y)**2<115**2)strike(e,{hp:8+weaponLevel,bomb:true});
+    }
+    impacts.push({from:m,at:elapsed,radius:115});
+    burst(m.x,m.y,['#ff760c','#ffdc38','#fff'],24,1.8);
+    note(180,36,.23,.16,0,'triangle');
+  }
+  if(!mines.length)expires=elapsed;
+}
 function fight(dt){
   const speed=enemySpeed();
   const pulse=supply.pulse>0;
   if(pulse)supply.pulse-=dt;
   for(const e of enemies){
     if(pulse&&e.y>0)e.y-=dt*e.y*2.2;
-    else if(tactic!=='freeze')e.y+=dt*e.speed*speed;
+    else if(tactic!=='freeze'){
+      let pace=e.chilled>elapsed ? .5:1;
+      if(tactic==='vortex'&&e.type!==KING&&((anchor.x-e.x)*760)**2+(anchor.y-e.y)**2<210**2){
+        e.x+=(anchor.x-e.x)*dt*6;
+        pace*=.4;
+      }
+      e.y+=dt*e.speed*speed*pace;
+    }
     if(tactic==='freeze')continue;
     if(e.type===WEAVER)e.x=clamp(e.x+dt*.68*cos(elapsed*4+e.phase),-.43,.43);
     if(e.type===CAPTAIN&&!e.called&&e.y>=180){
@@ -1996,6 +2192,13 @@ function fight(dt){
   }
   if(tactic!=='freeze')spread(enemies,dt);
   if(tactic==='airstrike')bombBridge();
+  if(tactic==='mines')detonateMines();
+  if(tactic==='sentry'&&elapsed>=nextShot){
+    nextShot+=.085;
+    shots.push({x:anchor.x*span(anchor.y)/laneWidth(),y:anchor.y-40,gun:sentryGun,
+      hp:3+floor(weaponLevel/2),speed:sentryGun.speed});
+    note(610,180,.07,.036);
+  }
   advanceShots(dt);
   advanceTitans(dt);
   for(const e of enemies){
@@ -2013,7 +2216,7 @@ function update(dt){
   const last=floor(elapsed);
   elapsed+=dt;
   if(floor(elapsed)>last){
-    const zone=floor(elapsed/20)%coasts.length;
+    const zone=route[floor(elapsed/20)%route.length];
     if(zone!==coast){
       coast=zone;fading=scenery;cacheScene();
       announce(coasts[coast].name,1.8);
@@ -2054,13 +2257,22 @@ function begin(){
   game.classList.add('started');
   if(api)ticket=request('start').then(data=>data.run).catch(()=>null);
   fading=null;
-  if(coast!==0){coast=0;cacheScene()}
+  route=shuffle(coasts.map((_,i)=>i),route[0]);
+  if(coast!==route[0]){coast=route[0];cacheScene()}
+  arsenal[0]=shuffle(starters,opening ? arsenal[0]:undefined)[0];
+  arsenal[2]=shuffle(levelTwo)[0];
+  arsenal[4]=shuffle(levelFour)[0];
+  opening=shuffle(openings,opening)[0];
+  flank=Math.random()<.5?-1:1;
+  swapRewards=Math.random()<.5;
+  quake=null;
   savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;
   resetItems();
   formation();
   setCharge(0);nextBoss=15;
   spawnDelay=1.25;sequence=0;particles=[];impacts=[];messageTime=0;lastHit=0;
-  mode('running');hud();note(440,720,.15,.1);note(660,970,.17,.09,.08);
+  mode('running');hud();announce(weaponLabel(0),1.6);
+  note(440,720,.15,.1);note(660,970,.17,.09,.08);
 }
 function finish(){
   const score=floor(elapsed*100);
