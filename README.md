@@ -34,9 +34,16 @@ The hosted page uses the same [Google Analytics script](https://davidhu.io/analy
 
 ## Mystery items
 
-Each run starts with two empty slots. Catch the first winged **?** pod in the middle of the bridge. Its reward changes on replay. More pods arrive about every six seconds while you have room. Each set of ten pickups gives you all ten items in random order.
+Each run starts with two empty slots. Catch the first winged **?** pod in the middle of the bridge. The first two pickups give you one fire power and one water power in either order. More pods arrive about every six seconds while you have room. Each set of ten pickups gives you all ten items.
 
-Save an item as long as you like during the run. Use it once and its slot opens when the timer ends. Only one item can run at a time. Titan charges separately and can launch during any effect, including a jam.
+You can save a power or use both slots together. Tap each slot or press **Q** and **E**. Each power has its own timer and frees its slot when it ends. Try Gatling with Flamer for rapid bursts of flame, or Split with Lance for two piercing columns. Titan charges separately and can launch during any effect, including a jam.
+
+**Steam combo** — Hit the same enemy with fire and water within two seconds, in either order. The second hit and all follow-up attacks deal **double damage** to that enemy for 1.5 seconds. A steam burst also hits nearby enemies. Look for the flame and droplet icons on your powers and weapon.
+
+- **Fire** comes from Flamer, Overdrive, Airstrike, Mines, Rockets and Nova.
+- **Water** comes from Freeze, Vortex, Sentry and Frost.
+
+Try pulling a crowd into a Vortex before firing Flamer down that lane. Against a King, use Freeze and Airstrike together, then keep your squad aimed at the **2×** marker.
 
 | Item | Duration | Effect |
 | --- | --- | --- |
