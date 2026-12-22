@@ -9,13 +9,18 @@ Defend the blue line for as long as you can. Three breaches end the run. Every r
 | Action | Controls |
 | --- | --- |
 | Start or retry | Play, Play Again, or Enter |
-| Move the squad | Move the mouse, drag, press A/D, or use the arrow keys |
+| Move the squad | Slide the Move pad, drag on the field, move the mouse, press A/D, or use the arrow keys |
 | Collect a mystery item | Steer any soldier into a winged ? pod |
 | Use a saved item | Tap its slot or press Q for left or E for right |
 | Launch a charged Titan | Tap Launch in the middle or press Space |
 | Pause or resume | Pause button, Escape, or P |
+| Toggle fullscreen | Tap the expand icon beside Play or Fullscreen in the pause menu |
 | Toggle sound | Speaker button or M |
 | View global scores online | Tap the trophy beside Play or the leaderboard after a run |
+
+On a phone, slide your left thumb across **Move** to cover the whole bridge. Keep it down and tap items or Launch with your other thumb. You can also steer directly on the field. Swiping across a button or holding it down won't spend a power.
+
+If Safari on iPhone keeps the address bar visible, open [Mob Tide](https://davidhu.io/mob-tide/) and choose **Share → Add to Home Screen**. Turn on **Open as Web App** if shown, tap **Add**, then launch the game from its icon. [Apple's instructions](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios)
 
 A second row forms at five soldiers and a third at eleven. Everyone fires straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
 
@@ -32,8 +37,6 @@ The hosted page uses the same [Google Analytics script](https://davidhu.io/analy
 Each run starts with two empty slots. Catch the first winged **?** pod in the middle of the bridge. More arrive about every six seconds while you have room. Each set of six pickups gives you all six items in random order.
 
 Save an item as long as you like during the run. Use it once and its slot opens when the timer ends. Only one item can run at a time. Titan charges separately and can launch during any effect, including a jam.
-
-Steering against a rail never spends an item. On a touchscreen, steer with one thumb and tap a slot with the other. Swipes and long presses on the buttons are ignored.
 
 | Item | Duration | Effect |
 | --- | --- | --- |
@@ -93,11 +96,11 @@ To play against a local leaderboard with Node.js 24, run the following from the 
 
 ```sh
 mkdir -p dist
-cp index.html dist/
+cp index.html manifest.webmanifest icon-192.png icon-512.png dist/
 npx --yes wrangler@4.173.1 dev --local --assets dist
 ```
 
-[Deploy Mob Tide](.github/workflows/deploy.yml) runs on pushes to `main` or by manual dispatch on `main`. It deploys the Cloudflare Worker at `mob-tide.davidhu.workers.dev` using the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. A SQLite-backed Durable Object keeps the global standings. Once the Worker deploys, GitHub Pages publishes only the game and font license. The Pages publishing source is GitHub Actions.
+[Deploy Mob Tide](.github/workflows/deploy.yml) runs on pushes to `main` or by manual dispatch on `main`. It deploys the Cloudflare Worker at `mob-tide.davidhu.workers.dev` using the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. A SQLite-backed Durable Object keeps the global standings. Once the Worker deploys, GitHub Pages publishes the game, web app manifest, icons and font license.
 
 ### Start a fresh leaderboard
 
