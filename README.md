@@ -10,7 +10,7 @@ Defend the blue line for as long as you can. You start with three hearts, three 
 | --- | --- |
 | Start or retry | Play, Play Again, or Enter |
 | Move the squad | Slide the Move pad, drag on the field, move the mouse, press A/D, or use the arrow keys |
-| Collect a mystery item | Steer any soldier into a winged ? pod |
+| Choose an upgrade or power | Steer any soldier into one side of a pair |
 | Use a saved item | Tap its slot or press Q for left or E for right |
 | Launch a charged Titan | Tap Launch in the middle or press Space |
 | Pause or resume | Pause button, Escape, or P |
@@ -34,9 +34,11 @@ The server checks each time against a single-use start recorded before play. Thi
 
 The hosted page uses the shared [Google Analytics script](https://davidhu.io/analytics.js). The `mob_tide_run_end` event records the reason (breach, restart or page exit), survival time, wave, breaching enemy, squad size, fire rate, permanent weapon and level, total kills, Kings defeated, and whether a boss fight or steel crate was active. Page exits are best effort. The event omits leaderboard identifiers. Offline and local development builds omit analytics.
 
-## Mystery items
+## Powers
 
-Each run starts with two empty slots. Catch the first winged **?** pod in the middle of the bridge. The first two pickups give you one fire power and one water power in either order. More pods arrive about every six seconds while you have room. Each set of ten pickups gives you all ten items.
+Each run starts with two empty slots. Powers arrive as a pair of winged pods with their contents showing. **Fly into one and the other disappears.** A new pair comes about every seven seconds while you have a free slot, but never while a gate choice is still open. If both slots are full, the next pair waits until you use one.
+
+The first two pairs each offer one fire power and one water power, so you can always build a steam combo early. A pair never offers a power you're already holding.
 
 You can save a power or use both slots together. Each power has its own timer and frees its slot when it ends. The five-second King countdown helps you decide when to save one. Try Gatling with Flamer for rapid bursts of flame, or Split with Lance for two piercing columns.
 
@@ -64,18 +66,19 @@ A red marker flags the next enemy within a second of crossing. Watch for a tight
 
 ## Upgrades
 
-Supplies arrive at the start and after every King fight. An extra weapon gate comes five seconds before the first King and every other fight after that. Break the crate first, then slide into the gate to collect both rewards.
+Upgrades come in pairs. **Take one and the other disappears.** The **OR** marker shows while both are open. Three offers repeat:
 
-- **Gate** — Touch any part of the gate with any soldier to collect its reward once. The PASS sign turns yellow when a soldier is lined up. You can still catch the gate with the back row after it passes the blue line. Bullets pass straight through.
-- **Gold crate** — Shoot it for troops or fire rate. Higher damage breaks it faster.
-- **Steel crate** — Land 150 shots for levels 1–2, 300 for levels 3–5, and 600 for level 6 and beyond. Each projectile counts once, regardless of damage. These pairs take about 12 seconds to reach the blue line. Breaking the crate upgrades the whole squad and pushes enemies back. Save Gatling or Overdrive for the crate and use Titan to defend the other side.
-- **Red DODGE gate** — These can appear between supplies after the second King fight. If any soldier touches one, lose one soldier or ten percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
+1. **Gun or power** — A new weapon on one side and either troops or fire rate on the other. Arrives at the start and after every other King.
+2. **Troops or fire rate** — Arrives five seconds before the next King.
+3. **Safe or steel** — Arrives after the other Kings. A gate with troops or fire rate reaches you first. Take it and the steel crate disappears. Let it pass and keep shooting to break the crate for **two weapon levels**. You have about 12 seconds from when the crate appears. Run out of time and you get nothing.
 
-Crates expire at the blue line. If you miss a steel crate, the next weapon offer is still for the same upgrade.
+- **Gate** — Touch any part with any soldier. The PASS sign turns yellow when a soldier is lined up. You can still catch a gate with the back row after it passes the blue line. Bullets pass straight through. Lean toward the side you want. A squad in the middle takes neither, however wide it is.
+- **Steel crate** — Land 150 shots for levels 0–1, 300 for levels 2–4, and 600 for level 5 and beyond. Each projectile counts once, regardless of damage. Breaking the crate closes the gate if it's still open and pushes enemies back. Gatling, Overdrive and Twin all help.
+- **Red DODGE gate** — These can appear between offers after the second King fight. If any soldier touches one, lose one soldier or 15 percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
 
-The opening pair offers troops and fire rate. Which reward you shoot for and which side it appears on can change each run. Steel crates arrive in the breaks after the first, third and subsequent odd-numbered King fights. The other breaks offer troops and fire rate.
+The opening pair is always Twin or troops. The sides are random every time.
 
-Troop pickups add two soldiers when you have three, then one each up to 15. Each fire rate pickup raises both firing frequency and projectile speed by 10% of base, up to 160%. Once a bonus is maxed out, it stops appearing. When both are maxed out, each drop is a single weapon gate.
+Troop gates add two soldiers, up to 15. Fire rate gates raise both firing frequency and projectile speed by 30% of base, up to 190%. Once a bonus is maxed out, it stops appearing. When both are maxed out, the only offers left are weapons.
 
 Each weapon pickup replaces the whole squad's gun, including for future recruits. Shots already in flight keep their original effects. All three starters have the same base damage per second. Levels 2 and 4 each have two possible weapons. The game picks one for each level when the run starts. Pause to see the next upgrade.
 
@@ -102,7 +105,7 @@ After a breach, a shockwave pushes enemies back and a shield protects the line f
 
 The opening rush sends 60 enemies in two packs, a wide front or a center column with flanking squads. Reinforcements start after 3.5 seconds in groups of 20. The attacks shuffle, with a rush down both rails every fifth group. Waves last ten seconds. Enemy growth slows from 0:40 to 2:00, then accelerates.
 
-Kings arrive at 0:15 and every 20 seconds after that. Reinforcements stop during the fight. Once the last King falls or crosses the line, the crowd clears and a 4.5-second **REST** countdown begins. Use the break to grab supplies. Reinforcements return gradually over the next five seconds. Each Twin King can restore a heart, but a King that gets past you gives no heal.
+Kings arrive at 0:15 and every 20 seconds after that. Reinforcements stop during the fight. Once the last King falls or crosses the line, the crowd clears and a 4.5-second **REST** countdown begins. Use the break to pick your next upgrade. Reinforcements return gradually over the next five seconds. Each Twin King can restore a heart, but a King that gets past you gives no heal.
 
 - **Wave 2** — Purple Weavers zigzag across firing lanes. Aim ahead of them.
 - **Wave 3** — Green Splitters release two orange sprinters when killed. Sweep both sides after the split.
