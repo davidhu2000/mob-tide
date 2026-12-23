@@ -1398,7 +1398,6 @@ function runner(x,y,type,rng=rand){
   return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed};
 }
 // Each opening sends 60 runners, including one guard. Only the approach changes.
-const openingTravel=380;
 const openings=[
   [[.237,316,[2,4,5,6,5,4,2]],[-.145,343,[3,4,5,6,6,5,3]]],
   [[0,336,[11,13,14,13,9]]],
@@ -1412,7 +1411,8 @@ function formation(preview=false){
   const rng=preview?seeded(133):rand;
   supply=nextSupply(0);
   if(preview)Object.assign(supply,{x:-.216,y:521,width:.342});
-  const offset=preview?0:90+openingTravel;
+  // Start the front row about 1.5 seconds' walk above the top edge.
+  const offset=preview?0:470;
   for(const [cx,front,ranks] of preview?openings[0]:opening){
     ranks.forEach((rank,row)=>{
       for(let i=0;i<rank;i++){
@@ -2261,7 +2261,6 @@ function detonateMines(){
 }
 function fight(dt){
   const speed=enemySpeed(),{vortex,sentry}=active;
-  const entrance=openingTravel*entryStep(elapsed,dt);
   const pulse=supply.pulse>0;
   if(pulse)supply.pulse-=dt;
   for(const e of enemies){
@@ -2274,7 +2273,7 @@ function fight(dt){
         e.x+=(vortex.x-e.x)*dt*6;
         pace*=.4;
       }
-      e.y+=dt*e.speed*speed*pace+entrance;
+      e.y+=dt*e.speed*speed*pace;
     }
     if(active.freeze)continue;
     if(e.type===WEAVER)e.x=clamp(e.x+dt*.68*cos(elapsed*4+e.phase),-.43,.43);
