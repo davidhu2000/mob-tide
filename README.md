@@ -4,7 +4,7 @@
 
 For offline play, open [index.html](index.html) directly in a browser. No installation, build step or network connection required.
 
-Defend the blue line for as long as you can. You start with three hearts, three soldiers, 100% fire rate and a level-zero weapon. Each breach costs one heart. Defeat a King to recover one, up to three. Play Again and Restart give you a different starting weapon, coast and enemy formation. They clear all upgrades and items. Your browser keeps your best time, sound preference and leaderboard identity when local storage is available.
+Defend the blue line for as long as you can. You start with three hearts, three soldiers, 100% fire rate and a level-zero weapon. Each breach costs one heart and sends a wave up the bridge that clears every enemy except a King. You get about two seconds of rest before the next group. Defeat a King to recover one heart, up to three. Play Again and Restart give you a different starting weapon, coast and enemy formation. They clear all upgrades and items. Your browser keeps your best time, sound preference and leaderboard identity when local storage is available.
 
 | Action | Controls |
 | --- | --- |
@@ -13,6 +13,7 @@ Defend the blue line for as long as you can. You start with three hearts, three 
 | Choose an upgrade or power | Steer any soldier into one side of a pair |
 | Use a saved item | Tap its slot or press Q for left or E for right |
 | Launch a charged Titan | Tap Launch in the middle or press Space |
+| Pick a perk | Tap a card or press 1, 2 or 3 |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle fullscreen | Tap the expand icon beside Play or Fullscreen in the pause menu |
 | Toggle sound | Speaker button or M |
@@ -24,7 +25,7 @@ If Safari on iPhone keeps the address bar visible, open [Mob Tide](https://david
 
 A second row forms at five soldiers and a third at eleven. Everyone fires straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
 
-The skull counts enemies defeated by the squad, powers and Titan during this run. Enemies that breach the line or disappear during recovery give no kills. Pause or finish to see your total. Each new run starts at zero.
+The skull counts enemies defeated by the squad, powers and Titan during this run. Enemies that breach the line, get washed away or disappear during recovery give no kills. Pause or finish to see your total. Each new run starts at zero.
 
 ## Global leaderboard
 
@@ -63,6 +64,27 @@ Try pulling a crowd into a Vortex before firing Flamer down that lane. Against a
 | Overdrive | 8s | Fire three two-second bursts at triple speed with a one-second jam between bursts. |
 
 A red marker flags the next enemy within a second of crossing. Watch for a tight shield column followed by a wide line and a rush down both rails.
+
+## Perks
+
+The Kings at 0:15, 0:55 and every 40 seconds after that drop a choice of three perks. The game pauses while you pick. You only get the choice if you beat the King. Perks last for the whole run and most can be picked more than once.
+
+| Perk | Effect | Most |
+| --- | --- | --- |
+| Barricade | Blocks one breach, then breaks. It can be offered again afterward. | 1 |
+| Slow tide | Enemies walk 8% slower. | 3 |
+| Powder kegs | Shield guards explode when beaten. Each pick makes the blast bigger and stronger. | 3 |
+| Big Titan | +150% Titan strength. | 3 |
+| Long fuse | Powers last 35% longer. Airstrike is still one pass. | 3 |
+| High pressure | Steam damage goes from 2× to 3×, then 4×. | 2 |
+| Supply line | Power pods arrive two seconds sooner. | 2 |
+| Last stand | +60% fire rate while you're down to one heart. | 2 |
+
+Pause to see the perks you have.
+
+## Late game
+
+Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield.
 
 ## Upgrades
 
