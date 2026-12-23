@@ -13,13 +13,12 @@ Defend the blue line for as long as you can. You start with three hearts, three 
 | Collect a mystery item | Steer any soldier into a winged ? pod |
 | Use a saved item | Tap its slot or press Q for left or E for right |
 | Launch a charged Titan | Tap Launch in the middle or press Space |
-| Preview a power | Hold its button, Q, E or Space. Steer to aim and release to use. Slide off the button or press Escape to cancel. |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle fullscreen | Tap the expand icon beside Play or Fullscreen in the pause menu |
 | Toggle sound | Speaker button or M |
 | View global scores online | Tap the trophy beside Play or the leaderboard after a run |
 
-On a phone, slide your left thumb across **Move** to cover the whole bridge. Keep it down and tap or hold powers with your other thumb. You can also steer directly on the field. Swiping across a button won't spend a power.
+On a phone, slide your left thumb across **Move** to cover the whole bridge. Keep it down and tap powers with your other thumb. You can also steer directly on the field. Swiping across a button won't spend a power.
 
 If Safari on iPhone keeps the address bar visible, open [Mob Tide](https://davidhu.io/mob-tide/) and choose **Share → Add to Home Screen**. Turn on **Open as Web App** if shown, tap **Add**, then launch the game from its icon. [Apple's instructions](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios)
 
@@ -39,9 +38,7 @@ The hosted page uses the shared [Google Analytics script](https://davidhu.io/ana
 
 Each run starts with two empty slots. Catch the first winged **?** pod in the middle of the bridge. The first two pickups give you one fire power and one water power in either order. More pods arrive about every six seconds while you have room. Each set of ten pickups gives you all ten items.
 
-You can save a power or use both slots together. Each power has its own timer and frees its slot when it ends. Try Gatling with Flamer for rapid bursts of flame, or Split with Lance for two piercing columns.
-
-**Timing bonuses** — Hold a power to see its target zone and live progress. Release while the zone is gold or tap when the button shows a gold **+** for the bonus. You can still use the base effect at any time. The five-second King countdown helps you decide when to save a power.
+You can save a power or use both slots together. Each power has its own timer and frees its slot when it ends. The five-second King countdown helps you decide when to save one. Try Gatling with Flamer for rapid bursts of flame, or Split with Lance for two piercing columns.
 
 **Steam combo** — Hit the same enemy with fire and water within two seconds, in either order. The second hit and all follow-up attacks deal **double damage** to that enemy for 1.5 seconds. A steam burst also hits nearby enemies. Look for the flame and droplet icons on your powers and weapon.
 
@@ -50,18 +47,18 @@ You can save a power or use both slots together. Each power has its own timer an
 
 Try pulling a crowd into a Vortex before firing Flamer down that lane. Against a King, use Freeze and Airstrike together, then keep your squad aimed at the **2×** marker.
 
-| Item | Duration | Effect | Bonus on release |
-| --- | --- | --- | --- |
-| Sentry | 7s | Drop a turret in your current lane. It keeps firing at enemies and crates while you move away. | Line up 8 enemies for +1s. |
-| Vortex | 4s | Pull nearby enemies toward your lane and slow them down. Kings resist the pull. | Catch 16 in the circle for +1s. |
-| Mines | Up to 6s | Lay five traps across the bridge. Each explodes once when an enemy steps on it. | Wait for 8 near the traps for +50% damage. |
-| Flamer | 4s | Burn through crowds on the near half of the bridge. Your permanent weapon returns when the flames stop. | Line up 8 at close range for +1s. |
-| Gatling | 4s | Swap to rapid-fire guns. Your current weapon returns afterward, including any upgrades collected during the burst. | Aim at a steel crate for +1s. |
-| Freeze | 3s | Stop enemies in place while the squad keeps firing. Gates and crates keep moving. | Let an enemy approach the blue line for +1s. |
-| Airstrike | One pass | Bomb the bridge in five rows from the blue line outward. Bombs hit enemies only. | Wait for 75 enemies on the bridge for +50% damage. |
-| Split | 8s | Cover both flanks and fire 35% faster. Enemies can slip through the gap. | Line up 5 enemies on each side for +1s. |
-| Lance | 8s | Each round pierces for two extra damage in a tight column. Aim precisely to cover both sides. | Line up 2 guards for +1s. |
-| Overdrive | 8s | Fire three two-second bursts at triple speed with a one-second jam between bursts. | Aim at a King or steel crate to skip the first jam. |
+| Item | Duration | Effect |
+| --- | --- | --- |
+| Sentry | 7s | Drop a turret in your current lane. It keeps firing at enemies and crates while you move away. |
+| Vortex | 4s | Pull nearby enemies toward your lane and slow them down. Kings resist the pull. |
+| Mines | Up to 6s | Lay five traps across the bridge. Each explodes once when an enemy steps on it. |
+| Flamer | 4s | Burn through crowds on the near half of the bridge. Your permanent weapon returns when the flames stop. |
+| Gatling | 4s | Swap to rapid-fire guns. Your current weapon returns afterward, including any upgrades collected during the burst. |
+| Freeze | 3s | Stop enemies in place while the squad keeps firing. Gates and crates keep moving. |
+| Airstrike | One pass | Bomb the bridge in five rows from the blue line outward. Bombs hit enemies only. |
+| Split | 8s | Cover both flanks and fire 35% faster. Enemies can slip through the gap. |
+| Lance | 8s | Each round pierces for two extra damage in a tight column. Aim precisely to cover both sides. |
+| Overdrive | 8s | Fire three two-second bursts at triple speed with a one-second jam between bursts. |
 
 A red marker flags the next enemy within a second of crossing. Watch for a tight shield column followed by a wide line and a rush down both rails.
 
@@ -99,7 +96,7 @@ Each weapon pickup replaces the whole squad's gun, including for future recruits
 
 ## Survival
 
-Hitting enemies charges your Titan. Aim at a King or charging guard for **50% more Titan health**. You can launch during a jam. Only one Titan fights at a time, and the next can charge while it fights.
+Hitting enemies charges your Titan. Its tile turns gold when it's ready, and you can launch during a jam. Only one Titan fights at a time, and the next can charge while it fights.
 
 After a breach, a shockwave pushes enemies back and a shield protects the line for two seconds. The cyan bar shows the time remaining.
 

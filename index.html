@@ -88,9 +88,6 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 .tactic.chosen kbd,.clock:empty{display:none}
 .tactic .clock{font-size:.74em;color:#ffef77;text-transform:none}
 #game #orders .element{display:block;position:absolute;left:.13em;top:.12em;width:.96em;height:.96em;filter:none}
-#orders button.bonus{outline:.13em solid #ffe556;outline-offset:-.11em;box-shadow:0 0 .5em #ffbb18,inset 0 0 .6em #ffbd2899}
-#orders button.bonus:before{content:'+';position:absolute;top:.06em;right:.09em;line-height:1;width:1em;border-radius:50%;background:#ffe556;color:#102953;text-shadow:none;font-size:.88em}
-#orders button.aiming{outline:.14em solid white;outline-offset:-.12em}
 #game.narrow .tactic.chosen svg{display:none}
 .tactic[data-kind=split]{--top:#00bfd3;--bottom:#005693}
 .tactic[data-kind=lance]{--top:#b46aff;--bottom:#5623ab}
@@ -108,8 +105,8 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #launch svg{height:1.1em;width:1.12em}
 #orders #launch kbd{font-size:.48em}
 #power{font-size:.82em;-webkit-text-stroke:.12em #102953;paint-order:stroke fill}
-#orders #launch.ready{cursor:pointer;box-shadow:0 0 .36em #fff,0 0 .7em #37ceff,0 .1em 0 #102953}
-#launch.bonus #charge{background:linear-gradient(#fff67c,#ffce00 45%,#ffa800 46%,#fc8200)}
+#orders #launch.ready{cursor:pointer;box-shadow:0 0 .36em #fff,0 0 1em #ffb100,0 .1em 0 #102953}
+#launch.ready #charge{background:linear-gradient(#fff67c,#ffce00 45%,#ffa800 46%,#fc8200)}
 #launch:disabled{cursor:default;filter:none}
 #game.compact #launch{flex-direction:column;gap:.07em}
 #game.compact #orders kbd{display:none}
@@ -226,7 +223,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   <div id="orders" hidden>
     <div id="steerPad" aria-hidden="true">‹  MOVE  ›<div><span id="knob"></span></div></div>
     <button id="left" class="tactic"></button>
-    <button id="launch" disabled aria-label="Launch Titan (Space). Aim at a King or charging guard for 50% more health.">
+    <button id="launch" disabled aria-label="Launch Titan (Space)">
       <span class="fill"><span id="charge"></span></span>
     <svg viewBox="0 0 42 40" stroke="#112b50" stroke-width="2.5" stroke-linejoin="round"><path d="M6 33V18Q6 3 21 3Q36 3 36 18V33L25 37V28L32 22L21 24L10 22L17 28V37Z" fill="#ffcc24"/><path d="M10 18L1 8L2 20L10 26ZM32 18L41 8L40 20L32 26Z" fill="white"/><path d="M16 2H26L23 28L21 32L19 28Z" fill="#ffec70"/></svg>
       <span id="power">TITAN</span><kbd>SPACE</kbd>
@@ -239,7 +236,6 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
       <div id="help">
         <div id="nextWeapon"></div>
         Drag to steer. Pass bonus gates and dodge red ones. Each shot counts once on steel crates. Break one to push enemies back.<br><br>
-        Hold a power to preview. Steer to aim. Release to use or slide off to cancel. A <b style="color:#ffe556">gold +</b> means a bonus.<br><br>
         Stack two powers. Hit one enemy with <b style="color:#ffb348">fire</b> and <b style="color:#63eaff">water</b> within 2s for a steam blast and 1.5s of double damage.<br><br>
         Defeat a King to heal one heart. Grab supplies while enemies regroup. Launch Titan even during a jam.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
       </div>
@@ -1086,13 +1082,12 @@ function drawSquad(now){
     const flash=state==='ready'?max(0,1-((now*3+i/troops)%1)*troops):soldier.flash;
     rifleman(soldier,i,now,flash,tints[i%2]||tints[0]);
   });
-  if(aiming)return;
   if(state!=='ready'&&elapsed<4){
     local(mid,875,min(1,W/415));
     rect(-193,-17,386,34,17,'#132e56f5','#fff9',2);
-    label(touchControls.matches?'Slide MOVE • Hold a power to aim':'Catch ? pods • Hold Q or E to aim',0,1,22,'#fff');
+    label(touchControls.matches?'Slide MOVE • Tap powers as you steer':'Catch ? pods • Tap an item to use it',0,1,22,'#fff');
     c.restore();
-  }else if(active.overdrive&&active.overdrive.end-elapsed>2&&(!active.overdrive.bonus||elapsed-active.overdrive.start>=3)){
+  }else if(active.overdrive&&active.overdrive.end-elapsed>2){
     const phase=(elapsed-active.overdrive.start)%3;
     const heat=jammed?3-phase:phase/2;
     local(mid,875,min(1,W/415));
@@ -1497,7 +1492,6 @@ function draw(now) {
   if(state==='ready')drawPod({x:.035,y:389},t);
   else if(pod)drawPod(pod,t);
   warnBreach();
-  if(state==='running')drawPowerPlans();
   drawSquad(t);
 }
 
@@ -1810,93 +1804,6 @@ function announce(text,seconds=1.25){
   $('message').hidden=false;
   messageTime=seconds;
 }
-// Evaluate the same aim and timing window for the preview and for the actual release.
-const goals={
-  flamer:{need:8,goal:'up close'},sentry:{need:8,goal:'in lane'},vortex:{need:16,goal:'in circle'},
-  mines:{need:8,goal:'near traps',reward:'+50% damage'},airstrike:{need:75,goal:'on bridge',reward:'+50% damage'},
-  split:{need:5,goal:'each side'},lance:{need:2,goal:'guards'},freeze:{goal:'Near breach'},
-  gatling:{goal:'Aim at steel'},overdrive:{goal:'King or steel',reward:'Skip first jam'},
-  titan:{goal:'King or charger',reward:'+50% HP'}
-};
-function goalText(kind){
-  const {need,goal}=goals[kind];
-  return need?need+' '+goal:goal;
-}
-function powerPlan(kind,preview=false){
-  const {need=1,goal,reward='+1s'}=goals[kind];
-  const y=kind==='sentry'?650:420;
-  const x=clamp(squad*laneWidth()/span(y),-.41,.41);
-  const center=kind==='sentry'?project(x,y):laneX(squad);
-  const half=laneWidth()*(kind==='flamer' ? .15 : kind==='sentry' ? .05 : .085);
-  const split=kind==='split'||(active.split&&changesSquad(kind));
-  const offset=split ? .19*laneWidth() : 0;
-  const left=center-offset,right=center+offset;
-  const top=kind==='flamer'?350:kind==='freeze'?lineY()-140:kind==='mines'?410:20;
-  const bottom=kind==='mines'?600:kind==='sentry'?610:lineY();
-  const wide=['airstrike','freeze','mines'].includes(kind);
-  const steel=kind==='gatling'||kind==='overdrive';
-  const box=steel&&supply.armored&&supply.hp>0&&supply.y>=20&&supply.y<lineY();
-  const inLane=(px,r)=>abs(abs(px-center)-offset)<=r;
-  const onBox=box&&inLane(project(supply.boxX,supply.y),72*crateScale());
-  let count=0,west=0,east=0;
-  for(const e of enemies){
-    if(kind==='gatling'||(count>=need&&!preview))break;
-    if(e.y<top||e.y>bottom||e.hp<=0)continue;
-    const px=project(e.x,e.y);
-    if(kind==='split'){
-      if(abs(px-left)<=half)west++;
-      if(abs(px-right)<=half)east++;
-      continue;
-    }
-    if(kind==='vortex'){
-      if(((x-e.x)*760)**2+(y-e.y)**2>210**2)continue;
-    }else if(!wide&&!inLane(px,half))continue;
-    if(kind==='lance'&&e.type!==GUARD)continue;
-    if(kind==='titan'&&e.type!==KING&&!e.charging)continue;
-    if(kind==='overdrive'&&e.type!==KING)continue;
-    count++;
-  }
-  const bonus=kind==='split'?min(west,east)>=need:onBox||count>=need;
-  if(preview){
-    const color=bonus?'#ffe551':'#7ffaff';
-    const lane=cx=>rect(cx-half,top,2*half,bottom-top,10,color+'32',color,3);
-    c.save();
-    c.shadowColor='#102953';c.shadowBlur=3*pixel;
-    c.setLineDash([13,8]);
-    if(kind==='vortex')oval(project(x,y),y,210*span(y)/760,210,color+'32',color,4);
-    else if(split){lane(left);lane(right)}
-    else if(wide)poly([project(-.47,top),top,project(.47,top),top,project(.47,bottom),bottom,project(-.47,bottom),bottom],color+'28',color,3);
-    else lane(center);
-    c.restore();
-    if(kind==='mines')for(const mx of mineLanes)drawMine({x:mx,y:570});
-    if(box)oval(project(supply.boxX,supply.y),supply.y-42*crateScale(),80*crateScale(),64*crateScale(),null,color,4);
-    const progress=kind==='split'?west+'/'+need+' left • '+east+'/'+need+' right':need>1?count+'/'+need+' '+goal:goal;
-    local(mid,862,min(1,W/440));
-    rect(-212,-32,424,64,18,'#102953',color,3);
-    label(progress+'  ›  '+reward,0,-12,22,color);
-    label('Release to use  •  '+(preview.code?'Esc':'Slide off')+' to cancel',0,13,19,'#fff');
-    c.restore();
-  }
-  return {bonus,x,y};
-}
-const mineLanes=[-.38,-.19,0,.19,.38];
-function drawPowerPlans(){
-  const now=performance.now();
-  let held=null;
-  for(const [button,down] of presses){
-    if(!button.disabled&&button.closest('#orders')&&now-down.timeStamp>=180)held=button;
-  }
-  setAim(held);
-  for(const button of powerButtons){
-    const kind=button.dataset.kind||'titan';
-    const bonus=!button.disabled&&powerPlan(kind,aiming===button&&presses.get(button)).bonus;
-    if(button.classList.contains('bonus')===bonus)continue;
-    button.classList.toggle('bonus',bonus);
-    if(!button.disabled&&kind!=='titan'){
-      button.querySelector('.trade span+span').textContent=bonus?(goals[kind].reward||'+1s bonus'):goalText(kind);
-    }
-  }
-}
 function setCharge(next){
   const wasReady=!$('launch').disabled;
   charge=min(next,fullCharge);
@@ -1912,10 +1819,6 @@ function setCharge(next){
 function launch(){
   if(state!=='running'||charge<fullCharge||titans.length)return;
   const titan=runner(squad*laneWidth()/span(lineY()),lineY(),TITAN);
-  if(powerPlan('titan').bonus){
-    titan.hp*=1.5;titan.maxHp=titan.hp;
-    announce('TITAN • +50% HP');
-  }
   titans.push(titan);
   setCharge(0);
   burst(titan.x,titan.y,['#fff','#ffdb1e','#00c5ff'],28,1.5);
@@ -1932,9 +1835,9 @@ function setCard(card,kind='',rolling=false){
     card.innerHTML='<b>?</b><kbd>'+key+'</kbd>';
     return;
   }
-  card.setAttribute('aria-label',item.name+' ('+key+'), '+(item.element?item.element+', ':'')+item.gain+', '+item.risk+'. Bonus: '+goalText(kind)+', '+(goals[kind].reward||'+1s'));
+  card.setAttribute('aria-label',item.name+' ('+key+'), '+(item.element?item.element+', ':'')+item.gain+', '+item.risk);
   card.innerHTML='<span class="name"><svg viewBox="0 0 24 24"><path d="'+item.icon+'" fill="'+item.color+'" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+item.name+'<kbd>'+key+'</kbd><span class="clock"></span></span>'+
-    '<span class="trade"><span>'+item.gain+'</span><span>'+goalText(kind)+'</span></span>';
+    '<span class="trade"><span>'+item.gain+'</span><span>'+item.risk+'</span></span>';
   if(item.element&&!rolling){
     const {color,icon}=elements[item.element];
     card.insertAdjacentHTML('beforeend','<svg class="element" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#102953"/><path d="'+icon+'" fill="'+color+'" stroke="white" stroke-width="1.4"/></svg>');
@@ -2001,21 +1904,19 @@ function movePod(dt){
 function useItem(card){
   const kind=card.dataset.kind,item=tactics[kind];
   if(state!=='running'||card.disabled||!item||active[kind])return;
-  const {bonus,x,y}=powerPlan(kind);
-  const extra=bonus&&!['overdrive','airstrike','mines'].includes(kind)?1:0;
-  const effect=active[kind]={card,start:elapsed,end:elapsed+(item.seconds||8)+extra,bonus};
+  const effect=active[kind]={card,start:elapsed,end:elapsed+(item.seconds||8)};
   if(kind==='airstrike')effect.salvos=0;
   if(kind==='sentry'||kind==='vortex'){
-    effect.y=y;effect.x=x;
+    effect.y=kind==='sentry'?650:420;
+    effect.x=clamp(squad*laneWidth()/span(effect.y),-.41,.41);
     effect.nextShot=elapsed;
   }
-  if(kind==='mines')effect.traps=mineLanes.map(x=>({x,y:570}));
+  if(kind==='mines')effect.traps=[-.38,-.19,0,.19,.38].map(x=>({x,y:570}));
   for(const slot of cards)if(slot.dataset.kind===kind)slot.disabled=true;
   card.classList.add('chosen');
   card.style.setProperty('--fill',1);
   if(changesSquad(kind))arrangeSquad();
-  card.querySelector('.trade span+span').textContent=item.risk;
-  announce(item.name.toUpperCase()+(bonus?' • '+(goals[kind].reward?.toUpperCase()||'+1s'):'!'),bonus?1.15:.75);
+  announce(item.name.toUpperCase()+'!',.75);
   burst(squad,lineY()+25,['#fff',item.color,'#ffdb1e'],20,1.2);
   note(220,740,.2,.1,0,'triangle');note(660,980,.17,.06,.08);
 }
@@ -2033,8 +1934,7 @@ function updateTactics(){
     const clock=card.querySelector('.clock'),seconds=Math.ceil(remaining)+'s';
     if(clock.textContent!==seconds)clock.textContent=seconds;
   }
-  const age=active.overdrive&&elapsed-active.overdrive.start;
-  const cooling=!!active.overdrive&&age%3>=2&&(!active.overdrive.bonus||age>=3);
+  const cooling=!!active.overdrive&&(elapsed-active.overdrive.start)%3>=2;
   if(cooling!==jammed){
     jammed=cooling;
     if(jammed)note(430,75,.3,.12,0,'triangle');
@@ -2391,7 +2291,7 @@ function bombBridge(){
   for(const e of enemies){
     if(e.y<max(20,front)||e.bombed===raid.end||e.hp<=0)continue;
     e.bombed=raid.end;
-    strike(e,{hp:(6+weaponLevel)*(raid.bonus?1.5:1),bomb:true,element:'fire'});
+    strike(e,{hp:6+weaponLevel,bomb:true,element:'fire'});
   }
   note(150,38,.21,.13,0,'triangle');
 }
@@ -2402,7 +2302,7 @@ function detonateMines(){
     if(!enemies.some(e=>e.hp>0&&abs(e.y-m.y)<35&&abs(e.x-m.x)<.1))continue;
     mines.splice(i,1);
     for(const e of enemies){
-      if(e.hp>0&&((e.x-m.x)*760)**2+(e.y-m.y)**2<115**2)strike(e,{hp:(8+weaponLevel)*(active.mines.bonus?1.5:1),bomb:true,element:'fire'});
+      if(e.hp>0&&((e.x-m.x)*760)**2+(e.y-m.y)**2<115**2)strike(e,{hp:8+weaponLevel,bomb:true,element:'fire'});
     }
     impacts.push({from:m,at:elapsed,radius:115});
     burst(m.x,m.y,['#ff760c','#ffdc38','#fff'],24,1.8);
@@ -2504,7 +2404,7 @@ function mode(next){
     $('resume').querySelector('span').textContent=over?'PLAY AGAIN':'RESUME';
     $('resume').focus({preventScroll:true});
   }
-  keys.clear();presses.clear();setAim(null);pointer=null;
+  keys.clear();presses.clear();pointer=null;
 }
 function begin(){
   audioOn();
@@ -2590,21 +2490,7 @@ $('resume').onclick=()=>state==='over'?begin():pause();
 
 // Non-primary touches don't reliably generate clicks. Track each button independently.
 const presses=new Map();
-const powers={KeyQ:cards[0],KeyE:cards[1],Space:$('launch')};
-const powerButtons=Object.values(powers);
-let aiming=null;
-function setAim(button){
-  if(aiming===button)return;
-  aiming?.classList.remove('aiming');
-  aiming=button;
-  aiming?.classList.add('aiming');
-}
-function release(button){
-  presses.delete(button);
-  if(aiming===button)setAim(null);
-}
 function bindTap(button,action){
-  const power=powerButtons.includes(button);
   button.onclick=e=>{if(e.detail===0)action()}; // Keyboard and assistive clicks
   button.onpointerdown=e=>{
     if(e.button!==0||button.disabled||presses.has(button))return;
@@ -2615,11 +2501,10 @@ function bindTap(button,action){
     const down=presses.get(button);
     if(down?.pointerId!==e.pointerId)return;
     const moved=Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>16;
-    const inside=button.contains(document.elementFromPoint(e.clientX,e.clientY));
-    const valid=inside&&(power?(!moved||aiming===button):!moved&&e.timeStamp-down.timeStamp<500);
-    if(e.type==='pointermove'&&valid)return;
-    release(button);
-    if(e.type==='pointerup'&&valid&&!button.disabled)action();
+    if(e.type==='pointermove'&&!moved)return;
+    presses.delete(button);
+    if(e.type==='pointerup'&&!moved&&!button.disabled
+      &&button.contains(document.elementFromPoint(e.clientX,e.clientY)))action();
   };
 }
 for(const card of cards)bindTap(card,()=>useItem(card));
@@ -2660,32 +2545,18 @@ addEventListener('keydown',e=>{
     if(state==='running')keys.add(code);
     return;
   }
-  const button=powers[code];
-  if(button&&state==='running'){
-    e.preventDefault();
-    if(!e.repeat&&!button.disabled&&!presses.has(button))presses.set(button,e);
-    return;
-  }
   if(e.repeat)return;
-  if(code==='Escape'&&powerButtons.some(b=>presses.has(b))){
-    for(const b of powerButtons)release(b);
-    return;
-  }
+  if(code==='KeyQ'||code==='KeyE')useItem(cards[code==='KeyQ'?0:1]);
   if(code==='KeyM')toggleSound();
   if(code==='KeyP'||code==='Escape')pause();
+  if(code==='Space'&&state==='running'){e.preventDefault();launch();return}
   if(code==='Space'||code==='Enter'){
     if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
     e.preventDefault();
     if(state==='over'||state==='ready')begin();else pause();
   }
 });
-addEventListener('keyup',e=>{
-  keys.delete(e.code);
-  const button=powers[e.code];
-  if(!button||presses.get(button)?.code!==e.code)return;
-  release(button);
-  button.click();
-});
+addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{if(state==='running')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pause()});
 function frame(ms){
