@@ -1219,7 +1219,14 @@ function rewardName(kind){
   return weaponAt(weaponLevel+1).name;
 }
 const gateSpeed=()=>145+min(1,elapsed/85)*131;
-const supplyInterval=12, supplyStart=195, supplyExit=1140;
+const supplyInterval=12, driftStart=195, supplyExit=1140;
+// Ease in from above the bridge, then rejoin the usual path and pickup timing.
+const entryOffset=age=>clamp(1-age/1.5,0,1)**2;
+const entryStep=(age,dt)=>entryOffset(age-dt)-entryOffset(age);
+const fromTop=(pathStart,edge=-25)=>({y:edge,entered:elapsed,travel:pathStart-edge});
+function descend(drop,speed,dt){
+  drop.y+=speed*dt+drop.travel*entryStep(elapsed-drop.entered,dt);
+}
 function gateShape(g,atLine=false){
   const y=atLine?lineY():g.y;
   const w=g.width*span(y),h=min(115,w*.55);
@@ -1391,6 +1398,7 @@ function runner(x,y,type,rng=rand){
   return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed};
 }
 // Each opening sends 60 runners, including one guard. Only the approach changes.
+const openingTravel=380;
 const openings=[
   [[.237,316,[2,4,5,6,5,4,2]],[-.145,343,[3,4,5,6,6,5,3]]],
   [[0,336,[11,13,14,13,9]]],
@@ -1404,13 +1412,13 @@ function formation(preview=false){
   const rng=preview?seeded(133):rand;
   supply=nextSupply(0);
   if(preview)Object.assign(supply,{x:-.216,y:521,width:.342});
-  else supply.y=355;
+  const offset=preview?0:90+openingTravel;
   for(const [cx,front,ranks] of preview?openings[0]:opening){
     ranks.forEach((rank,row)=>{
       for(let i=0;i<rank;i++){
         const x=clamp(flank*(cx+(i-(rank-1)/2)*.055+rng(-.011,.011)+.028*sin(row*1.55)),-.43,.43);
         const guard=!enemies.length;
-        enemies.push(runner(x,front-row*23+rng(-9,9)-(preview?0:90),guard?GUARD:RED,rng));
+        enemies.push(runner(x,front-row*23+rng(-9,9)-offset,guard?GUARD:RED,rng));
       }
     });
   }
@@ -1853,11 +1861,11 @@ function movePod(dt){
     let x=0;
     if(supply.armored&&supply.y<600)x=-Math.sign(supply.boxX)*.04;
     else if(elapsed>=2)x=(Math.random()<.5?-1:1)*rand(.16,.32);
-    pod={x,y:112};
+    pod={x,...fromTop(112,-70)};
     nextPod=elapsed+6;
   }
   if(!pod)return;
-  pod.y+=dt*194;
+  descend(pod,194,dt);
   const {x,y,s}=podShape(pod,elapsed),unit=squadScale();
   if(soldiers.some(man=>{
     const dy=abs(barrelY(man)+35*unit-y)-37*unit;
@@ -1993,7 +2001,8 @@ function nextSupply(index){
   const armored=crate==='WEAPON';
   let hp=crate?8+min(24,2*(wave()-1)):0;
   if(armored)hp=weaponLevel<2?150:weaponLevel<5?300:600;
-  return {index,lane,x:lane,boxX:-side*(index?rand(.25,.31):.304),y:armored?358:supplyStart,width:index?rand(.21,.26):.24,
+  return {index,lane,x:lane,boxX:-side*(index?rand(.25,.31):.304),width:index?rand(.21,.26):.24,
+    ...fromTop(!index?355:armored?358:driftStart),
     drift:index?-side*rand(.045,.12):0,gate,crate,armored,hp,maxHp:hp,flash:0};
 }
 function moveSupply(dt){
@@ -2003,14 +2012,14 @@ function moveSupply(dt){
   if(index&&!supply.danger&&!supply.armored&&supply.y>=supplyExit&&elapsed>=index*supplyInterval+6&&(troops>3||rate)){
     const lane=squad>=0 ? .32:-.32;
     const gate=troops>3&&(!rate||index%2)?'TROOPS':'RATE';
-    supply={index,lane,x:lane,y:supplyStart,width:.2,drift:0,gate,danger:true,hp:0,flash:0};
+    supply={index,lane,x:lane,...fromTop(driftStart),width:.2,drift:0,gate,danger:true,hp:0,flash:0};
   }
   const g=supply;
   if(g.y>=supplyExit)return;
   // Give armored pairs about 9.5 seconds of fire before the gate crosses the line.
-  g.y+=dt*(g.armored&&g.y<lineY()?36:gateSpeed());
+  descend(g,g.armored&&g.y<lineY()?36:gateSpeed(),dt);
   g.flash=max(0,g.flash-dt*8);
-  g.x=g.lane+g.drift*sin(PI*min(1,(g.y-supplyStart)/(lineY()-supplyStart)));
+  g.x=g.lane+g.drift*sin(PI*clamp((g.y-driftStart)/(lineY()-driftStart),0,1));
   if(!g.takenAt&&touchesGate(g)){
     g.takenAt=g.y;
     if(g.danger){
@@ -2252,6 +2261,7 @@ function detonateMines(){
 }
 function fight(dt){
   const speed=enemySpeed(),{vortex,sentry}=active;
+  const entrance=openingTravel*entryStep(elapsed,dt);
   const pulse=supply.pulse>0;
   if(pulse)supply.pulse-=dt;
   for(const e of enemies){
@@ -2264,7 +2274,7 @@ function fight(dt){
         e.x+=(vortex.x-e.x)*dt*6;
         pace*=.4;
       }
-      e.y+=dt*e.speed*speed*pace;
+      e.y+=dt*e.speed*speed*pace+entrance;
     }
     if(active.freeze)continue;
     if(e.type===WEAVER)e.x=clamp(e.x+dt*.68*cos(elapsed*4+e.phase),-.43,.43);
