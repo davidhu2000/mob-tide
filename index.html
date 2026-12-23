@@ -32,6 +32,7 @@ svg{display:block;overflow:visible;flex:none}
 #hud svg{width:1em;height:1.08em}
 #wave{display:none;font-size:.8em;color:#ffda41;border-right:.09em solid #ffffff4d;padding-right:.6em;margin-right:.1em;text-shadow:0 .09em #0c2044}
 #game.playing #wave{display:block}
+#wave.rest{color:#83ffcf}
 #time{font-size:1.08em;min-width:2.06em;text-align:center;text-shadow:0 .08em #0c2044;font-variant-numeric:tabular-nums}
 #hearts{display:flex;gap:.07em;padding-left:.43em;margin-left:.08em;border-left:.07em solid #ffffff4d}
 #hearts svg{width:1.09em;filter:drop-shadow(0 .08em #071836);transition:filter .2s}
@@ -228,7 +229,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
         <div id="nextWeapon"></div>
         Drag to steer. Pass bonus gates and dodge red ones. Each shot counts once on steel crates. Break one to push enemies back.<br><br>
         Stack two different pod powers. Hit the same enemy with <b style="color:#ffb348">fire</b> and <b style="color:#63eaff">water</b> within 2s for a steam blast and 1.5s of double damage.<br><br>
-        Hits charge Titan. Tap Launch even during a jam.<span id="keysHelp"> On keyboard, steer with A/D, use Q/E for items and Space for Titan.</span>
+        Defeat a King to heal one heart. Grab supplies while enemies regroup. Launch Titan even during a jam.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
       </div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span>LEADERBOARD ›</span></button>
@@ -1219,7 +1220,7 @@ function rewardName(kind){
   return weaponAt(weaponLevel+1).name;
 }
 const gateSpeed=()=>145+min(1,elapsed/85)*131;
-const supplyInterval=12, driftStart=195, supplyExit=1140;
+const driftStart=195, supplyExit=1140;
 // Ease in from above the bridge, then rejoin the usual path and pickup timing.
 const entryOffset=age=>clamp(1-age/1.5,0,1)**2;
 const entryStep=(age,dt)=>entryOffset(age-dt)-entryOffset(age);
@@ -1385,15 +1386,19 @@ function drawPod(drop,t){
   star(-29,19,5,'#ffffbf',-t);
   c.restore();
 }
-let charge=0,nextBoss=15,soldiers=[],halfWidth=0;
+let charge=0,nextBoss=15,bossActive=false,regroupUntil=0,kingsDefeated=0,soldiers=[],halfWidth=0;
 const fullCharge=100;
 const bossStage=()=>floor(elapsed/20)%4;
+// Slow enemy growth from 0:40 to 2:00, then accelerate it. The wave clock stays real time.
+const pressureTime=()=>elapsed<=40?elapsed:elapsed<=120?40+(elapsed-40)/2:80+(elapsed-120)*1.5;
+const enemyLevel=()=>1+floor(pressureTime()/10);
 let troops,rate;
 function runner(x,y,type,rng=rand){
   const size=[0,1.46,.94,2.38,2.16,1.14,1.36,1.64][type]||rng(.92,1.1);
-  const hp=type===KING?floor((40+elapsed*.62)*(bossStage()===3 ? .7:1))
-    :type===WEAVER?2+floor(wave()/4):type===SPLITTER?3+floor(wave()/2):type===CAPTAIN?7+wave()
-    :type===GUARD?4+wave():type===TITAN?38:1;
+  const level=enemyLevel();
+  const hp=type===KING?floor((40+pressureTime()*.62)*(bossStage()===3 ? .7:1))
+    :type===WEAVER?2+floor(level/4):type===SPLITTER?3+floor(level/2):type===CAPTAIN?7+level
+    :type===GUARD?4+level:type===TITAN?38:1;
   const speed=[0,.86,1.62,.76,.76,1.24,.94,.93][type]||rng(.94,1.06);
   return {x,y,type,size,phase:rng(0,12),hp,maxHp:hp,speed};
 }
@@ -1553,8 +1558,15 @@ async function showBoard(){
 $('leaders').onclick=$('ranking').onclick=showBoard;
 $('closeBoard').onclick=()=>board.close();
 const wave=()=>1+floor(elapsed/10);
+function waveLabel(){
+  const rest=regroupUntil-elapsed;
+  const label=rest>0?'REST '+(Math.ceil(rest*10)/10).toFixed(1)+'s':'WAVE '+wave();
+  if($('wave').textContent===label)return;
+  $('wave').classList.toggle('rest',rest>0);
+  $('wave').textContent=label;
+}
 function hud(){
-  $('wave').textContent='WAVE '+wave();
+  waveLabel();
   $('time').textContent=timeText(elapsed);
   $('best').textContent=timeText(best);
   $('hearts').setAttribute('aria-label',lives+' lives');
@@ -1753,25 +1765,28 @@ function drawEffects(){
   }
   for(const hit of steam)drawSteam(hit);
   if(hitTime>0){
-    c.globalAlpha=hitTime*.88;
+    c.globalAlpha=max(0,hitTime-1.4);
     c.fillStyle=grad(0,600,0,1000,'#fa203100','#fa2031b0');c.fillRect(0,600,W,400);
     c.globalAlpha=1;
+    const half=span(lineY())*.48;
+    rect(mid-half,lineY()-7,half*2,8,4,'#102953');
+    rect(mid-half*hitTime/2,lineY()-7,half*hitTime,8,4,'#76ffff');
   }
 }
-function damage(){
+function damage(breach){
   if(hitTime>0)return;
-  lives--;hitTime=1;
+  lives--;hitTime=2;
   for(const e of enemies){
-    if(e.y>lineY()-125){
+    if(e.y>=lineY()||(e.type!==KING&&e.y>lineY()-175)){
       e.hp=0;
       burst(e.x,e.y,['#fff','#ff5943','#ffdb1e'],4);
     }
   }
   note(210,40,.47,.27,0,'triangle');hud();
   if(lives===0){
-    finish();
+    finish(breach);
   }else{
-    announce(lives===1?'LAST HEART!':'−1 HEART');
+    announce((lives===1?'LAST HEART':'−1 HEART')+'  •  2s SHIELD');
   }
 }
 function announce(text,seconds=1.25){
@@ -1917,7 +1932,7 @@ function updateTactics(){
   }
 }
 function spawn(){
-  const level=wave();
+  const level=enemyLevel();
   const side=sequence%2===0?flank:-flank;
   // Shuffle the four approaches but keep a rail rush every fifth group.
   if(sequence%5===0)patterns=shuffle([0,1,2,3]).concat(4);
@@ -1941,7 +1956,7 @@ function spawn(){
     if(level>=6)enemies.push(runner(-side*.15,-66,WEAVER));
   }
   if(level>=3&&(column||wall))enemies.push(runner(-side*.24,-33,SPLITTER));
-  if(level>=4&&(pattern===0||level>=7&&surge))enemies.push(runner(center,-10,CAPTAIN));
+  if(level>=7&&(pattern===0||level>=8&&surge))enemies.push(runner(center,-10,CAPTAIN));
   if(surge){
     for(const edge of [-.4,.4]){
       const guard=runner(edge,0,GUARD);
@@ -1953,9 +1968,8 @@ function spawn(){
   spawnDelay+=max(.46,.96-.055*(level-1))+(surge ? .1:0);
 }
 function events(dt){
-  if(!active.freeze)spawnDelay-=dt;
-  if(spawnDelay<=0)spawn();
   if(elapsed>=nextBoss){
+    bossActive=true;
     const stage=bossStage(),side=(nextBoss-15)%40?-flank:flank;
     const x=side*.245;
     enemies.push(runner(x,0,KING));
@@ -1968,6 +1982,20 @@ function events(dt){
     note(170,73,.48,.21,0,'triangle');
     nextBoss+=20;
   }
+  if(!bossActive&&elapsed>=regroupUntil&&!active.freeze){
+    // Space out the first few groups after a break as the bridge fills again.
+    spawnDelay-=dt*(regroupUntil?min(1,.5+(elapsed-regroupUntil)/10):1);
+    if(spawnDelay<=0)spawn();
+  }
+}
+function regroup(){
+  bossActive=false;
+  regroupUntil=elapsed+4.5;
+  waveLabel();
+  spawnDelay=0;
+  for(const e of enemies)if(e.y>0)burst(e.x,e.y-18,['#fff','#93ebff'],3);
+  enemies=[];
+  supply=nextSupply(supply.index+1);
 }
 function collect(kind,x,y){
   let message;
@@ -1989,11 +2017,11 @@ function collect(kind,x,y){
 }
 function rewards(index){
   if(!index&&swapRewards)return {gate:'RATE',crate:'TROOPS'};
-  const options=['WEAPON'];
-  if(troops<maxTroops)options.unshift('TROOPS');
-  if(rate<maxRate)options.push('RATE');
-  const n=options.length;
-  return {gate:options[index%n],crate:n>1?options[(index+n-1)%n]:null};
+  const recruit=troops<maxTroops?'TROOPS':null,boost=rate<maxRate?'RATE':null;
+  if(!recruit&&!boost)return {gate:'WEAPON',crate:null};
+  if(index%3===2)return {gate:boost||recruit,crate:'WEAPON'};
+  if(index%3===1)return {gate:'WEAPON',crate:recruit||boost};
+  return {gate:recruit||boost,crate:recruit&&boost};
 }
 function nextSupply(index){
   const side=index%2?flank:-flank,lane=side*.33;
@@ -2006,18 +2034,19 @@ function nextSupply(index){
     drift:index?-side*rand(.045,.12):0,gate,crate,armored,hp,maxHp:hp,flash:0};
 }
 function moveSupply(dt){
-  if(elapsed>=(supply.index+1)*supplyInterval)supply=nextSupply(supply.index+1);
-  // Use the gap after an ordinary supply pair. The danger lane locks at spawn.
+  // Every other King gets a weapon gate before the fight and steel during recovery.
+  if(supply.index%3===0&&elapsed>=nextBoss-5)supply=nextSupply(supply.index+1);
   const index=supply.index;
-  if(index&&!supply.danger&&!supply.armored&&supply.y>=supplyExit&&elapsed>=index*supplyInterval+6&&(troops>3||rate)){
+  const roomForDanger=index&&index%3===0&&!supply.danger&&nextBoss-elapsed>9;
+  if(roomForDanger&&supply.y>=supplyExit&&elapsed>=supply.entered+6&&(troops>3||rate)){
     const lane=squad>=0 ? .32:-.32;
     const gate=troops>3&&(!rate||index%2)?'TROOPS':'RATE';
     supply={index,lane,x:lane,...fromTop(driftStart),width:.2,drift:0,gate,danger:true,hp:0,flash:0};
   }
   const g=supply;
   if(g.y>=supplyExit)return;
-  // Give armored pairs about 9.5 seconds of fire before the gate crosses the line.
-  descend(g,g.armored&&g.y<lineY()?36:gateSpeed(),dt);
+  // A six-soldier squad with Rockets and +20% rate needs 10.8s for 300 hits.
+  descend(g,g.armored&&g.y<lineY()?28.5:gateSpeed(),dt);
   g.flash=max(0,g.flash-dt*8);
   g.x=g.lane+g.drift*sin(PI*clamp((g.y-driftStart)/(lineY()-driftStart),0,1));
   if(!g.takenAt&&touchesGate(g)){
@@ -2112,6 +2141,7 @@ function mark(e,element){
   }
 }
 function strike(e,f){
+  if(e.hp<=0)return;
   if(f.element)mark(e,f.element);
   // Spend the normal projectile budget so steam never adds crate hits or extra pierce.
   const damage=min(f.hp,e.hp);
@@ -2124,6 +2154,13 @@ function strike(e,f){
     if(e.type===KING)note(160,340,.27,.087,0,'triangle');
   }
   if(e.hp<=0&&(e.type===KING||e.type===GUARD)){
+    if(e.type===KING){
+      kingsDefeated++;
+      if(lives<3){
+        lives++;hud();announce('+1 HEART',1.6);
+        note(520,1040,.28,.13,0,'triangle');
+      }
+    }
     burst(e.x,e.y,['#ffdb1e','#fff'],e.type===KING?32:13,1.5);
     note(187,55,.22,.15,0,'triangle');
   }
@@ -2232,7 +2269,7 @@ function advanceTitans(dt){
   }
   titans=titans.filter(f=>f.hp>0&&f.y>-15);
 }
-const enemySpeed=()=>min(245,96+elapsed*1.65)-2*max(0,10-elapsed);
+const enemySpeed=()=>min(275,96+pressureTime()*1.65)-2*max(0,10-elapsed);
 function bombBridge(){
   const raid=active.airstrike;
   if(raid.salvos>=5||elapsed-raid.start<(raid.salvos+1)*.24)return;
@@ -2261,8 +2298,8 @@ function detonateMines(){
 }
 function fight(dt){
   const speed=enemySpeed(),{vortex,sentry}=active;
-  const pulse=supply.pulse>0;
-  if(pulse)supply.pulse-=dt;
+  const pulse=supply.pulse>0||hitTime>1.65;
+  if(supply.pulse>0)supply.pulse-=dt;
   for(const e of enemies){
     const pulled=vortex&&((vortex.x-e.x)*760)**2+(vortex.y-e.y)**2<210**2;
     if(e.y>=20&&(active.freeze||pulled))mark(e,'water');
@@ -2307,12 +2344,15 @@ function fight(dt){
       enemies.push(runner(x,min(e.y-32,lineY()-speed*1.25),DASH));
     }
   }
-  if(enemies.some(e=>e.hp>0&&e.y>=lineY()))damage();
+  const breach=enemies.find(e=>e.hp>0&&e.y>=lineY());
+  if(breach)damage(breach);
   enemies=enemies.filter(e=>e.hp>0&&e.y<lineY());
+  if(bossActive&&state==='running'&&!enemies.some(e=>e.type===KING))regroup();
 }
 function update(dt){
   const last=floor(elapsed);
   elapsed+=dt;
+  if(elapsed-dt<regroupUntil)waveLabel();
   if(floor(elapsed)>last){
     const zone=route[floor(elapsed/20)%route.length];
     if(zone!==coast){
@@ -2367,19 +2407,29 @@ function begin(){
   savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;
   resetItems();
   formation();
-  setCharge(0);nextBoss=15;
+  setCharge(0);nextBoss=15;bossActive=false;regroupUntil=kingsDefeated=0;
   // Give the squad time to catch both pods before the first rail rush reaches the line.
   spawnDelay=3.5;sequence=0;particles=[];impacts=[];messageTime=0;lastHit=0;
   mode('running');hud();announce(weaponLabel(0),1.6);
   note(440,720,.15,.1);note(660,970,.17,.09,.08);
 }
-function finish(){
+function logRunEnd(reason,breach){
+  window.gtag?.('event','mob_tide_run_end',{
+    reason,survival_seconds:floor(elapsed*100)/100,wave:wave(),
+    enemy:breach?['runner','guard','sprinter','king','titan','weaver','splitter','captain'][breach.type]:'none',
+    troops,fire_rate:100+rate,weapon:weaponAt().name,weapon_level:weaponLevel,
+    kings_defeated:kingsDefeated,boss_active:Number(bossActive),
+    steel_active:Number(!!supply.armored&&supply.hp>0&&supply.y<lineY())
+  });
+}
+function finish(breach){
   const score=floor(elapsed*100);
   if(score>Math.round(best*100)){best=score/100;store('best',best);hud()}
   $('result').textContent=scoreText(score);
   $('summary').textContent='WAVE '+wave()+'  •  '+(best>savedAtStart?'NEW BEST!':'BEST  '+scoreText(Math.round(best*100)));
   if(api)submission=submitScore(ticket,score);
   mode('over');
+  logRunEnd('breach',breach);
   for(let i=0;i<3;i++)note(390-i*95,230-i*75,.38,.115,i*.18,'triangle');
 }
 function pause(){
@@ -2415,7 +2465,10 @@ $('fullscreen').onclick=$('screenToggle').onclick=async()=>{
   $('install').showModal();
 };
 $('play').onclick=begin;
-$('restart').onclick=begin;
+$('restart').onclick=()=>{logRunEnd('restart');begin()};
+addEventListener('pagehide',e=>{
+  if(!e.persisted&&(state==='running'||state==='paused'))logRunEnd('exit');
+});
 $('resume').onclick=()=>state==='over'?begin():pause();
 
 // Non-primary touches don't reliably generate clicks. Track each button independently.

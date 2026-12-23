@@ -4,7 +4,7 @@
 
 For offline play, open [index.html](index.html) directly in a browser. No installation, build step or network connection required.
 
-Defend the blue line for as long as you can. Three breaches end the run. You always start with three soldiers, 100% fire rate and a level-zero weapon. Play Again and Restart give you a different starting weapon, coast and enemy formation. They clear all upgrades and items. Your browser keeps your best time, sound preference and leaderboard identity when local storage is available.
+Defend the blue line for as long as you can. You start with three hearts, three soldiers, 100% fire rate and a level-zero weapon. Each breach costs one heart. Defeat a King to recover one, up to three. Play Again and Restart give you a different starting weapon, coast and enemy formation. They clear all upgrades and items. Your browser keeps your best time, sound preference and leaderboard identity when local storage is available.
 
 | Action | Controls |
 | --- | --- |
@@ -30,7 +30,7 @@ Completed online runs submit automatically. The leaderboard shows the ten longes
 
 The server checks each time against a single-use start recorded before play. This is a casual leaderboard. The browser still runs the simulation. Offline runs and failed submissions stay local.
 
-The hosted page uses the same [Google Analytics script](https://davidhu.io/analytics.js) as the other games on davidhu.io. The offline file and local development build omit analytics.
+The hosted page uses the shared [Google Analytics script](https://davidhu.io/analytics.js). The `mob_tide_run_end` event records the reason (breach, restart or page exit), survival time, wave, breaching enemy, squad size, fire rate, permanent weapon and level, Kings defeated, and whether a boss fight or steel crate was active. Page exits are best effort. The event omits leaderboard identifiers. Offline and local development builds omit analytics.
 
 ## Mystery items
 
@@ -62,16 +62,16 @@ A red marker flags the next enemy within a second of crossing. Watch for a tight
 
 ## Upgrades
 
-Supplies arrive at the start of a run and every 12 seconds after that. You can collect both rewards by breaking the crate first, then sliding into the gate.
+Supplies arrive at the start and after every King fight. An extra weapon gate comes five seconds before the first King and every other fight after that. Break the crate first, then slide into the gate to collect both rewards.
 
 - **Gate** — Touch any part of the gate with any soldier to collect its reward once. The PASS sign turns yellow when a soldier is lined up. You can still catch the gate with the back row after it passes the blue line. Bullets pass straight through.
 - **Gold crate** — Shoot it for troops or fire rate. Higher damage breaks it faster.
-- **Steel crate** — Land 150 shots for levels 1–2, 300 for levels 3–5, and 600 for level 6 and beyond. Each projectile counts once, regardless of damage. These pairs take about 9.5 seconds to reach the blue line. Breaking the crate upgrades the whole squad and pushes enemies back. Save Gatling or Overdrive for the crate and use Titan to defend the other side.
-- **Red DODGE gate** — Starting at 18 seconds, these can appear between ordinary supply drops. If any soldier touches one, lose one soldier or ten percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
+- **Steel crate** — Land 150 shots for levels 1–2, 300 for levels 3–5, and 600 for level 6 and beyond. Each projectile counts once, regardless of damage. These pairs take about 12 seconds to reach the blue line. Breaking the crate upgrades the whole squad and pushes enemies back. Save Gatling or Overdrive for the crate and use Titan to defend the other side.
+- **Red DODGE gate** — These can appear between supplies after the second King fight. If any soldier touches one, lose one soldier or ten percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
 
 Crates expire at the blue line. If you miss a steel crate, the next weapon offer is still for the same upgrade.
 
-The opening pair offers troops and fire rate. Which reward you shoot for and which side it appears on can change each run. The next two pairs each offer one weapon upgrade alongside troops or fire rate. This cycle repeats every 36 seconds. Collect every weapon and you can reach Nova just after 1:36 and Quake just after 2:00.
+The opening pair offers troops and fire rate. Which reward you shoot for and which side it appears on can change each run. Steel crates arrive in the breaks after the first, third and subsequent odd-numbered King fights. The other breaks offer troops and fire rate.
 
 Troop pickups add two soldiers when you have three, then one each up to 15. Each fire rate pickup raises both firing frequency and projectile speed by 10% of base, up to 160%. Once a bonus is maxed out, it stops appearing. When both are maxed out, each drop is a single weapon gate.
 
@@ -94,13 +94,15 @@ Each weapon pickup replaces the whole squad's gun, including for future recruits
 
 ## Survival
 
-Hitting enemies charges your Titan. Launch it to clear a path through the crowd.
+Hitting enemies charges your Titan. Launch it to clear a path through the crowd. After a breach, a shockwave pushes enemies back and a shield protects the line for two seconds. The cyan bar shows the time remaining.
 
-The opening rush sends 60 enemies in two packs, a wide front or a center column with flanking squads. Enemies start slower and reach their usual pace by wave 2. The first reinforcements arrive after 3.5 seconds in groups of 20. Each 10-second wave adds four enemies per group. The order of attacks shuffles between surges, with a rush down both rails every fifth group.
+The opening rush sends 60 enemies in two packs, a wide front or a center column with flanking squads. Reinforcements start after 3.5 seconds in groups of 20. The attacks shuffle, with a rush down both rails every fifth group. Waves last ten seconds. Enemy growth slows from 0:40 to 2:00, then accelerates.
+
+Kings arrive at 0:15 and every 20 seconds after that. Reinforcements stop during the fight. Once the last King falls or crosses the line, the crowd clears and a 4.5-second **REST** countdown begins. Use the break to grab supplies. Reinforcements return gradually over the next five seconds. Each Twin King can restore a heart, but a King that gets past you gives no heal.
 
 - **Wave 2** — Purple Weavers zigzag across firing lanes. Aim ahead of them.
 - **Wave 3** — Green Splitters release two orange sprinters when killed. Sweep both sides after the split.
-- **Wave 4** — Captains carry gold flags. Take them out near the top of the bridge before they speed up nearby enemies by 40%.
+- **Wave 9** — Captains carry gold flags. Take them out near the top of the bridge before they speed up nearby enemies by 40%. They join rail rushes from wave 11.
 
 Shields block rocket and plasma splash damage, so aim directly at guards. Regular guards and kings charge at half health. Sprinters flank the kings. The four coasts appear in a shuffled order and change every 20 seconds. Boss difficulty follows the clock, so escorts and twin kings still arrive later in the run.
 
