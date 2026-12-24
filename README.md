@@ -175,7 +175,7 @@ cp index.html manifest.webmanifest icon-192.png icon-512.png dist/
 npx --yes wrangler@4.173.1 dev --local --assets dist
 ```
 
-[Deploy Mob Tide](.github/workflows/deploy.yml) runs on pushes to `main` or by manual dispatch on `main`. It deploys the Cloudflare Worker at `mob-tide.davidhu.workers.dev` using the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. A SQLite-backed Durable Object keeps the global standings. Once the Worker deploys, GitHub Pages publishes the game, web app manifest, icons and font license.
+[Deploy Mob Tide](.github/workflows/deploy.yml) runs on pushes to `main` or by manual dispatch on `main`. It deploys the Cloudflare Worker at `mob-tide.davidhu.workers.dev` using the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. A SQLite-backed Durable Object keeps the global standings. The version under Play is the deploy workflow's run number, and reads `dev` locally. Once the Worker deploys, GitHub Pages publishes the game, web app manifest, icons and font license.
 
 ### Start a fresh leaderboard
 

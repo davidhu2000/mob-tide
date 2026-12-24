@@ -31,6 +31,8 @@ jobs:
         run: |
           mkdir dist
           sed '/<\/head>/i <script defer src="https://davidhu.io/analytics.js"></script>' index.html > dist/index.html
+          sed -i "s|<span id=\"version\">dev<|<span id=\"version\">v$GITHUB_RUN_NUMBER<|" dist/index.html
+          grep -q "id=\"version\">v$GITHUB_RUN_NUMBER<" dist/index.html
           cp FONT-LICENSE.txt manifest.webmanifest icon-192.png icon-512.png dist/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
