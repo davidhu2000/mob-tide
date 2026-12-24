@@ -141,7 +141,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #ranking{display:flex;gap:.5em;font-size:.8em;min-width:12em;justify-content:center;padding:.5em .65em;margin:.1em 0 .45em;text-shadow:0 .1em #123362}
 #ranking svg{width:1.65em}
 #standing{display:block;color:#fff99a;font-size:.86em;margin-bottom:.13em}
-#board{width:min(94vw,16.5em);padding:.8em;border:.14em solid var(--ink);border-radius:1em;background:linear-gradient(#275687,#112649);color:white;box-shadow:inset 0 .12em #548ab6,0 .15em #0a1734,0 .5em 1em #081e47a0;max-height:94dvh;font:inherit;font-size:min(5.3vw,3.5dvh,36px)}
+#board{width:min(94vw,16.5em);padding:.8em;border:.14em solid var(--ink);border-radius:1em;background:linear-gradient(#275687,#112649);color:white;box-shadow:inset 0 .12em #548ab6,0 .15em #0a1734,0 .5em 1em #081e47a0;max-height:94dvh;font:inherit;font-size:max(12px,min(5.3vw,3.1dvh,36px))}
 #board::backdrop{background:#051a3c91;backdrop-filter:blur(4px)}
 #board header{display:flex;align-items:center;gap:.38em;margin-bottom:.55em}
 #board header>svg{width:1.55em;filter:drop-shadow(0 .1em #123362)}
@@ -149,8 +149,15 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #closeBoard{width:1.48em;height:1.48em;margin-left:auto}
 #closeBoard svg{width:.78em}
 #scores{list-style:none;margin:0;padding:0}
+#nameForm{display:grid;grid-template-columns:1fr auto;gap:.3em .4em;margin-bottom:.5em}
+#nameForm[hidden]{display:none}
+#nameForm label,#nameStatus{grid-column:1/-1;font-size:.72em;color:#9fddff}
+#nameStatus{margin:0;color:#ffe477;line-height:1.2}
+#nameStatus:empty{display:none}
+#playerName{min-width:0;font:inherit;font-size:max(16px,.9em);color:white;background:#0b2143;border:.1em solid #548ab6;border-radius:.4em;padding:.28em .5em;user-select:text;-webkit-user-select:text}
+#saveName{font-size:max(14px,.8em);padding:0 .8em;border-radius:.5em}
 .row{display:grid;grid-template-columns:1.95em 1fr 2.7em 3.95em;align-items:center;gap:.25em;padding:.29em .4em;margin:.17em 0;background:#102b52;border-radius:.42em;text-align:center;font-size:.81em;line-height:1.15}
-.row span:nth-child(2){text-align:left}
+.row span:nth-child(2){text-align:left;overflow-wrap:anywhere}
 .row span:last-child{text-align:right}
 .row.head{color:#9fddff;background:none}
 .row.head span{font-size:.83em}
@@ -251,7 +258,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
         Beat a King to heal one heart. Every other King drops a perk, starting with the first.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
       </div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
-      <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span>LEADERBOARD ›</span></button>
+      <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span><span id="rankingLabel">LEADERBOARD ›</span></span></button>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
       <div id="pauseActions"><button id="screenToggle">Fullscreen</button><button id="restart">Restart</button></div>
     </section>
@@ -270,6 +277,12 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <header><svg viewBox="0 0 32 32"><use href="#cup"/></svg><h2 id="boardTitle">LEADERBOARD</h2>
       <button id="closeBoard" aria-label="Close leaderboard" autofocus><svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
     </header>
+    <form id="nameForm" hidden>
+      <label for="playerName">YOUR NAME</label>
+      <input id="playerName" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="nameStatus">
+      <button id="saveName">SAVE</button>
+      <p id="nameStatus" role="status"></p>
+    </form>
     <div class="row head"><span>#</span><span>PLAYER</span><span>WAVE</span><span>TIME</span></div>
     <ol id="scores"></ol>
     <p id="boardStatus" role="status"></p>
@@ -1609,42 +1622,77 @@ async function request(path,fields={}){
   if(!response.ok)throw Error('Leaderboard unavailable');
   return response.json();
 }
+function showStanding(me){
+  $('standing').textContent='WORLD #'+me.rank+' · '+me.name;
+  $('rankingLabel').textContent=me.named?'LEADERBOARD ›':'PICK YOUR NAME ›';
+}
 async function submitScore(start,score){
   $('standing').textContent='Saving time…';
+  $('rankingLabel').textContent='LEADERBOARD ›';
   try{
     const run=await start;
     if(!run)throw Error('No ranked run');
     const {rows}=await request('score',{run,score});
     const me=rows.find(row=>row.mine);
-    if(start===ticket)$('standing').textContent='WORLD #'+me.rank+' · '+me.name;
+    if(start===ticket)showStanding(me);
   }catch{
     if(start===ticket)$('standing').textContent='Local score only';
   }
+}
+function showRows(rows){
+  $('scores').replaceChildren(...rows.map(row=>{
+    const item=document.createElement('li');
+    item.className=row.mine?'row mine':'row';
+    for(const text of [row.rank,row.name,1+floor(row.score/1000),scoreText(row.score)]){
+      const cell=document.createElement('span');
+      cell.textContent=text;
+      item.append(cell);
+    }
+    return item;
+  }));
+  const me=rows.find(row=>row.mine);
+  $('nameForm').hidden=!me;
+  if(!me)return;
+  $('playerName').placeholder=me.name;
+  $('playerName').value=me.named?me.name:'';
 }
 async function showBoard(){
   board.showModal();
   const scores=$('scores'),status=$('boardStatus');
   scores.replaceChildren();
+  $('nameForm').hidden=true;
+  $('nameStatus').textContent='';
   status.textContent='Loading times…';
   try{
     await submission;
     const {rows}=await request('leaderboard');
-    scores.replaceChildren(...rows.map(row=>{
-      const item=document.createElement('li');
-      item.className=row.mine?'row mine':'row';
-      for(const text of [row.rank,row.name,1+floor(row.score/1000),scoreText(row.score)]){
-        const cell=document.createElement('span');
-        cell.textContent=text;
-        item.append(cell);
-      }
-      return item;
-    }));
+    showRows(rows);
     status.textContent=rows.length?'Global top 10 · Best time per browser':'No scores yet. Set the first time!';
   }catch{
     status.textContent='Leaderboard unavailable. You can still play offline.';
   }
 }
 $('leaders').onclick=$('ranking').onclick=showBoard;
+$('nameForm').onsubmit=async e=>{
+  e.preventDefault();
+  const status=$('nameStatus'),save=$('saveName');
+  if(save.disabled)return;
+  save.disabled=true;
+  status.textContent='Saving…';
+  try{
+    const {rows,error}=await request('name',{name:$('playerName').value});
+    status.textContent=error||'Name saved.';
+    if(rows){
+      showRows(rows);
+      const me=rows.find(row=>row.mine);
+      if($('standing').textContent.startsWith('WORLD'))showStanding(me);
+      $('playerName').blur();
+    }
+  }catch{
+    status.textContent="Couldn't save. Try again.";
+  }
+  save.disabled=false;
+};
 $('closeBoard').onclick=()=>board.close();
 const wave=()=>1+floor(elapsed/10);
 function waveLabel(){

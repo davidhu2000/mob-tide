@@ -4,6 +4,28 @@ const origins = ['https://davidhu.io', 'https://www.davidhu.io', 'https://davidh
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const callsigns = ['Mako', 'Viper', 'Falcon', 'Otter', 'Lynx', 'Orca', 'Tiger', 'Cobra', 'Wolf', 'Raven'];
 
+// Names that look alike share a key, so 'David', 'DAV1D' and 'da_vid' can't belong to different players.
+const lookalikes = { 0: 'o', 1: 'l', i: 'l', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b' };
+const flatten = name => name.toLowerCase().replace(/[ _-]/g, '');
+const nameKey = name => flatten(name).replace(/[013-578i]/g, c => lookalikes[c]).replace(/rn/g, 'm').replace(/vv/g, 'w');
+const reserved = ['you', 'admin', 'mod', 'moderator', 'official', 'mob tide', 'player', 'anonymous'].map(nameKey);
+// Add a name to either list and deploy to hide it from the board. Its owner gets their callsign back.
+const blockedNames = ['ass', 'cock', 'cum', 'dick', 'fag', 'nazi', 'rape', 'slut'].map(nameKey);
+const blockedParts = ['fuck', 'shit', 'cunt', 'nigger', 'nigga', 'faggot', 'bitch', 'whore', 'hitler', 'rapist', 'penis', 'pussy'].map(nameKey);
+
+function nameError(name) {
+  if (name.length < 3 || name.length > 12 || !/^[a-z0-9]+([ _-][a-z0-9]+)*$/i.test(name) || !/[a-z]/i.test(name)) {
+    return 'Use 3–12 letters, numbers or single spaces.';
+  }
+  const key = nameKey(name);
+  const single = text => text.replace(/(.)\1+/g, '$1');
+  // Generated callsigns such as 'Mako 001' stay reserved for the players they were given to.
+  const callsign = callsigns.some(c => key.startsWith(nameKey(c)) && /^[0-9oil]+$/.test(flatten(name).slice(c.length)));
+  if (callsign || reserved.includes(key) || blockedNames.includes(key) ||
+    blockedParts.some(part => key.includes(part) || single(key).includes(single(part)))) return "That name isn't available.";
+  return null;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -20,7 +42,7 @@ export default {
     const reply = (data, status = 200) => Response.json(data, { status, headers });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     const path = url.pathname;
-    if (!['/start', '/score', '/leaderboard'].includes(path)) return reply(null, 404);
+    if (!['/start', '/score', '/leaderboard', '/name'].includes(path)) return reply(null, 404);
     const key = request.headers.get('CF-Connecting-IP') || 'local';
     if (!(await env.REQUESTS.limit({ key })).success) return reply(null, 429);
     const board = env.SCORES.getByName('global');
@@ -33,6 +55,10 @@ export default {
     const { player, run, score } = data;
     if (path === '/leaderboard') return reply(await board.standings(player));
     if (path === '/start') return reply(await board.start(player));
+    if (path === '/name') {
+      if (typeof data.name !== 'string') return reply(null, 400);
+      return reply(await board.rename(player, data.name.trim().replace(/\s+/g, ' ')));
+    }
     if (typeof run !== 'string' || !uuid.test(run) || !Number.isSafeInteger(score) || score < 1) return reply(null, 400);
     const result = await board.finish(player, run, score);
     return result ? reply(result) : reply(null, 409);
@@ -48,6 +74,7 @@ export class Leaderboard extends DurableObject {
       CREATE INDEX IF NOT EXISTS by_start ON runs(started);
       CREATE TABLE IF NOT EXISTS scores (player TEXT PRIMARY KEY, score INTEGER, posted INTEGER);
       CREATE INDEX IF NOT EXISTS by_score ON scores(score DESC, posted);
+      CREATE TABLE IF NOT EXISTS names (player TEXT PRIMARY KEY, name TEXT, key TEXT UNIQUE);
     `);
   }
 
@@ -72,13 +99,33 @@ export class Leaderboard extends DurableObject {
     return this.standings(player);
   }
 
+  rename(player, name) {
+    const error = nameError(name);
+    if (error) return { error };
+    // Only ranked players can claim a name, so nobody can reserve names in bulk without playing.
+    if (!this.sql.exec('SELECT 1 FROM scores WHERE player = ?', player).toArray().length) return { error: 'Finish a run first.' };
+    const key = nameKey(name);
+    if (this.sql.exec('SELECT 1 FROM names WHERE key = ? AND player <> ?', key, player).toArray().length) {
+      return { error: 'That name, or one too similar, is taken.' };
+    }
+    this.sql.exec(`
+      INSERT INTO names VALUES (?, ?, ?)
+      ON CONFLICT(player) DO UPDATE SET name = excluded.name, key = excluded.key
+    `, player, name, key);
+    return this.standings(player);
+  }
+
   standings(player) {
     const top = this.sql.exec(`
-      SELECT rowid AS id, score, player = ? AS mine FROM scores
-      ORDER BY score DESC, posted, rowid LIMIT 10
+      SELECT scores.rowid AS id, score, name, scores.player = ? AS mine
+      FROM scores LEFT JOIN names ON names.player = scores.player
+      ORDER BY score DESC, posted, scores.rowid LIMIT 10
     `, player).toArray();
     const rows = top.map((entry, i) => this.entry(entry, i + 1));
-    const [me] = this.sql.exec('SELECT rowid AS id, score, posted, 1 AS mine FROM scores WHERE player = ?', player);
+    const [me] = this.sql.exec(`
+      SELECT scores.rowid AS id, score, posted, name, 1 AS mine
+      FROM scores LEFT JOIN names ON names.player = scores.player WHERE scores.player = ?
+    `, player);
     if (me && !rows.some(row => row.mine)) {
       const { rank } = this.sql.exec(`
         SELECT 1 + COUNT(*) AS rank FROM scores
@@ -89,8 +136,9 @@ export class Leaderboard extends DurableObject {
     return { rows };
   }
 
-  entry({ id, score, mine }, rank) {
-    const name = callsigns[(id - 1) % callsigns.length] + ' ' + String(id).padStart(3, '0');
-    return { rank, name, score, mine: !!mine };
+  entry({ id, score, name, mine }, rank) {
+    const named = !!name && !nameError(name);
+    if (!named) name = callsigns[(id - 1) % callsigns.length] + ' ' + String(id).padStart(3, '0');
+    return { rank, name, named, score, mine: !!mine };
   }
 }

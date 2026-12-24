@@ -29,9 +29,13 @@ The skull counts enemies defeated by the squad, powers and Titan during this run
 
 ## Global leaderboard
 
-Completed online runs submit automatically. The leaderboard shows the ten longest survival times and your own rank. Each browser gets a random player ID and a public callsign. Only its best time counts. Earlier submissions win exact ties. Clearing site data or changing browsers starts a new identity.
+Completed online runs submit automatically. The leaderboard shows the ten longest survival times and your own rank. Each browser gets a random player ID and a public callsign such as Mako 001. Only its best time counts. Earlier submissions win exact ties. Clearing site data or changing browsers starts a new identity.
 
 The server checks each time against a single-use start recorded before play. This is a casual leaderboard. The browser still runs the simulation. Offline runs and failed submissions stay local.
+
+After your first ranked run, open the leaderboard to pick a name. Names are 3 to 12 letters, numbers, single spaces, hyphens or underscores. Each belongs to one browser. Capitals, separators and lookalike characters don't make a name different, so nobody else can take `DAV1D` while you hold `David`. Changing your name frees the old one. Generated callsigns and offensive words are unavailable. There are no accounts, so a name can't be moved to another browser or recovered after clearing site data.
+
+To hide a name, add it to `blockedNames` in [worker.js](worker.js) and push to `main`. That player's callsign shows instead.
 
 The hosted page uses the shared [Google Analytics script](https://davidhu.io/analytics.js). The `mob_tide_run_end` event records the reason (breach, restart or page exit), survival time, wave, breaching enemy, squad size, fire rate, permanent weapon and level, total kills, Kings defeated, and whether a boss fight or steel crate was active. Page exits are best effort. The event omits leaderboard identifiers. Offline and local development builds omit analytics.
 
