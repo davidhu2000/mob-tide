@@ -2225,25 +2225,23 @@ function dealPods(){
   for(const kind of pair)bag.splice(bag.indexOf(kind),1);
   return shuffle(pair).map((kind,i)=>({kind,x:i ? .3:-.3,...fromTop(112,-70)}));
 }
-// Two different parts in two different elements, never one you're already wearing.
-// From two matching pieces on, that element turns up more often, so a set worth chasing can be finished.
-function dealPieces(){
-  const wanted=Object.keys(sets).sort((a,b)=>setCount(b)-setCount(a))[0];
-  const pool=parts.flatMap(part=>gearParts[part].rare?[part]:[part,part,part]),picked=[];
-  return [-.3,.3].map(x=>{
-    const part=shuffle(pool.filter(p=>!picked.includes(p)))[0];
-    const element=shuffle(Object.keys(sets).flatMap(el=>el===wanted&&setCount(el)>1?[el,el]:[el])
-      .filter(el=>gear[part]!==el&&!picked.includes(el)))[0];
-    picked.push(part,element);
-    return {part,element,x,...fromTop(112,-70)};
-  });
+// One piece at a time, so it's easy to steer around. It never takes a slot from your biggest set,
+// and each step makes the next matching piece a rarer find.
+const matchOdds=[.5,.5,.4,.22,.12];
+function dealPiece(){
+  const most=max(...Object.keys(sets).map(setCount));
+  const spare=parts.filter(part=>most<2||!gear[part]||setCount(gear[part])<most);
+  const part=shuffle(spare.flatMap(part=>gearParts[part].rare?[part]:[part,part,part]))[0];
+  const open=shuffle(Object.keys(sets).filter(element=>gear[part]!==element)),lucky=Math.random()<matchOdds[most];
+  const element=open.find(el=>(setCount(el)===most)===lucky)||open[0];
+  return {part,element,x:Math.random()<.5?-.3:.3,...fromTop(112,-70)};
 }
 function movePods(dt){
   if(!pods.length){
-    // Offer one pair at a time, and never while a gate choice is still open.
+    // Offer one pair or gear piece at a time, and never while a gate choice is still open.
     const pieces=elapsed>=nextPiece&&!fullSet;
     if(!pieces&&(elapsed<nextPod||cards.every(card=>card.dataset.kind))||supply.gates.some(g=>!g.takenAt&&g.y<430))return;
-    if(pieces){pods=dealPieces();nextPiece=elapsed+pieceGap}
+    if(pieces){pods=[dealPiece()];nextPiece=elapsed+pieceGap}
     else{pods=dealPods();nextPod=elapsed+podGap-2*perk('drops')}
   }
   const unit=squadScale();
@@ -3193,7 +3191,7 @@ const guideIntros=[
   'Stats are for one soldier at 100% fire rate. Damage left after a kill carries through to the next enemy, except with Rockets and Tesla. Each level past 7 adds 2 damage.',
   'Hit an enemy with fire and water, or fire and ice, within 2 seconds for steam: double damage for 1.5 seconds. Guns marked with an element count too.',
   'The Kings at 0:15, 0:55 and every 40 seconds after offer a choice when you beat them. If you\'ve lost a heart, one card heals you instead.',
-  'Gear arrives in pairs from 0:20 and lasts the whole run. You have five slots: helm, vest, gloves, boots and the rare crest. A new piece replaces whatever is in its slot. Wear all five in one element for its finale.'
+  'Gear arrives one piece at a time from 0:20 and lasts the whole run. Steer around a piece to skip it. You have five slots: helm, vest, gloves, boots and the rare crest. A new piece replaces whatever is in its slot, but never part of your biggest set once two match. Wear all five in one element for its finale.'
 ];
 let guideTab=0;
 function guideRow(art,title,tag,text,element,now,stats=[]){

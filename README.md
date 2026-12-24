@@ -83,9 +83,9 @@ A red marker flags the next enemy within a second of crossing. Watch for a tight
 
 ## Elemental sets
 
-From 0:20, gear arrives as a pair of pods about every 22 seconds. Take one and the other disappears, or steer between them to take neither. Gear lasts for the whole run and doesn't use a power slot.
+From 0:20, a pod with one piece of gear arrives about every 22 seconds. Fly into it to wear it, or steer around it to skip it. Gear lasts for the whole run and doesn't use a power slot.
 
-You have five gear slots: helm, vest, gloves, boots and a rarer crest. Each holds one piece in one element, and a new piece replaces the old one. The pod warns you when it would. The slots sit on the left edge on narrow screens and beside the info bar on wide ones. Their border lights up once that element has a bonus.
+You have five gear slots: helm, vest, gloves, boots and a rarer crest. Each holds one piece in one element, and a new piece replaces the old one. The pod warns you when it would. From two matching pieces on, gear never replaces part of your biggest set. The slots sit on the left edge on narrow screens and beside the info bar on wide ones. Their border lights up once that element has a bonus.
 
 | Set | 2 pieces | 3 pieces | All 5 |
 | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ You have five gear slots: helm, vest, gloves, boots and a rarer crest. Each hold
 
 Bonuses stack, and they grow with your gun, troops and fire rate. Kings can't be pushed and freeze for half as long. A full set recolors your squad for the rest of the run, and no more gear arrives.
 
-From two matching pieces on, that element turns up more often. Chasing one element finishes a set in roughly 1 in 15 average runs, and more often in long ones. Two smaller sets are the safer bet. Fire with water or ice makes steam on its own. The guide's Sets tab counts the sets you've completed in this browser.
+Each step makes the next matching piece a rarer find. Chasing one element finishes a set in roughly 1 in 10 average runs, and more often in long ones. Two smaller sets are the safer bet. Fire with water or ice makes steam on its own. The guide's Sets tab counts the sets you've completed in this browser.
 
 ## Perks
 
