@@ -1102,7 +1102,7 @@ const changesSquad=kind=>kind==='split'||kind==='lance'||kind==='overdrive'||!!s
 let leftWidth=0,rightWidth=0;
 const squadScale=()=>min(148/(79+35*(rankCount-1)),laneWidth()/max(350,halfWidth*(wing?9:3.6)));
 // How far the gun sits right of a soldier's middle, and how far it reaches ahead of the shoulders.
-const gunSide=12, gunReach=18;
+const gunSide=16, gunReach=9;
 const barrelX=s=>mix(squad+s.side*wing+(s.x+gunSide)*squadScale()/laneWidth(),s.fromX,forming);
 const barrelY=s=>mix(lineY()+s.y*squadScale(),s.fromY,forming);
 function squadLimit(x){
@@ -1256,14 +1256,13 @@ function rifleman(soldier,i,now,flash,tint){
   local(gunSide-16,flash*3-3-gunReach);
   drawGun(equipped(),now);
   c.restore();
-  // Both arms reach past the helmet: one hand near the front of the barrel, one behind it.
-  const grip=gunSide-16;
-  for(const [arm,hx,hy] of [['M-27 37L-34 24L'+(grip-4)+' 1',grip-4,1],['M-5 37L3 24L'+(grip+4)+' 8',grip+4,8]]){
+  // The right arm comes up to the grip. The left bends forward, out of sight past the elbow.
+  for(const arm of ['M-26 36L-33 42','M-6 37L3 34L1 24']){
     path(arm,null,navy,11);
     path(arm,null,dye('#1f97f5'),8);
-    oval(hx,hy,4.6,4.6,'#455878',navy,1.5);
-    oval(hx-1,hy-1.5,2,1.1,'#95abc4');
   }
+  oval(0,23,4.4,4.4,'#455878',navy,1.5);
+  oval(-1,21.5,2,1.1,'#95abc4');
   rect(-29,29,26,28,7,grad(-29,0,-3,0,dye('#2569cf'),dye('#29aaff'),dye('#0538a0')),navy,1.7);
   rect(-29,49,26,7,2,'#233b64',navy);
   // Field pack with stitched flap and rank chevrons.
