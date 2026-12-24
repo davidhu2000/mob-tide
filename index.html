@@ -173,9 +173,10 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #openGuide span{font-size:1.7em}
 #guide{overflow:hidden}
 #guide[open]{display:flex;flex-direction:column;height:min(94dvh,30em)}
-#guideTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.35em}
-#guideTabs button{font-size:.8em;min-height:max(2.2em,38px);color:#fff;background:#102b52;box-shadow:none;border-color:#3f6a9c}
-#guideTabs [aria-pressed=true]{border-color:#ffe556;background:#04599d}
+#guideTabs,#boardTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.35em}
+#boardTabs{grid-template-columns:1fr 1fr;margin-bottom:.4em}
+#guideTabs button,#boardTabs button{font-size:.8em;min-height:max(2.2em,38px);color:#fff;background:#102b52;box-shadow:none;border-color:#3f6a9c}
+#guideTabs [aria-pressed=true],#boardTabs [aria-pressed=true]{border-color:#ffe556;background:#04599d}
 #guideIntro{font-size:max(12px,.68em);line-height:1.35;color:#c3e9ff;margin:.7em .1em}
 #guideList{list-style:none;margin:0;padding:0 .15em 0 0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1;min-height:0;outline-offset:-2px}
 #guideList li{display:grid;grid-template-columns:2.5em 1fr;gap:.6em;align-items:center;background:#102b52;border-radius:.5em;padding:.5em .55em;margin-bottom:.35em}
@@ -216,6 +217,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 .row{display:grid;grid-template-columns:1.95em 1fr 2.7em 3.95em;align-items:center;gap:.25em;padding:.29em .4em;margin:.17em 0;background:#102b52;border-radius:.42em;text-align:center;font-size:.81em;line-height:1.15}
 .row span:nth-child(2){text-align:left;overflow-wrap:anywhere}
 .row span:last-child{text-align:right}
+.row.total{grid-template-columns:1.95em 1fr 5em}
 .row.head{color:#9fddff;background:none}
 .row.head span{font-size:.83em}
 #scores li:nth-child(-n+3){background:#354e77}
@@ -366,7 +368,8 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
       <button id="saveName">SAVE</button>
       <p id="nameStatus" role="status"></p>
     </form>
-    <div class="row head"><span>#</span><span>PLAYER</span><span>WAVE</span><span>TIME</span></div>
+    <div id="boardTabs" role="group" aria-label="Leaderboard type"><button>BEST TIME</button><button>TOTAL KILLS</button></div>
+    <div id="boardHead" class="row head"></div>
     <ol id="scores"></ol>
     <p id="boardStatus" role="status"></p>
   </dialog>
@@ -1841,40 +1844,61 @@ if(api){
 async function request(path,fields={}){
   const response=await fetch(api+'/'+path,{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({player,...fields}),signal:AbortSignal.timeout(6000)
+    body:JSON.stringify({player,...fields}),signal:AbortSignal.timeout(6000),keepalive:true
   });
   if(!response.ok)throw Error('Leaderboard unavailable');
   return response.json();
 }
-function showStanding(me){
-  $('standing').textContent='WORLD #'+me.rank+' · '+me.name;
+const mine=rows=>rows?.find(row=>row.mine);
+function showStanding({rows,kills}){
+  const me=mine(rows),total=mine(kills);
+  $('standing').textContent='TIME #'+me.rank+(total?' · KILLS #'+total.rank:'');
   $('rankingLabel').textContent=me.named?'LEADERBOARD ›':'PICK YOUR NAME ›';
 }
-async function submitScore(start,score){
-  $('standing').textContent='Saving time…';
+async function submitScore(start,score,kills){
+  $('standing').textContent='Saving run…';
   $('rankingLabel').textContent='LEADERBOARD ›';
   try{
     const run=await start;
     if(!run)throw Error('No ranked run');
-    const {rows}=await request('score',{run,score});
-    const me=rows.find(row=>row.mine);
-    if(start===ticket)showStanding(me);
+    const data=await request('score',{run,score,kills});
+    if(start===ticket)showStanding(data);
   }catch{
     if(start===ticket)$('standing').textContent='Local score only';
   }
 }
-function showRows(rows){
+// Leaving a run early still adds its kills to your total.
+async function submitKills(start,score,kills){
+  try{
+    const run=await start;
+    if(run)await request('score',{run,score,kills,quit:true});
+  }catch{}
+}
+let standings=null,boardTab=0;
+function showRows(){
+  const total=boardTab===1,rows=standings?(total?standings.kills:standings.rows)||[]:[];
+  const line=(item,cells)=>{
+    item.classList.toggle('total',total);
+    item.replaceChildren(...cells.map(text=>{
+      const cell=document.createElement('span');
+      cell.textContent=text;
+      return cell;
+    }));
+    return item;
+  };
+  [...$('boardTabs').children].forEach((button,i)=>button.setAttribute('aria-pressed',i===boardTab));
+  line($('boardHead'),total?['#','PLAYER','KILLS']:['#','PLAYER','WAVE','TIME']);
   $('scores').replaceChildren(...rows.map(row=>{
     const item=document.createElement('li');
     item.className=row.mine?'row mine':'row';
-    for(const text of [row.rank,row.name,1+floor(row.score/1000),scoreText(row.score)]){
-      const cell=document.createElement('span');
-      cell.textContent=text;
-      item.append(cell);
-    }
-    return item;
+    return line(item,[row.rank,row.name,...total?[row.kills.toLocaleString('en-US')]:[1+floor(row.score/1000),scoreText(row.score)]]);
   }));
-  const me=rows.find(row=>row.mine);
+  if(standings)$('boardStatus').textContent=total
+    ?rows.length?'Global top 10 · Kills from all your runs':'No kills yet. Every run adds to your total!'
+    :rows.length?'Global top 10 · Best time per browser':'No scores yet. Set the first time!';
+}
+function showName(){
+  const me=mine(standings.rows)||mine(standings.kills);
   $('nameForm').hidden=!me;
   if(!me)return;
   $('playerName').placeholder=me.name;
@@ -1882,20 +1906,20 @@ function showRows(rows){
 }
 async function showBoard(){
   board.showModal();
-  const scores=$('scores'),status=$('boardStatus');
-  scores.replaceChildren();
+  standings=null;
   $('nameForm').hidden=true;
   $('nameStatus').textContent='';
-  status.textContent='Loading times…';
+  $('boardStatus').textContent='Loading scores…';
+  showRows();
   try{
     await submission;
-    const {rows}=await request('leaderboard');
-    showRows(rows);
-    status.textContent=rows.length?'Global top 10 · Best time per browser':'No scores yet. Set the first time!';
+    standings=await request('leaderboard');
+    showRows();showName();
   }catch{
-    status.textContent='Leaderboard unavailable. You can still play offline.';
+    $('boardStatus').textContent='Leaderboard unavailable. You can still play offline.';
   }
 }
+[...$('boardTabs').children].forEach((button,i)=>button.onclick=()=>{boardTab=i;showRows()});
 $('leaders').onclick=$('ranking').onclick=showBoard;
 $('nameForm').onsubmit=async e=>{
   e.preventDefault();
@@ -1904,12 +1928,11 @@ $('nameForm').onsubmit=async e=>{
   save.disabled=true;
   status.textContent='Saving…';
   try{
-    const {rows,error}=await request('name',{name:$('playerName').value});
-    status.textContent=error||'Name saved.';
-    if(rows){
-      showRows(rows);
-      const me=rows.find(row=>row.mine);
-      if($('standing').textContent.startsWith('WORLD'))showStanding(me);
+    const data=await request('name',{name:$('playerName').value});
+    status.textContent=data.error||'Name saved.';
+    if(data.rows){
+      standings=data;showRows();showName();
+      if($('standing').textContent.startsWith('TIME'))showStanding(data);
       $('playerName').blur();
     }
   }catch{
@@ -3164,6 +3187,7 @@ function bankRun(){
 }
 function logRunEnd(reason,breach){
   bankRun();
+  if(api&&reason!=='breach'&&kills)submission=submitKills(ticket,floor(elapsed*100),kills);
   window.gtag?.('event','mob_tide_run_end',{
     reason,survival_seconds:floor(elapsed*100)/100,wave:wave(),
     enemy:breach?['runner','guard','sprinter','king','titan','weaver','splitter','captain'][breach.type]:'none',
@@ -3177,7 +3201,7 @@ function finish(breach){
   if(score>Math.round(best*100)){best=score/100;store('best',best);hud()}
   $('result').textContent=scoreText(score);
   $('summary').textContent=killLabel()+'  •  WAVE '+wave()+'  •  '+(best>savedAtStart?'NEW BEST!':'BEST  '+scoreText(Math.round(best*100)));
-  if(api)submission=submitScore(ticket,score);
+  if(api)submission=submitScore(ticket,score,kills);
   mode('over');
   logRunEnd('breach',breach);
   const fresh=unlocks().filter(item=>earned(item)&&!ownedAtStart.includes(item));

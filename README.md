@@ -38,9 +38,9 @@ Tap the shirt beside Play, or **My Squad** after a run, to choose a uniform colo
 
 ## Global leaderboard
 
-Completed online runs submit automatically. The leaderboard shows the ten longest survival times and your own rank. Each browser gets a random player ID and a public callsign such as Mako 001. Only its best time counts. Earlier submissions win exact ties. Clearing site data or changing browsers starts a new identity.
+Completed online runs submit automatically. The leaderboard has two tabs. **Best time** shows the ten longest survival times. **Total kills** adds up the kills from all your runs, including ones you leave through Restart or Home. Both show your own rank. Each browser gets a random player ID and a public callsign such as Mako 001. Earlier submissions win exact ties. Kills count from version 36 on, and closing the page mid-run may lose that run's kills. Players with kills but no finished run appear as Rookie. Clearing site data or changing browsers starts a new identity.
 
-The server checks each time against a single-use start recorded before play. This is a casual leaderboard. The browser still runs the simulation. Offline runs and failed submissions stay local.
+The server checks each time against a single-use start recorded before play, and ignores kill counts too high for the run's length. This is a casual leaderboard. The browser still runs the simulation. Offline runs and failed submissions stay local.
 
 After your first ranked run, open the leaderboard to pick a name. Names are 3 to 12 letters, numbers, single spaces, hyphens or underscores. Each belongs to one browser. Capitals, separators and lookalike characters don't make a name different, so nobody else can take `DAV1D` while you hold `David`. Changing your name frees the old one. Generated callsigns and offensive words are unavailable. There are no accounts, so a name can't be moved to another browser or recovered after clearing site data.
 
@@ -213,6 +213,6 @@ npx --yes wrangler@4.173.1 dev --local --assets dist
 
 [Deploy Mob Tide](.github/workflows/deploy.yml) runs on pushes to `main` or by manual dispatch on `main`. It deploys the Cloudflare Worker at `mob-tide.davidhu.workers.dev` using the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. A SQLite-backed Durable Object keeps the global standings. The version under Play is the deploy workflow's run number, and reads `dev` locally. Once the Worker deploys, GitHub Pages publishes the game, web app manifest, icons and font license.
 
-### Start a fresh leaderboard
+### Reset best times
 
-In [worker.js](worker.js), raise `season` by one and push to `main`. Scores start empty and players keep their names. Setting the old number restores the old standings. Browser bests stay local. Runs started before the switch can only save locally.
+In [worker.js](worker.js), raise `season` by one and push to `main`. Best times start empty. Players keep their names and total kills. Setting the old number restores the old times. Browser bests stay local. Runs started before the switch can only save locally.
