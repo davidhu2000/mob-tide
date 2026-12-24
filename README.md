@@ -17,6 +17,7 @@ Defend the blue line for as long as you can. You start with three hearts, three 
 | Pause or resume | Pause button, Escape, or P |
 | Toggle fullscreen | Tap the expand icon beside Play or Fullscreen in the pause menu |
 | Look up guns, powers and perks | Tap **?** on the start screen, or Guide in the pause menu |
+| Go back to the start screen | Home in the pause menu or after a run. Leaving mid-run doesn't submit your time |
 | Toggle sound | Speaker button or M |
 | View global scores online | Tap the trophy beside Play or the leaderboard after a run |
 
@@ -44,7 +45,7 @@ After your first ranked run, open the leaderboard to pick a name. Names are 3 to
 
 To hide a name, add it to `blockedNames` in [worker.js](worker.js) and push to `main`. That player's callsign shows instead.
 
-The hosted page uses the shared [Google Analytics script](https://davidhu.io/analytics.js). The `mob_tide_run_end` event records the reason (breach, restart or page exit), survival time, wave, breaching enemy, squad size, fire rate, permanent weapon and level, total kills, Kings defeated, and whether a boss fight or steel crate was active. Page exits are best effort. The event omits leaderboard identifiers. Offline and local development builds omit analytics.
+The hosted page uses the shared [Google Analytics script](https://davidhu.io/analytics.js). The `mob_tide_run_end` event records the reason (breach, restart, home or page exit), survival time, wave, breaching enemy, squad size, fire rate, permanent weapon and level, total kills, Kings defeated, and whether a boss fight or steel crate was active. Page exits are best effort. The event omits leaderboard identifiers. Offline and local development builds omit analytics.
 
 ## Powers
 

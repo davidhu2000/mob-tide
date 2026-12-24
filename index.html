@@ -56,8 +56,8 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #result{font-size:2.5em}
 #stats div{color:#ffdc40;margin-bottom:.5em}
 #resume{font-size:1.2em}
-#pauseActions{display:flex;align-items:center}
-#pauseActions button{font-size:.78em;box-shadow:none;background:transparent;color:#d9f1ff;border:0;padding:.55em .85em}
+#pauseActions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+#pauseActions button{font-size:.78em;box-shadow:none;background:transparent;color:#d9f1ff;border:0;padding:.55em .7em}
 #message{left:50%;transform:translateX(-50%);top:14%;text-align:center;font-size:1.03em;text-shadow:0 .09em #142346;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;white-space:nowrap;pointer-events:none}
 #game.narrow #brand{width:5.1em;height:4.03em;left:.18em;top:.22em}
 #game.compact #tools{gap:.36em;font-size:.84em}
@@ -152,7 +152,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 .close svg{width:.78em}
 #overActions{display:flex;gap:.5em}
 #overActions[hidden],#unlocked:empty{display:none}
-#overActions button{font-size:.78em;padding:.5em .8em;min-width:6.4em;text-shadow:0 .1em #123362}
+#overActions button{font-size:.78em;padding:.5em .75em;min-width:4.4em;text-shadow:0 .1em #123362}
 #unlocked{color:#7affb8;font-size:.78em;max-width:17em}
 #locker{overflow-y:auto}
 #openGuide{font-size:1em;text-shadow:0 .08em #10326d}
@@ -307,8 +307,8 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
       <div id="unlocked" role="status"></div>
       <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span><span id="rankingLabel">LEADERBOARD ›</span></span></button>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
-      <div id="overActions" hidden><button id="share">SHARE</button><button id="dress">MY SQUAD</button></div>
-      <div id="pauseActions"><button id="pauseGuide">Guide</button><button id="screenToggle">Fullscreen</button><button id="restart">Restart</button></div>
+      <div id="overActions" hidden><button id="share">SHARE</button><button id="dress">MY SQUAD</button><button id="overHome">HOME</button></div>
+      <div id="pauseActions"><button id="pauseGuide">Guide</button><button id="screenToggle">Fullscreen</button><button id="restart">Restart</button><button id="pauseHome">Home</button></div>
     </section>
     <section id="bounty" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="bountyTitle" hidden>
       <h1 id="bountyTitle">KING DOWN!</h1>
@@ -1250,12 +1250,13 @@ function rifleman(soldier,i,now,flash,tint){
     rect(foot-4,h+3,8,1.3,1,'#18243d');
   }
   c.translate(0,abs(step)*1.8+sin(now*4+i)*.5);
-  // The left arm bends forward, so the body hides its forearm.
-  path('M-25 35L-32 41L-25 47',null,navy,12.5);
-  path('M-25 35L-32 41L-25 47',null,dye('#29aaff'),9.5);
+  // Seen from behind, both elbows flare out evenly. The body and gun hide the forearms.
+  for(const arm of ['M-25 36L-33 42','M-7 36L4 42L2 36']){
+    path(arm,null,navy,12);
+    path(arm,null,dye('#1f97f5'),9);
+  }
   rect(-29,29,26,28,7,grad(-29,0,-3,0,dye('#2569cf'),dye('#29aaff'),dye('#0538a0')),navy,1.7);
   rect(-29,49,26,7,2,'#233b64',navy);
-  rect(-20,50,8,5,1,gold,navy,1);
   // Field pack with stitched flap and rank chevrons.
   rect(-26,32,20,19,4,dye('#0d51ad'),navy,1.7);
   rect(-24,33,16,7,2,dye('#2589ee'),navy);
@@ -1272,11 +1273,8 @@ function rifleman(soldier,i,now,flash,tint){
   c.restore();
   c.translate(0,flash*3-3);
   drawGun(equipped(),now);
-  // The right arm comes off the shoulder, bends at the elbow and holds the grip.
-  path('M-7 36L4 43L2 34',null,navy,11.5);
-  path('M-7 36L4 43L2 34',null,dye('#0b6bee'),8.5);
-  rect(-4,28,10,9,3.5,'#455878',navy,1.5);
-  rect(-2.5,30,7,2,1,'#95abc4');
+  oval(0,37,4.8,4.8,'#455878',navy,1.5);
+  oval(-1,35.4,2.2,1.2,'#95abc4');
   c.restore();
   if(flash>0){
     local(x,y,s*flash*(soldier.y>6 ? .65:1));
@@ -3084,6 +3082,22 @@ $('share').onclick=async()=>{
     if(error.name!=='AbortError')$('share').textContent="CAN'T SHARE";
   }
 };
+function goHome(){
+  if(state!=='over')logRunEnd('home');
+  ticket=null;fading=null;
+  arsenal[0]=startGun||starters[0];
+  quake=tide=ward=null;perks={};perkAt=0;crowned=armored=bossActive=false;
+  elapsed=target=squad=stride=hitTime=regroupUntil=kills=kingsDefeated=messageTime=blast.left=0;
+  nextBoss=15;lives=3;particles=[];impacts=[];
+  resetItems();
+  game.classList.remove('started');
+  mode('ready');
+  formation(true);
+  setCharge(0);hud();$('tally').textContent=killLabel();
+  resize();
+  $('play').focus({preventScroll:true});
+}
+$('pauseHome').onclick=$('overHome').onclick=goHome;
 $('play').onclick=begin;
 $('restart').onclick=()=>{logRunEnd('restart');begin()};
 addEventListener('pagehide',e=>{
