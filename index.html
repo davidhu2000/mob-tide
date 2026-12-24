@@ -1101,12 +1101,14 @@ const equipped=()=>borrowed()||weaponAt();
 const changesSquad=kind=>kind==='split'||kind==='lance'||kind==='overdrive'||!!specials[kind];
 let leftWidth=0,rightWidth=0;
 const squadScale=()=>min(148/(79+35*(rankCount-1)),laneWidth()/max(350,halfWidth*(wing?9:3.6)));
-const barrelX=s=>mix(squad+s.side*wing+(s.x+16)*squadScale()/laneWidth(),s.fromX,forming);
+// How far the gun sits right of a soldier's middle, and how far it reaches ahead of the shoulders.
+const gunSide=12, gunReach=18;
+const barrelX=s=>mix(squad+s.side*wing+(s.x+gunSide)*squadScale()/laneWidth(),s.fromX,forming);
 const barrelY=s=>mix(lineY()+s.y*squadScale(),s.fromY,forming);
 function squadLimit(x){
   // Keep the outer barrels in reach of both rails, including on narrow screens.
   const unit=squadScale()/laneWidth(),reach=.48-wing;
-  return clamp(x,-reach+(leftWidth-16)*unit,reach-(rightWidth+16)*unit);
+  return clamp(x,-reach+(leftWidth-gunSide)*unit,reach-(rightWidth+gunSide)*unit);
 }
 function arrangeSquad(){
   const old=soldiers.map(s=>({x:barrelX(s),y:barrelY(s)}));
@@ -1241,7 +1243,7 @@ function rifleman(soldier,i,now,flash,tint){
   const s=squadScale();
   const step=sin(now*25+i*2)*stride;
   local(x,y,s);
-  c.translate(0,3);
+  c.translate(16-gunSide,3);
   oval(-15,65,22,7,'#7039133f');
   for(const side of [-1,1]){
     const foot=-16+side*7, h=60+step*side*4;
@@ -1250,10 +1252,17 @@ function rifleman(soldier,i,now,flash,tint){
     rect(foot-4,h+3,8,1.3,1,'#18243d');
   }
   c.translate(0,abs(step)*1.8+sin(now*4+i)*.5);
-  // Seen from behind, both elbows flare out evenly. The body and gun hide the forearms.
-  for(const arm of ['M-25 36L-33 42','M-7 36L4 42L2 36']){
-    path(arm,null,navy,12);
-    path(arm,null,dye('#1f97f5'),9);
+  // The squad faces up the bridge, so each body hides the back of the gun it holds out in front.
+  local(gunSide-16,flash*3-3-gunReach);
+  drawGun(equipped(),now);
+  c.restore();
+  // Both arms reach past the helmet: one hand near the front of the barrel, one behind it.
+  const grip=gunSide-16;
+  for(const [arm,hx,hy] of [['M-27 37L-34 24L'+(grip-4)+' 1',grip-4,1],['M-5 37L3 24L'+(grip+4)+' 8',grip+4,8]]){
+    path(arm,null,navy,11);
+    path(arm,null,dye('#1f97f5'),8);
+    oval(hx,hy,4.6,4.6,'#455878',navy,1.5);
+    oval(hx-1,hy-1.5,2,1.1,'#95abc4');
   }
   rect(-29,29,26,28,7,grad(-29,0,-3,0,dye('#2569cf'),dye('#29aaff'),dye('#0538a0')),navy,1.7);
   rect(-29,49,26,7,2,'#233b64',navy);
@@ -1271,13 +1280,9 @@ function rifleman(soldier,i,now,flash,tint){
   oval(-8,-9,4.7,2,'#d0ffffb3',null,0,-.66);
   star(0,-3,6.8,dye('#0d62bc'));star(0,-4,6.4,leader?'#ffdf32':'#e1fcff');
   c.restore();
-  c.translate(0,flash*3-3);
-  drawGun(equipped(),now);
-  oval(0,37,4.8,4.8,'#455878',navy,1.5);
-  oval(-1,35.4,2.2,1.2,'#95abc4');
   c.restore();
   if(flash>0){
-    local(x,y,s*flash*(soldier.y>6 ? .65:1));
+    local(x,y-gunReach*s,s*flash*(soldier.y>6 ? .65:1));
     oval(0,-6,17,20,glow(0,-6,18,'#fffaba','#ffb41c99','#ffce0000'));
     poly([0,-22,3,-10,10,-13,5,-4,11,-2,2,2,-3,2,-10,-3,-5,-6,-8,-13,-2,-10],'#ffaf02');
     star(0,-6,8,'#fffbe1',now*19);
@@ -1415,7 +1420,7 @@ function drawShots(t){
   if(state==='ready'){
     soldiers.forEach((soldier,i)=>{
       for(let j=0;j<5;j++){
-        const y=barrelY(soldier)-9-(j+(t*3+i/troops)%1)*(troops>5?180:96);
+        const y=barrelY(soldier)-gunReach*squadScale()-9-(j+(t*3+i/troops)%1)*(troops>5?180:96);
         if(y>=280&&y<lineY())tracer(laneX(barrelX(soldier)),y,'RIFLE');
       }
     });
@@ -1472,7 +1477,7 @@ function touchesGate(g,checkLane=false){
   const {x,w,h,s}=gateShape(g,checkLane),unit=squadScale();
   // Use the same muzzle origins and sprite scale as rifleman(), including rear rows.
   return soldiers.some(soldier=>{
-    const dx=laneX(barrelX(soldier))-x,dy=barrelY(soldier)-g.y;
+    const dx=laneX(barrelX(soldier))-gunSide*unit-x,dy=barrelY(soldier)-g.y;
     function overlaps(left,top,right,bottom){
       const l=dx+left*unit,r=dx+right*unit;
       // Distance of each edge from the gate's axis. A negative near edge spans the center.
@@ -1487,8 +1492,8 @@ function touchesGate(g,checkLane=false){
         (far>=w/2-17*s&&upper<=15*s&&lower>=-14*s);
     }
     const gun=equipped().name==='RIFLE'?5:9;
-    return overlaps(-35,7,3,40)||overlaps(-39,28,7,58)||
-      overlaps(-30,53,-2,77)||overlaps(-gun,-3,gun,45);
+    return overlaps(-19,7,19,40)||overlaps(-23,28,23,58)||
+      overlaps(-14,53,14,77)||overlaps(gunSide-gun,-3-gunReach,gunSide+gun,20);
   });
 }
 function gate(g,now){
@@ -2180,7 +2185,7 @@ function movePods(dt){
     const {x,y,s}=podShape(pod,elapsed);
     return soldiers.some(man=>{
       const dy=abs(barrelY(man)+35*unit-y)-37*unit;
-      return dy<=41*s&&abs(laneX(barrelX(man))-16*unit-x)<=22*unit+(dy<=16*s?53:34)*s;
+      return dy<=41*s&&abs(laneX(barrelX(man))-gunSide*unit-x)<=22*unit+(dy<=16*s?53:34)*s;
     });
   });
   if(caught)takePod(caught);
@@ -2470,7 +2475,7 @@ function fire(soldier){
   const damage=gun.damage+(borrowed()?floor(weaponLevel/3):2*plus)+(active.lance?2:0);
   soldier.flash=1;
   for(const dx of gun.name==='TWIN'?[-4,4]:[0]){
-    shots.push({x:barrelX(soldier)+dx*squadScale()/laneWidth(),y:barrelY(soldier),gun,plus,
+    shots.push({x:barrelX(soldier)+dx*squadScale()/laneWidth(),y:barrelY(soldier)-gunReach*squadScale(),gun,plus,
       lance:!!active.lance,overdrive:!!active.overdrive,element:active.overdrive?'fire':gun.element,
       hp:damage,speed:gun.speed*(1+rate/100)});
   }
