@@ -2,6 +2,10 @@ import { DurableObject } from 'cloudflare:workers';
 
 const origins = ['https://davidhu.io', 'https://www.davidhu.io', 'https://davidhu2000.github.io'];
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+// Raise this to reset the scores. Names carry over, and going back restores the old standings.
+const season = 2;
+const scoresTable = 'scores_' + season;
+const runsTable = 'runs_' + season;
 const callsigns = ['Mako', 'Viper', 'Falcon', 'Otter', 'Lynx', 'Orca', 'Tiger', 'Cobra', 'Wolf', 'Raven'];
 
 // Names that look alike share a key, so 'David', 'DAV1D' and 'da_vid' can't belong to different players.
@@ -70,10 +74,10 @@ export class Leaderboard extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(`
-      CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, player TEXT, started INTEGER);
-      CREATE INDEX IF NOT EXISTS by_start ON runs(started);
-      CREATE TABLE IF NOT EXISTS scores (player TEXT PRIMARY KEY, score INTEGER, posted INTEGER);
-      CREATE INDEX IF NOT EXISTS by_score ON scores(score DESC, posted);
+      CREATE TABLE IF NOT EXISTS ${runsTable} (id TEXT PRIMARY KEY, player TEXT, started INTEGER);
+      CREATE INDEX IF NOT EXISTS by_start_${season} ON ${runsTable}(started);
+      CREATE TABLE IF NOT EXISTS ${scoresTable} (player TEXT PRIMARY KEY, score INTEGER, posted INTEGER);
+      CREATE INDEX IF NOT EXISTS by_score_${season} ON ${scoresTable}(score DESC, posted);
       CREATE TABLE IF NOT EXISTS names (player TEXT PRIMARY KEY, name TEXT, key TEXT UNIQUE);
     `);
   }
@@ -81,18 +85,18 @@ export class Leaderboard extends DurableObject {
   start(player) {
     const run = crypto.randomUUID();
     const now = Date.now();
-    this.sql.exec('DELETE FROM runs WHERE started < ?', now - 86400000);
-    this.sql.exec('INSERT INTO runs VALUES (?, ?, ?)', run, player, now);
+    this.sql.exec(`DELETE FROM ${runsTable} WHERE started < ?`, now - 86400000);
+    this.sql.exec(`INSERT INTO ${runsTable} VALUES (?, ?, ?)`, run, player, now);
     return { run };
   }
 
   finish(player, run, score) {
     const now = Date.now();
     // One result per start. Scores are in hundredths. Allow for the outbound start request.
-    const [ticket] = this.sql.exec('DELETE FROM runs WHERE id = ? AND player = ? RETURNING started', run, player);
+    const [ticket] = this.sql.exec(`DELETE FROM ${runsTable} WHERE id = ? AND player = ? RETURNING started`, run, player);
     if (!ticket || now - ticket.started > 86400000 || score * 10 > now - ticket.started + 2000) return null;
     this.sql.exec(`
-      INSERT INTO scores VALUES (?, ?, ?)
+      INSERT INTO ${scoresTable} AS scores VALUES (?, ?, ?)
       ON CONFLICT(player) DO UPDATE SET score = excluded.score, posted = excluded.posted
       WHERE excluded.score > scores.score
     `, player, score, now);
@@ -103,7 +107,7 @@ export class Leaderboard extends DurableObject {
     const error = nameError(name);
     if (error) return { error };
     // Only ranked players can claim a name, so nobody can reserve names in bulk without playing.
-    if (!this.sql.exec('SELECT 1 FROM scores WHERE player = ?', player).toArray().length) return { error: 'Finish a run first.' };
+    if (!this.sql.exec(`SELECT 1 FROM ${scoresTable} WHERE player = ?`, player).toArray().length) return { error: 'Finish a run first.' };
     const key = nameKey(name);
     if (this.sql.exec('SELECT 1 FROM names WHERE key = ? AND player <> ?', key, player).toArray().length) {
       return { error: 'That name, or one too similar, is taken.' };
@@ -118,17 +122,17 @@ export class Leaderboard extends DurableObject {
   standings(player) {
     const top = this.sql.exec(`
       SELECT scores.rowid AS id, score, name, scores.player = ? AS mine
-      FROM scores LEFT JOIN names ON names.player = scores.player
+      FROM ${scoresTable} AS scores LEFT JOIN names ON names.player = scores.player
       ORDER BY score DESC, posted, scores.rowid LIMIT 10
     `, player).toArray();
     const rows = top.map((entry, i) => this.entry(entry, i + 1));
     const [me] = this.sql.exec(`
       SELECT scores.rowid AS id, score, posted, name, 1 AS mine
-      FROM scores LEFT JOIN names ON names.player = scores.player WHERE scores.player = ?
+      FROM ${scoresTable} AS scores LEFT JOIN names ON names.player = scores.player WHERE scores.player = ?
     `, player);
     if (me && !rows.some(row => row.mine)) {
       const { rank } = this.sql.exec(`
-        SELECT 1 + COUNT(*) AS rank FROM scores
+        SELECT 1 + COUNT(*) AS rank FROM ${scoresTable}
         WHERE score > ? OR (score = ? AND (posted, rowid) < (?, ?))
       `, me.score, me.score, me.posted, me.id).one();
       rows.push(this.entry(me, rank));

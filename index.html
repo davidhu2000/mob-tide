@@ -255,7 +255,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
         Drag to steer. <b style="color:#ffe556">Take one and the other disappears.</b> Dodge red gates.<br><br>
         Skip the gate beside a steel crate to gamble on two weapon levels.<br><br>
         Hit one enemy with <b style="color:#ffb348">fire</b> and <b style="color:#63eaff">water</b> within 2s for steam and bonus damage.<br><br>
-        Beat a King to heal one heart. Every other King drops a perk, starting with the first.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
+        Beat a King to heal one heart. Every other King, starting with the first, makes you choose a perk or a heart.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
       </div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span><span id="rankingLabel">LEADERBOARD ›</span></span></button>
@@ -264,7 +264,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     </section>
     <section id="bounty" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="bountyTitle" hidden>
       <h1 id="bountyTitle">KING DOWN!</h1>
-      <p>Pick one perk to keep.</p>
+      <p>Pick one.</p>
       <div id="perkList"></div>
     </section>
   </div>
@@ -987,6 +987,8 @@ const perkTypes={
   drops:{name:'Supply line',most:2,text:()=>'Powers arrive 2s sooner',color:'#dfa5ff',icon:'M1 11Q1 1 12 1Q23 1 23 11L15 16V23H9V16Z'},
   last:{name:'Last stand',most:2,text:()=>'+60% fire rate on one heart',color:'#ff7186',icon:'M12 22C9 20 1 14 1 8C1 1 9 0 12 5C15 0 23 1 23 8C23 14 15 20 12 22ZM13 7L8 13H11L10 18L16 11H13Z'}
 };
+// Stands beside the perks when you're hurt.
+const newHeart={name:'New heart',text:()=>'Recover one lost heart',color:'#ff5a70',icon:'M12 22C9 20 1 14 1 8C1 1 9 0 12 5C15 0 23 1 23 8C23 14 15 20 12 22Z'};
 let perks={},perkAt=0,crowned=false,armored=false,offeredAt=0;
 const perk=kind=>perks[kind]||0;
 const steamPower=()=>2+perk('steam');
@@ -1485,9 +1487,9 @@ function runner(x,y,type,rng=rand){
   const level=enemyLevel();
   // From about 2:15 everyone toughens up, since the crowds have stopped growing.
   const late=max(0,level-10);
-  // Growth eases off at 3:20. Any faster and even a perfect squad hits a wall at about 6:00.
-  // From 5:00 it compounds by 4% a level, or a strong squad could outgrow the mob.
-  const surge=1.04**max(0,level-36);
+  // Growth per level eases off at 3:20, so there is no single wall that ends every run.
+  // From 3:00 it also compounds by 6% a level, or a strong squad could outgrow the mob.
+  const surge=1.06**max(0,level-18);
   const hp=type===TITAN?38*(1+1.5*perk('titan')):floor((1+late*.07+min(late,11)*.03)*surge*(
     type===KING?(40+pressureTime()*.62)*(bossStage()===3 ? .7:1)
     :type===WEAVER?2+floor(level/4):type===SPLITTER?3+floor(level/2):type===CAPTAIN?7+level
@@ -2148,6 +2150,7 @@ function events(dt){
     if(spawnDelay<=0)spawn();
   }
 }
+const choiceKing=()=>(nextBoss-35)%40===0;
 function regroup(){
   bossActive=false;
   regroupUntil=elapsed+4.5;
@@ -2157,14 +2160,16 @@ function regroup(){
   enemies=[];
   supply=nextSupply(supply.index+1);
   // The Kings at 0:15, 0:55 and every 40 seconds after that carry a perk, but only if you beat them.
-  if(crowned&&(nextBoss-35)%40===0)perkAt=elapsed+.7;
+  if(crowned&&choiceKing())perkAt=elapsed+.7;
   crowned=false;
 }
 function offerPerks(){
-  const offer=shuffle(Object.keys(perkTypes).filter(kind=>perk(kind)<perkTypes[kind].most)).slice(0,3);
+  const hurt=lives<3;
+  const offer=shuffle(Object.keys(perkTypes).filter(kind=>perk(kind)<perkTypes[kind].most)).slice(0,hurt?2:3);
+  if(hurt)offer.push('heart');
   if(!offer.length)return;
   $('perkList').replaceChildren(...offer.map((kind,i)=>{
-    const {name,text,color,icon}=perkTypes[kind],button=document.createElement('button');
+    const {name,text,color,icon}=perkTypes[kind]||newHeart,button=document.createElement('button');
     button.className='perk';
     button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'" fill="'+color+'" fill-rule="evenodd" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+
       '<span><b>'+name+(perk(kind)?' '+(perk(kind)+1):'')+'</b><small>'+text(perk(kind))+'</small></span><kbd>'+(i+1)+'</kbd>';
@@ -2178,9 +2183,10 @@ function offerPerks(){
 }
 function choosePerk(kind){
   if(state!=='perk')return;
-  perks[kind]=perk(kind)+1;
+  if(kind==='heart')lives++;else perks[kind]=perk(kind)+1;
   mode('running');
-  announce(perkTypes[kind].name.toUpperCase()+'!');
+  if(kind==='heart'){hud();announce('+1 HEART')}
+  else announce(perkTypes[kind].name.toUpperCase()+'!');
   note(660,1320,.2,.1);
 }
 function collect(kind,x,y,levels=1){
@@ -2366,7 +2372,7 @@ function strike(e,f){
     if(e.type===KING){
       crowned=true;
       kingsDefeated++;
-      if(lives<3){
+      if(lives<3&&!choiceKing()){
         lives++;hud();announce('+1 HEART',1.6);
         note(520,1040,.28,.13,0,'triangle');
       }

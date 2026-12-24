@@ -4,7 +4,7 @@
 
 For offline play, open [index.html](index.html) directly in a browser. No installation, build step or network connection required.
 
-Defend the blue line for as long as you can. You start with three hearts, three soldiers, 100% fire rate and a level-zero weapon. Each breach costs one heart and sends a wave up the bridge that clears every enemy except a King. You get about two seconds of rest before the next group. Defeat a King to recover one heart, up to three. Play Again and Restart give you a different starting weapon, coast and enemy formation. They clear all upgrades and items. Your browser keeps your best time, sound preference and leaderboard identity when local storage is available.
+Defend the blue line for as long as you can. You start with three hearts, three soldiers, 100% fire rate and a level-zero weapon. Each breach costs one heart and sends a wave up the bridge that clears every enemy except a King. You get about two seconds of rest before the next group. Kings can restore hearts, up to three. Play Again and Restart give you a different starting weapon, coast and enemy formation. They clear all upgrades and items. Your browser keeps your best time, sound preference and leaderboard identity when local storage is available.
 
 | Action | Controls |
 | --- | --- |
@@ -71,7 +71,7 @@ A red marker flags the next enemy within a second of crossing. Watch for a tight
 
 ## Perks
 
-The Kings at 0:15, 0:55 and every 40 seconds after that drop a choice of three perks. The game pauses while you pick. You only get the choice if you beat the King. Perks last for the whole run and most can be picked more than once.
+The Kings at 0:15, 0:55 and every 40 seconds after that drop a choice of three perks. If you've lost a heart, the third card is a **new heart** instead, so you either heal or get stronger. The game pauses while you pick. You only get the choice if you beat the King. Perks last for the whole run and most can be picked more than once.
 
 | Perk | Effect | Most |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ Pause to see the perks you have.
 
 ## Late game
 
-Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. Health climbs more slowly from 3:20 to 5:00, then speeds up again.
+Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. From 3:00 their health also compounds, so most runs end between three and five minutes.
 
 ## Upgrades
 
@@ -136,7 +136,7 @@ After a breach, a shockwave pushes enemies back and a shield protects the line f
 
 The opening rush sends 60 enemies in two packs, a wide front or a center column with flanking squads. Reinforcements start after 3.5 seconds in groups of 20. The attacks shuffle, with a rush down both rails every fifth group. Waves last ten seconds. Enemy growth slows from 0:40 to 2:00, then accelerates.
 
-Kings arrive at 0:15 and every 20 seconds after that. Reinforcements stop during the fight. Once the last King falls or crosses the line, the crowd clears and a 4.5-second **REST** countdown begins. Use the break to pick your next upgrade. Reinforcements return gradually over the next five seconds. Each Twin King can restore a heart, but a King that gets past you gives no heal.
+Kings arrive at 0:15 and every 20 seconds after that. Reinforcements stop during the fight. Once the last King falls or crosses the line, the crowd clears and a 4.5-second **REST** countdown begins. Use the break to pick your next upgrade. Reinforcements return gradually over the next five seconds. Kings that don't offer a choice restore one heart each, including both Twin Kings. A King that gets past you gives nothing.
 
 - **Wave 2** — Purple Weavers zigzag across firing lanes. Aim ahead of them.
 - **Wave 3** — Green Splitters release two orange sprinters when killed. Sweep both sides after the split.
@@ -160,4 +160,4 @@ npx --yes wrangler@4.173.1 dev --local --assets dist
 
 ### Start a fresh leaderboard
 
-In [worker.js](worker.js), change `env.SCORES.getByName('global')` to an unused name such as `env.SCORES.getByName('season-2')` and push to `main`. The new board starts empty. Reusing the old name restores the old standings. Browser bests stay local. Runs started before the switch can only save locally when they finish on the new board.
+In [worker.js](worker.js), raise `season` by one and push to `main`. Scores start empty and players keep their names. Setting the old number restores the old standings. Browser bests stay local. Runs started before the switch can only save locally.
