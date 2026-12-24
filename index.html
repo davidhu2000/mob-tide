@@ -121,6 +121,20 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 .perk>span{justify-self:start}
 #bounty:focus{outline:0}
 .perk svg{width:2em;height:2em;filter:drop-shadow(0 .08em #102953)}
+.perk.gear{min-height:4.4em}.gear .twist{color:#d5ecff}.gear .set{color:#fff}.gear i{font-style:normal;color:#ffc2b0}
+.gear{border-color:var(--glow);width:min(14.4em,calc(100vw - 118px))}
+.gearRow{display:grid;grid-template-columns:1fr auto;gap:.35em;align-items:stretch}
+.again{width:2.6em;min-height:44px;min-width:44px;padding:0;color:#fff;background:#102b52;border-color:#3f6a9c;box-shadow:none;align-content:center;gap:.2em}
+.again:disabled{opacity:.35}.again svg{width:1.4em;height:1.4em}.again>*{pointer-events:none}
+.again kbd,#skipGear kbd{font:inherit;font-size:.6em;padding:.1em .35em;border:.1em solid #ffffff78;border-radius:.32em}
+#skipGear{display:inline-flex;align-items:center;justify-content:center;font-size:.8em;min-height:44px;padding:.2em 1.6em;color:#fff;background:none;border-color:#6f9cc8;box-shadow:none}
+#skipGear[hidden]{display:none}
+#skipGear kbd{margin-left:.6em}
+.fresh .perk{animation:deal .28s ease-out}
+.jackpot{animation:jackpot .7s ease-in-out infinite alternate!important}
+@keyframes deal{from{transform:rotateX(85deg);filter:brightness(2.4)}}
+@keyframes jackpot{from{box-shadow:0 0 .2em .1em var(--glow)}to{box-shadow:0 0 1.1em .4em var(--glow);filter:brightness(1.22)}}
+@media(prefers-reduced-motion:reduce){.fresh .perk,.jackpot{animation:none!important;box-shadow:0 0 .8em .3em var(--glow)}}
 .perk b{display:block;font-weight:400;font-size:1.02em;text-transform:uppercase}
 .perk small{display:block;font-size:.7em;margin-top:.25em;color:#fff3ae}
 .perk kbd{font:inherit;font-size:.7em;padding:.2em .42em;border:.1em solid #ffffff78;border-radius:.32em;background:#10295396}
@@ -219,7 +233,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 @media(any-pointer:coarse){
   #game{--dock:clamp(86px,12dvh,104px)}
   #game.compact #tools{font-size:1em}
-  #keysHelp,.perk kbd{display:none}
+  #keysHelp,#bounty kbd{display:none}
   #game.started #field{height:min(100%,calc((100% - var(--dock)) / .9))}
   #game #orders{width:100%;height:var(--dock);bottom:0;padding:7px 2% 10px;gap:1.4%;grid-template-columns:1.55fr 1fr .85fr 1fr;background:linear-gradient(#274b78,#102953);border-top:2px solid #122544;font-size:clamp(14px,min(4.45vw,2.35dvh),20px)}
   #orders kbd,#orders .trade span+span:before,#orders .tactic.chosen .trade{display:none}
@@ -237,6 +251,10 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   #game{--dock:74px}
   #game #tools{font-size:clamp(18px,3vw,23px)}
   #game :is(#panel,#bounty){font-size:clamp(16px,4.6dvh,23px);gap:.32em;padding:.65em 1em}
+  #perkList:has(.gearRow){grid-template-columns:repeat(3,1fr)}
+  .gearRow{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .gear{width:min(12em,27vw)}
+  .again{width:auto}
   #help{max-width:min(70vw,32em);line-height:1.2}
   #game #orders{grid-template-columns:1fr min(21%,126px) min(16%,90px) min(21%,126px);font-size:16px}
   #steerPad{max-width:176px}
@@ -301,7 +319,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
         Skip the gate beside a steel crate to gamble on two weapon levels.<br><br>
         Hit one enemy with <b style="color:#ffb348">fire</b> and <b style="color:#63b4ff">water</b> or <b style="color:#c4f6ff">ice</b> within 2s for steam and bonus damage.<br><br>
         <b style="color:#ffc13d">DEAL</b> gates give more, but cost what's marked in red.<br><br>
-        Beat a King to heal one heart. Every other King, starting with the first, makes you choose a perk or a heart.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
+        Beat a King to heal one heart. The first King and every other one after it offer a perk or a heart. The rest offer gear.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
       </div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
       <div id="unlocked" role="status"></div>
@@ -312,8 +330,9 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     </section>
     <section id="bounty" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="bountyTitle" hidden>
       <h1 id="bountyTitle">KING DOWN!</h1>
-      <p>Pick one.</p>
+      <p id="bountyNote">Pick one.</p>
       <div id="perkList"></div>
+      <button id="skipGear" hidden>SKIP<kbd>S</kbd></button>
     </section>
   </div>
   <dialog id="install" aria-labelledby="installTitle">
@@ -1070,12 +1089,13 @@ const elements={
 // Fire steams with water or ice. Lightning doesn't react.
 const reacts=(a,b)=>a&&b&&a!==b&&a!=='lightning'&&b!=='lightning'&&(a==='fire'||b==='fire');
 // Gear pieces last for the run. Each slot holds one, so an element's set grows only while you stay loyal to it.
+// Picking a piece you already wear raises its level. `steps` lists the bonus in percent at each level.
 const gearParts={
-  helm:{name:'Helm',icon:'M3 15Q2 3 12 3Q22 3 21 15V20H15V14H9V20H3Z'},
-  vest:{name:'Vest',icon:'M6 2L9.5 5H14.5L18 2L23 7L19 11V22H5V11L1 7Z'},
-  gloves:{name:'Gloves',icon:'M6 12V5Q6 3 7.7 3Q9.3 3 9.5 5Q9.5 2 11.5 2Q13.5 2 13.5 5Q14 3 15.6 3Q17.5 3 17.5 6V12L20 10Q23 10 21.5 13L17 19V22H7V18Q6 15 6 12Z'},
-  boots:{name:'Boots',icon:'M6 2H14V12L20 14Q23 16 22 21H5Z'},
-  crest:{name:'Crest',rare:true,icon:'M12 1L15 8L23 9L17 14L19 22L12 18L5 22L7 14L1 9L9 8Z'}
+  helm:{name:'Helm',steps:[10,15,20],text:n=>'+'+n+'% fire rate',icon:'M3 15Q2 3 12 3Q22 3 21 15V20H15V14H9V20H3Z'},
+  vest:{name:'Vest',steps:[15,20,25],text:n=>n+'% wider shots',icon:'M6 2L9.5 5H14.5L18 2L23 7L19 11V22H5V11L1 7Z'},
+  gloves:{name:'Gloves',steps:[15,20,25],text:n=>'+'+n+'% damage',icon:'M6 12V5Q6 3 7.7 3Q9.3 3 9.5 5Q9.5 2 11.5 2Q13.5 2 13.5 5Q14 3 15.6 3Q17.5 3 17.5 6V12L20 10Q23 10 21.5 13L17 19V22H7V18Q6 15 6 12Z'},
+  boots:{name:'Boots',steps:[10,15,20],text:n=>n+'% chance to block a breach',icon:'M6 2H14V12L20 14Q23 16 22 21H5Z'},
+  crest:{name:'Crest',rare:true,steps:[20,30,40],text:n=>'Powers last '+n+'% longer',icon:'M12 1L15 8L23 9L17 14L19 22L12 18L5 22L7 14L1 9L9 8Z'}
 };
 const parts=Object.keys(gearParts), fullGear=parts.length;
 const sets={
@@ -1084,9 +1104,12 @@ const sets={
   ice:{hue:188,dark:1.12,finale:'ABSOLUTE ZERO',brief:['HITS SLOW','HITS FREEZE'],gap:8,bonus:['Hits slow','Hits sometimes freeze','Everything freezes every 8s']},
   lightning:{hue:50,finale:'THUNDERSTORM',brief:['HITS ARC','TRIPLE ARCS'],gap:.45,bonus:['Hits arc to one enemy','Arcs hit three and reach further','Constant strikes from above']}
 };
-const pieceGap=22;
-let gear={},fullSet=null,nextPiece,finaleAt=0,surge=null,iceAt=-9,flareAt=0,arcAt=0;
+const maxGear=3, rerollsPerRun=3;
+const bootTwist={fire:'burns the crowd',water:'throws the crowd back',ice:'freezes the crowd',lightning:'strikes the crowd'};
+let gear={},gearLevel={},rerolls=rerollsPerRun,gearAt=0,fullSet=null,finaleAt=0,surge=null,iceAt=-9,flareAt=0,arcAt=0;
 const setCount=element=>parts.filter(part=>gear[part]===element).length;
+// Boots have their own twist. Everything else counts double with a gun or power of its element.
+const gearBonus=(part,element)=>gear[part]?gearParts[part].steps[gearLevel[part]-1]/100*(part!=='boots'&&gear[part]===element?2:1):0;
 function elementIcon(element,x,y,size){
   const {icon,color}=elements[element];
   local(x,y,size);
@@ -1455,7 +1478,7 @@ function drawShots(t){
         rect(x-7*scale,shot.y,14*scale,length,6,grad(0,shot.y,0,shot.y+length,'#8121ff','#f267ff99','#d53cff00'));
         rect(x-2*scale,shot.y,4*scale,length*.58,2,'#fff5ff');
       }
-      tracer(x,shot.y,shot.gun.name,shot.overdrive?scale*.82:scale);
+      tracer(x,shot.y,shot.gun.name,(shot.overdrive?.82:1)*(shot.wide||1)*scale);
     }
   }
 }
@@ -1475,7 +1498,7 @@ const deals={
   RUSH:{gain:'+100% RATE',cost:'20s, THEN −30%',ok:()=>rate>=rateStep&&!rushEnd,
     take(){rushEnd=elapsed+20},text:()=>'+100% FIRE RATE FOR 20s'}
 };
-const fireRate=()=>rate+(rushEnd?100:0);
+const fireRate=()=>rate+(rushEnd?100:0)+Math.round(100*gearBonus('helm',equipped().element));
 function rewardName(kind){
   if(kind==='TROOPS')return recruits()===2?'+2 TROOPS':'+1 TROOP';
   if(kind==='RATE')return '+'+rateGain()+'% RATE';
@@ -1629,10 +1652,6 @@ function podShape(drop,t){
   const s=clamp(span(drop.y)/530,.72,1.08);
   return {x:project(drop.x,drop.y),y:drop.y+4*sin(5*t)*s,s};
 }
-function pieceInfo({part,element}){
-  const {name,icon}=gearParts[part],loses=gear[part];
-  return {name:element,icon,color:'#fff',element,loses,gain:name+' • '+(loses?'lose '+loses:setCount(element)+1+' of '+fullGear)};
-}
 // The five gear slots run down the left edge on narrow screens and beside the info bar on wide ones.
 function drawGear(){
   const narrow=W<840,size=30;
@@ -1644,6 +1663,10 @@ function drawGear(){
     local(x-9.6,y-9.6,.8);
     path(gearParts[part].icon,element?'#fff':'#ffffff4d',element?'#102953':null,2);
     c.restore();
+    if(gearLevel[part]>1){
+      oval(x+12,y+11,8,8,'#102953','#fff',1.2);
+      label(gearLevel[part],x+12,y+11.5,13,'#ffe556');
+    }
   });
   c.restore();
 }
@@ -1658,15 +1681,15 @@ function drawPod(drop,t){
     path('M28 1L46 -9L43 -4L30 4Z','#56d8ff');
     c.restore();
   }
-  const item=drop.part?pieceInfo(drop):tactics[drop.kind],{name,gain,icon,color,element}=item;
+  const {name,gain,icon,color,element}=tactics[drop.kind];
   const rim=[0,-41,34,-21,34,20,0,40,-34,20,-34,-21];
-  poly(rim,drop.part?elements[element].color:grad(0,-39,0,38,'#ffffb6','#ffcc0e','#ff8e00'),'#42164c',4);
+  poly(rim,grad(0,-39,0,38,'#ffffb6','#ffcc0e','#ff8e00'),'#42164c',4);
   poly([0,-32,27,-16,27,15,0,31,-27,15,-27,-16],grad(0,-32,0,31,'#3a5fa8','#14285a'),'#65236b',2);
   path('M-23 -9L-23 -14L0 -27L13 -20',null,'#ffffff9c',3);
   local(-20.4,-20.4,1.7);path(icon,color,'#0d1f45',1.2);c.restore();
   if(element)elementIcon(element,-29,-31,.95);
-  label(name.toUpperCase(),0,57,24,drop.part?elements[element].color:'#fff','#102953',6);
-  label(gain,0,78,17,item.loses?'#ffb0a0':'#ffeb92','#102953',5);
+  label(name.toUpperCase(),0,57,24,'#fff','#102953',6);
+  label(gain,0,78,17,'#ffeb92','#102953',5);
   c.restore();
 }
 let charge=0,nextBoss=15,bossActive=false,regroupUntil=0,kills=0,kingsDefeated=0,soldiers=[],halfWidth=0;
@@ -1692,8 +1715,8 @@ function runner(x,y,type,rng=rand){
   // From about 2:15 everyone toughens up, since the crowds have stopped growing.
   const late=max(0,level-10);
   // Growth per level eases off at 3:20, so there is no single wall that ends every run.
-  // From about 2:45 it also compounds by 10% a level, or a strong squad could outgrow the mob.
-  const surge=1.1**max(0,level-16);
+  // From about 2:35 it also compounds by 13% a level, or a strong squad could outgrow the mob.
+  const surge=1.13**max(0,level-14);
   const hp=type===TITAN?38*(1+1.5*perk('titan')):floor((1+late*.07+min(late,11)*.03)*surge*(
     type===KING?(40+pressureTime()*.62)*kingHealth[bossStage()]
     :type===WEAVER?2+floor(level/4):type===SPLITTER?3+floor(level/2):type===CAPTAIN?7+level
@@ -2121,9 +2144,25 @@ function drawEffects(){
     rect(mid-half*hitTime/2,lineY()-7,half*hitTime,8,4,'#76ffff');
   }
 }
+function bootSave(){
+  const element=gear.boots,near=enemies.filter(e=>e.hp>0&&e.y>=20&&e.y<lineY()),d=setPower()*4;
+  hitTime=1.4;
+  if(element==='water'||element==='fire')surge={element,at:elapsed,hit:new Set()};
+  else if(element==='ice'){
+    for(const e of near)freezeRunner(e,e.type===KING?1:2.2);
+    iceAt=elapsed;
+  }else for(const e of near.sort((a,b)=>b.y-a.y).slice(0,14)){
+    impacts.push({from:{x:e.x,y:max(0,e.y-420)},to:{x:e.x,y:e.y},at:elapsed,gold:true});
+    strike(e,{hp:d,bomb:true});
+  }
+  announce('BOOTS SAVED A HEART!',1.6);
+  burst(squad,lineY(),[elements[element].color,'#fff','#ffdb1e'],28,1.8);
+  note(330,990,.35,.16,0,'triangle');note(660,1320,.3,.1,.12);
+}
 function damage(breach){
   if(hitTime>0)return;
   const held=perk('wall');
+  if(!held&&Math.random()<gearBonus('boots'))return bootSave();
   if(held)perks.wall=0;else lives--;
   hitTime=held?1.4:2;
   note(210,40,.47,.27,0,'triangle');hud();
@@ -2210,7 +2249,7 @@ function openingBag(){
 function resetItems(){
   active={};jammed=false;pods=[];
   steam=[];nextPod=1.3;
-  gear={};fullSet=surge=null;dyes={};nextPiece=20;finaleAt=flareAt=arcAt=0;iceAt=-9;
+  gear={};gearLevel={};rerolls=rerollsPerRun;gearAt=0;fullSet=surge=null;dyes={};finaleAt=flareAt=arcAt=0;iceAt=-9;
   bag=openingBag();
   for(const card of cards)setCard(card);
 }
@@ -2225,24 +2264,12 @@ function dealPods(){
   for(const kind of pair)bag.splice(bag.indexOf(kind),1);
   return shuffle(pair).map((kind,i)=>({kind,x:i ? .3:-.3,...fromTop(112,-70)}));
 }
-// One piece at a time, so it's easy to steer around. It never takes a slot from your biggest set,
-// and each step makes the next matching piece a rarer find.
-const matchOdds=[.5,.5,.4,.22,.12];
-function dealPiece(){
-  const most=max(...Object.keys(sets).map(setCount));
-  const spare=parts.filter(part=>most<2||!gear[part]||setCount(gear[part])<most);
-  const part=shuffle(spare.flatMap(part=>gearParts[part].rare?[part]:[part,part,part]))[0];
-  const open=shuffle(Object.keys(sets).filter(element=>gear[part]!==element)),lucky=Math.random()<matchOdds[most];
-  const element=open.find(el=>(setCount(el)===most)===lucky)||open[0];
-  return {part,element,x:Math.random()<.5?-.3:.3,...fromTop(112,-70)};
-}
 function movePods(dt){
   if(!pods.length){
-    // Offer one pair or gear piece at a time, and never while a gate choice is still open.
-    const pieces=elapsed>=nextPiece&&!fullSet;
-    if(!pieces&&(elapsed<nextPod||cards.every(card=>card.dataset.kind))||supply.gates.some(g=>!g.takenAt&&g.y<430))return;
-    if(pieces){pods=[dealPiece()];nextPiece=elapsed+pieceGap}
-    else{pods=dealPods();nextPod=elapsed+podGap-2*perk('drops')}
+    // Offer one pair at a time, and never while a gate choice is still open.
+    if(elapsed<nextPod||cards.every(card=>card.dataset.kind)||supply.gates.some(g=>!g.takenAt&&g.y<430))return;
+    pods=dealPods();
+    nextPod=elapsed+podGap-2*perk('drops');
   }
   const unit=squadScale();
   for(const pod of pods)descend(pod,194,dt);
@@ -2254,16 +2281,101 @@ function movePods(dt){
       return dy<=41*s&&abs(laneX(barrelX(man))-gunSide*unit-x)<=22*unit+(dy<=16*s?53:34)*s;
     });
   });
-  if(caught)(caught.part?takePiece:takePod)(caught);
+  if(caught)takePod(caught);
   else if(pods[0].y>950)pods=[];
 }
-function takePiece(pod){
-  const {part,element}=pod,{finale,brief}=sets[element],{color}=elements[element];
+// The odds that a card fits your biggest set, by its size. Each step is rarer, and a reroll is always luckier.
+const matchOdds=[0,.25,.13,.06,.018], rerollOdds=[0,.25,.2,.12,.08];
+let gearOffer=[],gearSeen=new Set();
+// One card. A matching piece adds to your biggest set. Others never break it, and duplicates level up.
+function dealPiece(odds=matchOdds){
+  const names=Object.keys(sets),most=max(...names.map(setCount));
+  const all=parts.flatMap(part=>names.map(element=>({part,element}))).filter(({part,element})=>{
+    if(gearSeen.has(part+element))return false;
+    if(gear[part]===element)return gearLevel[part]<maxGear;
+    return most<2||!gear[part]||setCount(gear[part])<most;
+  });
+  const matches=({part,element})=>gear[part]!==element&&most>0&&setCount(element)===most;
+  const lucky=Math.random()<odds[most];
+  const pool=all.filter(card=>matches(card)===lucky),from=pool.length?pool:all.filter(card=>!matches(card));
+  const card=shuffle(from.flatMap(card=>gearParts[card.part].rare?[card]:[card,card,card]))[0];
+  if(card)gearSeen.add(card.part+card.element);
+  return card;
+}
+function offerGear(){
+  gearOffer=[];gearSeen=new Set();
+  for(let i=0;i<3;i++){
+    const card=dealPiece();
+    if(card)gearOffer.push(card);
+  }
+  if(!gearOffer.length)return;
+  shuffle(gearOffer).forEach((card,i,all)=>gearOffer[i]=card);
+  showGear();
+  offeredAt=performance.now();
+  mode('perk');
+  note(392,587,.22,.1,0,'triangle');note(587,880,.26,.1,.13,'triangle');
+}
+function gearButton({part,element},i){
+  const {name,icon,steps,text}=gearParts[part],{color}=elements[element],worn=gear[part]===element;
+  const level=worn?gearLevel[part]+1:1,count=setCount(element)+!worn,title=element[0].toUpperCase()+element.slice(1);
+  const button=document.createElement('button'),wins=!worn&&count===fullGear;
+  button.className='perk gear'+(wins?' jackpot':'');
+  button.style.setProperty('--glow',color);
+  const twist=part==='boots'?'A block '+bootTwist[element]:'Double with '+element+(part==='crest'?' powers':' guns');
+  const lose=!worn&&gear[part]?'Replaces '+gear[part]+(gearLevel[part]>1?' level '+gearLevel[part]:''):'';
+  const goal=worn?'':wins?sets[element].finale+'!':count===2||count===3?sets[element].brief[count-2]:'';
+  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'" fill="'+color+'" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+
+    '<span><b>'+title+' '+name+'</b><small>'+(worn?text(steps[level-2])+' → '+steps[level-1]+'%':text(steps[0]))+'</small><small class="twist">'+twist+'</small>'+
+    '<small class="set">'+(worn?'LEVEL '+level:'SET '+count+'/'+fullGear+(goal?' • '+goal:''))+'</small>'+(lose?'<small><i>'+lose+'</i></small>':'')+'</span><kbd>'+(i+1)+'</kbd>';
+  bindTap(button,()=>{if(performance.now()-offeredAt>400)wearGear(gearOffer[i])});
+  return button;
+}
+function showGear(fresh){
+  $('bountyTitle').textContent='GEAR UP!';
+  $('bountyNote').textContent=rerolls+(rerolls===1?' reroll':' rerolls')+' left this run';
+  $('perkList').replaceChildren(...gearOffer.map((card,i)=>{
+    const row=document.createElement('div'),again=document.createElement('button');
+    row.className='gearRow'+(i===fresh?' fresh':'');
+    again.className='again';again.disabled=!rerolls;
+    again.setAttribute('aria-label','Reroll '+card.element+' '+gearParts[card.part].name);
+    again.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5V11H13M18.4 10.5A7.5 7.5 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><kbd>'+'QWE'[i]+'</kbd>';
+    bindTap(again,()=>{if(performance.now()-offeredAt>400)reroll(i)});
+    row.append(gearButton(card,i),again);
+    return row;
+  }));
+  $('skipGear').hidden=false;
+}
+function reroll(i){
+  if(state!=='perk'||!rerolls||!gearOffer[i])return;
+  const card=dealPiece(rerollOdds);
+  if(!card)return;
+  rerolls--;
+  gearOffer[i]=card;
+  showGear(i);
+  const wins=gear[card.part]!==card.element&&setCount(card.element)===fullGear-1;
+  if(wins)[523,659,784,1047,1319].forEach((f,k)=>note(f,f*1.01,.35,.13,k*.07,'triangle'));
+  else{note(300,620,.12,.09);note(520,880,.14,.07,.07)}
+  $('perkList').children[i].lastChild.focus({preventScroll:true});
+}
+function skipGear(){
+  if(state!=='perk'||!gearOffer.length||performance.now()-offeredAt<=400)return;
+  gearOffer=[];
+  mode('running');
+}
+function wearGear({part,element}){
+  if(state!=='perk')return;
+  gearOffer=[];
+  mode('running');
+  const {finale,brief}=sets[element],{color}=elements[element],worn=gear[part]===element;
   gear[part]=element;
+  gearLevel[part]=worn?gearLevel[part]+1:1;
   const count=setCount(element),title=element.toUpperCase();
-  burst(pod.x,pod.y,[color,'#fff','#ffdb1e'],24,1.4);
-  dismiss(pods.filter(p=>p!==pod));
-  pods=[];
+  burst(squad,lineY()+25,[color,'#fff','#ffdb1e'],24,1.4);
+  if(worn){
+    announce(title+' '+gearParts[part].name.toUpperCase()+' LEVEL '+gearLevel[part],1.3);
+    note(660,1320,.2,.1);
+    return;
+  }
   if(count===fullGear){
     fullSet=element;dyes={};finaleAt=elapsed+1;
     store('set.'+element,setsDone(element)+1);
@@ -2297,7 +2409,7 @@ function dismiss(drops){
 function useItem(card){
   const kind=card.dataset.kind,item=tactics[kind];
   if(state!=='running'||card.disabled||!item)return;
-  const effect=active[kind]={card,start:elapsed,end:elapsed+(item.seconds||8)*(kind==='airstrike'?1:1+.35*perk('fuse'))};
+  const effect=active[kind]={card,start:elapsed,end:elapsed+(item.seconds||8)*(kind==='airstrike'?1:1+.35*perk('fuse')+gearBonus('crest',item.element))};
   if(kind==='airstrike')effect.salvos=0;
   if(kind==='sentry'||kind==='vortex'){
     effect.y=kind==='sentry'?650:420;
@@ -2418,6 +2530,8 @@ function regroup(){
   supply=nextSupply(supply.index+1);
   // The Kings at 0:15, 0:55 and every 40 seconds after that carry a perk, but only if you beat them.
   if(crowned&&choiceKing())perkAt=elapsed+.7;
+  // The others hand out gear. So does the first King, to start every run with a piece.
+  if(crowned&&(!choiceKing()||nextBoss===35))gearAt=elapsed+.8;
   crowned=false;
 }
 function offerPerks(){
@@ -2425,6 +2539,8 @@ function offerPerks(){
   const offer=shuffle(Object.keys(perkTypes).filter(kind=>perk(kind)<perkTypes[kind].most)).slice(0,hurt?2:3);
   if(hurt)offer.push('heart');
   if(!offer.length)return;
+  gearOffer=[];$('skipGear').hidden=true;
+  $('bountyTitle').textContent='KING DOWN!';$('bountyNote').textContent='Pick one.';
   $('perkList').replaceChildren(...offer.map((kind,i)=>{
     const {name,text,color,icon}=perkTypes[kind]||newHeart,button=document.createElement('button');
     button.className='perk';
@@ -2539,6 +2655,7 @@ function hitCrate(shot){
   if(!box.hp){
     blast={x:box.x,y:box.y,left:.4};
     collect('WEAPON',box.x,box.y-45,2);
+    gearAt=elapsed+.6;
     dismiss(supply.gates.filter(g=>!g.takenAt&&g.y<lineY()));
     supply.gates=[];supply.crate=null;
   }
@@ -2559,11 +2676,12 @@ function fire(soldier){
   // Each level past Quake adds two damage, plus one to splash, arcs and shockwaves.
   const plus=max(0,weaponLevel-topLevel);
   const damage=gun.damage+(borrowed()?floor(weaponLevel/3):2*plus)+(active.lance?2:0);
+  const power=1+gearBonus('gloves',gun.element),wide=1+gearBonus('vest',gun.element);
   soldier.flash=1;
   for(const dx of gun.name==='TWIN'?[-4,4]:[0]){
     shots.push({x:barrelX(soldier)+dx*squadScale()/laneWidth(),y:barrelY(soldier)-gunReach*squadScale(),gun,plus,
       lance:!!active.lance,overdrive:!!active.overdrive,element:active.overdrive?'fire':gun.element,
-      hp:damage,speed:gun.speed*(1+rate/100)});
+      hp:damage*power,wide,speed:gun.speed*(1+rate/100)});
   }
 }
 function aim(dt){
@@ -2794,7 +2912,7 @@ function advanceShots(dt){
     shot.y-=dt*shot.speed;
     if(shot.y<(shot.gun===specials.flamer?350:0)||abs(x-mid)>span(shot.y)*.49){shot.hp=0;continue}
     // A round keeps its original effects if the squad upgrades mid-flight.
-    const kind=shot.gun.name,radius=(kind==='SONIC'?sonicWidth(shot.y):shot.gun.radius)*scale;
+    const kind=shot.gun.name,radius=(kind==='SONIC'?sonicWidth(shot.y):shot.gun.radius)*(shot.wide||1)*scale;
     const crate=supply.crate;
     const box=crate&&crate.y<lineY()&&shot.y<=crate.y&&before>=crate.y-80*crateScale()
       &&abs(x-project(crate.x,crate.y))<=72*crateScale()+radius;
@@ -2978,6 +3096,7 @@ function update(dt){
   aim(dt);moveSupply(dt);movePods(dt);fight(dt);effects(dt);
   if(kills!==previousKills)$('tally').textContent=killLabel();
   if(perkAt&&elapsed>=perkAt&&state==='running'){perkAt=0;offerPerks()}
+  if(gearAt&&elapsed>=gearAt&&state==='running'){gearAt=0;offerGear()}
 }
 const killLabel=()=>kills.toLocaleString('en-US')+(kills===1?' KILL':' KILLS');
 function mode(next){
@@ -3191,7 +3310,7 @@ const guideIntros=[
   'Stats are for one soldier at 100% fire rate. Damage left after a kill carries through to the next enemy, except with Rockets and Tesla. Each level past 7 adds 2 damage.',
   'Hit an enemy with fire and water, or fire and ice, within 2 seconds for steam: double damage for 1.5 seconds. Guns marked with an element count too.',
   'The Kings at 0:15, 0:55 and every 40 seconds after offer a choice when you beat them. If you\'ve lost a heart, one card heals you instead.',
-  'Gear arrives one piece at a time from 0:20 and lasts the whole run. Steer around a piece to skip it. You have five slots: helm, vest, gloves, boots and the rare crest. A new piece replaces whatever is in its slot, but never part of your biggest set once two match. Wear all five in one element for its finale.'
+  'Choose gear after the first King, every King without a perk choice, and every steel crate you break. Each slot holds one piece, and picking the same piece again raises its level. You get three rerolls a run. New gear never replaces part of your biggest set once two match.'
 ];
 let guideTab=0;
 function guideRow(art,title,tag,text,element,now,stats=[]){
@@ -3246,6 +3365,11 @@ function showGuide(tab=guideTab){
       return guideRow(iconArt(elements[element]),element,have?'YOU HAVE '+have:'',
         done?'Completed '+done+(done===1?' time.':' times.'):'Not completed yet.',null,have>1,
         [['2 PIECES',bonus[0]],['3 PIECES',bonus[1]],['ALL 5: '+finale,bonus[2]]]);
+    }),...parts.map(part=>{
+      const {name,icon,rare,steps,text}=gearParts[part],element=playing&&gear[part];
+      return guideRow(iconArt({icon,color:element?elements[element].color:'#fff'}),name,element?'LEVEL '+gearLevel[part]:rare?'RARE':'',
+        text(steps[0])+'. '+(part==='boots'?'A block also hits the crowd with its element.':'Doubled with '+(part==='crest'?'powers':'guns')+' of the same element.'),element||null,!!element,
+        steps.map((n,i)=>['LEVEL '+(i+1),n+'%']));
     }));
   }else list.replaceChildren(...Object.keys(perkTypes).map(kind=>{
     const item=perkTypes[kind],have=playing?perk(kind):0;
@@ -3311,6 +3435,7 @@ function bindTap(button,action){
       &&button.contains(document.elementFromPoint(e.clientX,e.clientY)))action();
   };
 }
+bindTap($('skipGear'),skipGear);
 for(const card of cards)bindTap(card,()=>useItem(card));
 bindTap($('launch'),launch);
 bindTap($('pause'),pause);
@@ -3350,7 +3475,11 @@ addEventListener('keydown',e=>{
     return;
   }
   if(e.repeat)return;
-  if(state==='perk'&&/^(Digit|Numpad)[123]$/.test(code))$('perkList').children[code.at(-1)-1]?.click();
+  if(state==='perk'&&/^(Digit|Numpad)[123]$/.test(code))$('perkList').querySelectorAll('.perk')[code.at(-1)-1]?.click();
+  if(state==='perk'&&gearOffer.length){
+    if('KeyQ KeyW KeyE'.includes(code))reroll('QWE'.indexOf(code.at(-1)));
+    if(code==='KeyS')skipGear();
+  }
   if(code==='KeyQ'||code==='KeyE')useItem(cards[code==='KeyQ'?0:1]);
   if(code==='KeyM')toggleSound();
   if(code==='KeyP'||code==='Escape')pause();

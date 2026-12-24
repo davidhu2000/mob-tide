@@ -3,7 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 const origins = ['https://davidhu.io', 'https://www.davidhu.io', 'https://davidhu2000.github.io'];
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 // Raise this to reset the scores. Names carry over, and going back restores the old standings.
-const season = 3;
+const season = 4;
 const scoresTable = 'scores_' + season;
 const runsTable = 'runs_' + season;
 const callsigns = ['Mako', 'Viper', 'Falcon', 'Otter', 'Lynx', 'Orca', 'Tiger', 'Cobra', 'Wolf', 'Raven'];

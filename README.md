@@ -13,7 +13,8 @@ Defend the blue line for as long as you can. You start with three hearts, three 
 | Choose an upgrade or power | Steer any soldier into one side of a pair |
 | Use a saved item | Tap its slot or press Q for left or E for right |
 | Launch a charged Titan | Tap Launch in the middle or press Space |
-| Pick a perk | Tap a card or press 1, 2 or 3 |
+| Pick a perk or gear | Tap a card or press 1, 2 or 3 |
+| Reroll or skip gear | Tap the arrow beside a card or press Q, W or E. Tap Skip or press S |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle fullscreen | Tap the expand icon beside Play or Fullscreen in the pause menu |
 | Look up guns, powers, perks and sets | Tap **?** on the start screen, or Guide in the pause menu |
@@ -83,9 +84,21 @@ A red marker flags the next enemy within a second of crossing. Watch for a tight
 
 ## Elemental sets
 
-From 0:20, a pod with one piece of gear arrives about every 22 seconds. Fly into it to wear it, or steer around it to skip it. Gear lasts for the whole run and doesn't use a power slot.
+The game pauses for a choice of three gear pieces after the first King, after each King that doesn't offer a perk, and whenever you break a steel crate. As with perks, you have to beat the King. Take one or skip.
 
-You have five gear slots: helm, vest, gloves, boots and a rarer crest. Each holds one piece in one element, and a new piece replaces the old one. The pod warns you when it would. From two matching pieces on, gear never replaces part of your biggest set. The slots sit on the left edge on narrow screens and beside the info bar on wide ones. Their border lights up once that element has a bonus.
+You have five slots: helm, vest, gloves, boots and a rarer crest. Each holds one piece in one element for the whole run. A piece in a filled slot replaces what's there, and the card says so. Picking the piece you already wear raises its level instead, up to three. From two matching pieces on, gear never replaces part of your biggest set.
+
+| Slot | Level 1 / 2 / 3 | Element bonus |
+| --- | --- | --- |
+| Helm | +10 / 15 / 20% fire rate | Doubled with a gun of its element |
+| Vest | 15 / 20 / 25% wider shots | Doubled with a gun of its element |
+| Gloves | +15 / 20 / 25% damage | Doubled with a gun of its element |
+| Boots | 10 / 15 / 20% chance to block a breach | A block burns, throws back, freezes or strikes the crowd |
+| Crest | Powers last 20 / 30 / 40% longer | Doubled for powers of its element |
+
+You get **three rerolls per run**. Each swaps one card for another you haven't seen in that choice, with better odds of fitting your set. A card that completes a set glows.
+
+The slots sit on the left edge on narrow screens and beside the info bar on wide ones. Their border lights up once that element has a bonus.
 
 | Set | 2 pieces | 3 pieces | All 5 |
 | --- | --- | --- | --- |
@@ -94,9 +107,9 @@ You have five gear slots: helm, vest, gloves, boots and a rarer crest. Each hold
 | Ice | Hits slow enemies | Hits sometimes freeze them | **Absolute Zero:** everything freezes every 8 seconds |
 | Lightning | Hits arc to one enemy | Arcs hit three and reach further | **Thunderstorm:** constant strikes from above |
 
-Bonuses stack, and they grow with your gun, troops and fire rate. Kings can't be pushed and freeze for half as long. A full set recolors your squad for the rest of the run, and no more gear arrives.
+Bonuses stack, and they grow with your gun, troops and fire rate. Kings can't be pushed and freeze for half as long. A full set recolors your squad for the rest of the run. After that, gear choices only offer upgrades.
 
-Each step makes the next matching piece a rarer find. Chasing one element finishes a set in roughly 1 in 10 average runs, and more often in long ones. Two smaller sets are the safer bet. Fire with water or ice makes steam on its own. The guide's Sets tab counts the sets you've completed in this browser.
+Each step makes the next matching piece a rarer find. Chasing one element finishes a set in roughly 1 in 7 runs. Two smaller sets are the safer bet. Fire with water or ice makes steam on its own. The guide's Sets tab counts the sets you've completed in this browser.
 
 ## Perks
 
@@ -117,7 +130,7 @@ Pause to see the perks and gear you have.
 
 ## Late game
 
-Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. From about 2:45 their health also compounds, so most runs end between three and five minutes.
+Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. From about 2:35 their health also compounds, so most runs end between three and five minutes.
 
 ## Upgrades
 
@@ -128,7 +141,7 @@ Upgrades come in pairs. **Take one and the other disappears.** The **OR** marker
 3. **Safe or steel** — Arrives after the other Kings. A gate with troops or fire rate reaches you first. Take it and the steel crate disappears. Let it pass and keep shooting to break the crate for **two weapon levels**. You have about 12 seconds from when the crate appears. Run out of time and you get nothing.
 
 - **Gate** — Touch any part with any soldier. The PASS sign turns yellow when a soldier is lined up. You can still catch a gate with the back row after it passes the blue line. Bullets pass straight through. Lean toward the side you want. A squad in the middle takes neither, however wide it is.
-- **Steel crate** — Land 150 shots for levels 0–1, 300 for levels 2–4, and 600 for level 5 and beyond. Each projectile counts once, regardless of damage. Breaking the crate closes the gate if it's still open and pushes enemies back. Gatling, Overdrive and Twin all help.
+- **Steel crate** — Land 150 shots for levels 0–1, 300 for levels 2–4, and 600 for level 5 and beyond. Each projectile counts once, regardless of damage. Breaking the crate also offers a gear choice, closes the gate if it's still open and pushes enemies back. Gatling, Overdrive and Twin all help.
 - **Red DODGE gate** — These can appear between offers after the second King fight. If any soldier touches one, lose one soldier or 15 percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
 
 - **Gold DEAL gate** — From about 0:45, a deal sometimes replaces the second gate in the first two kinds of offer. It pays more than a plain gate and costs what's marked in red:
