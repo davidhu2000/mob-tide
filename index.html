@@ -170,6 +170,10 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #guideList b{font-weight:400;font-size:.9em}
 #guideList em{font-style:normal;font-size:max(11px,.62em);color:#ffe477;margin-left:.6em}
 #guideList p{margin:.2em 0 0;font-size:max(12px,.68em);line-height:1.3;color:#d3e8f8}
+#guideList dl{display:flex;flex-wrap:wrap;gap:.3em;margin:.4em 0 0;font-size:max(11px,.62em)}
+#guideList dl div{display:flex;gap:.4em;background:#0a1d3b;border-radius:.4em;padding:.25em .5em;line-height:1.25}
+#guideList dt{color:#9fddff}
+#guideList dd{margin:0;color:#fff}
 #guideList .fire{color:#ffac6b}#guideList .water{color:#6fe9ff}
 #locker h3{font-size:.78em;font-weight:400;color:#9fddff;margin:.5em 0 .35em}
 #career{font-size:.72em;color:#c3e9ff;text-align:center;margin:.8em 0 .1em}
@@ -2976,19 +2980,59 @@ const powerNotes={
   freeze:'Stops every enemy while you keep firing.',
   airstrike:'Bombs the bridge from the blue line outward.'
 };
+// Special effects live in advanceShots(), explode(), chainLightning() and fight(). Keep these in step with them.
+const gunExtras={
+  FROST:['SLOW','50% for 1.2s'],
+  ROCKETS:['SPLASH','1'],
+  SONIC:['WIDTH','grows'],
+  TESLA:['ARCS','3 × 2 damage'],
+  NOVA:['BLAST','2'],
+  QUAKE:['SHOCKWAVE','4 every 1.2s'],
+  RAIL:['GUARDS & KINGS','×2 damage'],
+  TIDAL:['PUSH','4% of bridge every 1.2s']
+};
+const tidy=n=>String(Math.round(n*10)/10);
+function gunStats(gun){
+  const rounds=gun.name==='TWIN'?2:1,shots=1/gun.interval,extra=gunExtras[gun.name];
+  const stats=[['DAMAGE',gun.damage+(rounds>1?' × '+rounds:'')],['SHOTS',tidy(shots)+'/s'],['PER SECOND',tidy(gun.damage*rounds*shots)]];
+  if(gun.name!=='SONIC')stats.push(['WIDTH',gun.radius]);
+  if(extra)stats.push(extra);
+  return stats;
+}
+const powerStats={
+  flamer:()=>[['DAMAGE',specials.flamer.damage+', +1 per 3 gun levels'],['SHOTS',tidy(1/specials.flamer.interval)+'/s']],
+  gatling:()=>[['DAMAGE',specials.gatling.damage+', +1 per 3 gun levels'],['SHOTS',tidy(1/specials.gatling.interval)+'/s']],
+  sentry:()=>[['DAMAGE','3, +1 per 2 gun levels'],['SHOTS',tidy(1/.085)+'/s']],
+  mines:()=>[['DAMAGE','8, +1 per gun level'],['TRAPS','5']],
+  airstrike:()=>[['DAMAGE','6, +1 per gun level']],
+  vortex:()=>[['SLOW','60%']],
+  split:()=>[['FIRE RATE','+35%']],
+  overdrive:()=>[['FIRE RATE','×3']],
+  lance:()=>[['DAMAGE','+2']]
+};
 const guideIntros=[
-  'Each gun pickup replaces the whole squad\'s gun. Levels 2 and 4 each give one of two guns, picked at random every run.',
+  'Stats are for one soldier at 100% fire rate. Damage left after a kill carries through to the next enemy, except with Rockets and Tesla. Each level past 7 adds 2 damage.',
   'Hit an enemy with fire and water within 2 seconds for steam: double damage for 1.5 seconds. Guns marked with fire or water count too.',
   'The Kings at 0:15, 0:55 and every 40 seconds after offer a choice when you beat them. If you\'ve lost a heart, one card heals you instead.'
 ];
 let guideTab=0;
-function guideRow(art,title,tag,text,element,now){
+function guideRow(art,title,tag,text,element,now,stats=[]){
   const row=document.createElement('li'),words=document.createElement('div'),note=document.createElement('p');
   const add=(kind,value,style)=>{const el=document.createElement(kind);el.textContent=value;if(style)el.className=style;words.append(el)};
   add('b',title.toUpperCase());
   if(tag)add('em',tag);
   if(element)add('em',element.toUpperCase(),element);
-  note.textContent=text;words.append(note);row.append(art,words);
+  note.textContent=text;words.append(note);
+  if(stats.length){
+    const table=document.createElement('dl');
+    for(const [name,value] of stats){
+      const pair=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');
+      term.textContent=name;detail.textContent=value;
+      pair.append(term,detail);table.append(pair);
+    }
+    words.append(table);
+  }
+  row.append(art,words);
   if(now)row.className='now';
   return row;
 }
@@ -3012,11 +3056,11 @@ function showGuide(tab=guideTab){
     const steps=[...starters.map(gun=>[gun,'START']),[arsenal[1],'LEVEL 1'],...levelTwo.map(gun=>[gun,'LEVEL 2']),[arsenal[3],'LEVEL 3'],
       ...levelFour.map(gun=>[gun,'LEVEL 4']),[arsenal[5],'LEVEL 5+'],[arsenal[6],'LEVEL 6+'],[arsenal[7],'LEVEL 7+'],...finalGuns.map(gun=>[gun,'LEVEL 8+'])];
     list.replaceChildren(...steps.map(([gun,tag])=>guideRow(gunArt(gun),gun.name,tag,
-      gunNotes[gun.name]+(earned(gun)?'':' To unlock: '+(gun.need==='best'?'last '+timeText(gun.goal):'beat '+gun.goal+' Kings')+'.'),gun.element,playing&&gun===weaponAt())));
+      gunNotes[gun.name]+(earned(gun)?'':' To unlock: '+(gun.need==='best'?'last '+timeText(gun.goal):'beat '+gun.goal+' Kings')+'.'),gun.element,playing&&gun===weaponAt(),gunStats(gun))));
   }else if(tab===1){
     list.replaceChildren(...itemKinds.map(kind=>{
       const item=tactics[kind],time=kind==='airstrike'?'ONE PASS':(item.seconds||8)+'s';
-      return guideRow(iconArt(item),item.name,time,powerNotes[kind],item.element,playing&&cards.some(card=>card.dataset.kind===kind));
+      return guideRow(iconArt(item),item.name,time,powerNotes[kind],item.element,playing&&cards.some(card=>card.dataset.kind===kind),powerStats[kind]?.());
     }));
   }else list.replaceChildren(...Object.keys(perkTypes).map(kind=>{
     const item=perkTypes[kind],have=playing?perk(kind):0;
