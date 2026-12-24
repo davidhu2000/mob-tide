@@ -46,7 +46,7 @@ You can save a power or use both slots together. Each power has its own timer an
 **Steam combo** — Hit the same enemy with fire and water within two seconds, in either order. The second hit and all follow-up attacks deal **double damage** to that enemy for 1.5 seconds. A steam burst also hits nearby enemies. Look for the flame and droplet icons on your powers and weapon.
 
 - **Fire** comes from Flamer, Overdrive, Airstrike, Mines, Rockets and Nova.
-- **Water** comes from Freeze, Vortex, Sentry and Frost.
+- **Water** comes from Freeze, Vortex, Sentry, Frost and Tidal.
 
 Try pulling a crowd into a Vortex before firing Flamer down that lane. Against a King, use Freeze and Airstrike together, then keep your squad aimed at the **2×** marker.
 
@@ -84,7 +84,7 @@ Pause to see the perks you have.
 
 ## Late game
 
-Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield.
+Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. Health climbs more slowly after 3:20, so a strong squad can keep pace for longer. It speeds up again after 8:00.
 
 ## Upgrades
 
@@ -117,7 +117,12 @@ Each weapon pickup replaces the whole squad's gun, including for future recruits
 | 4 | Sonic | Fire a wave that widens as it travels and pierces for five damage |
 | 5 | Tesla | Deal six damage and arc to up to three more enemies for two each |
 | 6 | Nova | Fire piercing plasma for eight damage and blast nearby enemies for two each |
-| 7+ | Quake | Pierce for ten damage. Once every 1.2 seconds, a hit sends a shockwave across the bridge for four more damage. Further upgrades add one piercing damage each |
+| 7 | Quake | Pierce for ten damage. Once every 1.2 seconds, a hit sends a shockwave across the bridge for four more damage |
+| 8–9 | Rail | Fire fast rounds that pierce for eleven damage. Shield guards and Kings take double |
+| 8–9 | Tidal | Pierce for nine damage. The first hit shoves nearby enemies back up the bridge. Kings hold their ground |
+| 10+ | Mixed | Tesla, Nova, Quake, Rail or Tidal, but never the gun you're holding |
+
+Rail and Tidal arrive in random order. Each level past Quake adds two damage to whichever gun you hold, plus one to Tesla's arcs, Nova's blast and Quake's shockwave.
 
 ## Survival
 
