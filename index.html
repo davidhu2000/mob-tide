@@ -897,8 +897,8 @@ function drawArmy(mobs,clock){
 const laneWidth=()=>span(820);
 const laneX=x=>mid+x*laneWidth();
 const squadRows={3:[3],4:[4],5:[3,2],6:[3,3],7:[3,4],8:[4,4],9:[5,4],10:[5,5]};
-const maxTroops=15, maxRate=90, rateStep=30, rateToll=15;
-const recruits=()=>min(2,maxTroops-troops), boost=()=>min(rateStep,maxRate-rate);
+const maxTroops=25, rateStep=30, rateToll=15;
+const recruits=()=>min(2,maxTroops-troops);
 // All starters average one point of damage per 150 ms before upgrades.
 const starters=[
   {name:'RIFLE',interval:.15,speed:795,damage:1,radius:5,tone:315,color:'#fff',effect:'STEADY FIRE'},
@@ -1008,11 +1008,16 @@ function arrangeSquad(){
   }
   const ranks=(n,width)=>Array.from({length:Math.ceil(n/width)},(_,i)=>min(width,n-i*width));
   if(active.split){
-    const width=active.lance?Math.ceil(troops/8):3;
+    const width=active.lance?min(3,Math.ceil(troops/8)):3;
     group(ranks(Math.ceil(troops/2),width),-1);
     group(ranks(floor(troops/2),width),1);
-  }else if(active.lance)group(ranks(troops,Math.ceil(troops/4)));
-  else group(squadRows[troops]||[5,4,troops-9]);
+  }else if(active.lance)group(ranks(troops,Math.ceil(troops/(troops>16?5:4))));
+  else if(troops<16)group(squadRows[troops]||[5,4,troops-9]);
+  else{
+    // Widen big squads before adding a fourth row, since every extra row shrinks the soldiers.
+    const rows=troops<19?3:4;
+    group(Array.from({length:rows},(_,i)=>floor((troops+i)/rows)));
+  }
   squad=squadLimit(squad);
 }
 function rifleman(soldier,i,now,flash,tint){
@@ -1262,7 +1267,7 @@ const palettes={
 };
 function rewardName(kind){
   if(kind==='TROOPS')return recruits()===2?'+2 TROOPS':'+1 TROOP';
-  if(kind==='RATE')return '+'+boost()+'% RATE';
+  if(kind==='RATE')return '+'+rateStep+'% RATE';
   return weaponAt(weaponLevel+1).name;
 }
 // Slow enough to read both sides and cross the bridge before a pair arrives.
@@ -2109,8 +2114,8 @@ function collect(kind,x,y,levels=1){
     troops+=recruits();
     arrangeSquad();
   }else if(kind==='RATE'){
-    message='+'+boost()+'% FIRE RATE';
-    rate+=boost();
+    message='+'+rateStep+'% FIRE RATE';
+    rate+=rateStep;
   }else{
     weaponLevel+=levels;
     message=weaponLabel(weaponLevel);
@@ -2122,7 +2127,7 @@ function collect(kind,x,y,levels=1){
 }
 // Three offers repeat: a new gun or more power, troops or fire rate, then a safe gate or a steel crate.
 function rewards(index){
-  const boosts=shuffle([troops<maxTroops&&'TROOPS',rate<maxRate&&'RATE'].filter(Boolean));
+  const boosts=troops<maxTroops?shuffle(['TROOPS','RATE']):['RATE'];
   if(!index)return ['WEAPON','TROOPS'];
   if(index%3===2)return boosts.slice(0,1);
   return index%3===1&&boosts.length===2?boosts:['WEAPON',...boosts.slice(0,1)];

@@ -100,7 +100,7 @@ Upgrades come in pairs. **Take one and the other disappears.** The **OR** marker
 
 The opening pair is always Twin or troops. The sides are random every time.
 
-Troop gates add two soldiers, up to 15. Fire rate gates raise both firing frequency and projectile speed by 30% of base, up to 190%. Once a bonus is maxed out, it stops appearing. When both are maxed out, the only offers left are weapons.
+Troop gates add two soldiers, up to 25. Fire rate gates raise both firing frequency and projectile speed by 30% of base, with no limit. Once your squad is full, troop gates stop appearing and fire rate takes their place, so there's always a choice to make.
 
 Each weapon pickup replaces the whole squad's gun, including for future recruits. Shots already in flight keep their original effects. All three starters have the same base damage per second. Levels 2 and 4 each have two possible weapons. The game picks one for each level when the run starts. Pause to see the next upgrade.
 
