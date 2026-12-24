@@ -910,8 +910,9 @@ function drawArmy(mobs,clock){
 const laneWidth=()=>span(820);
 const laneX=x=>mid+x*laneWidth();
 const squadRows={3:[3],4:[4],5:[3,2],6:[3,3],7:[3,4],8:[4,4],9:[5,4],10:[5,5]};
-const maxTroops=25, rateStep=30, rateToll=15;
+const maxTroops=25, maxRate=200, rateStep=30, rateToll=15;
 const recruits=()=>min(2,maxTroops-troops);
+const rateGain=()=>min(rateStep,maxRate-rate);
 // All starters average one point of damage per 150 ms before upgrades.
 const starters=[
   {name:'RIFLE',interval:.15,speed:795,damage:1,radius:5,tone:315,color:'#fff',effect:'STEADY FIRE'},
@@ -1304,7 +1305,7 @@ const palettes={
 };
 function rewardName(kind){
   if(kind==='TROOPS')return recruits()===2?'+2 TROOPS':'+1 TROOP';
-  if(kind==='RATE')return '+'+rateStep+'% RATE';
+  if(kind==='RATE')return '+'+rateGain()+'% RATE';
   return weaponAt(weaponLevel+1).name;
 }
 // Slow enough to read both sides and cross the bridge before a pair arrives.
@@ -1485,8 +1486,8 @@ function runner(x,y,type,rng=rand){
   // From about 2:15 everyone toughens up, since the crowds have stopped growing.
   const late=max(0,level-10);
   // Growth eases off at 3:20. Any faster and even a perfect squad hits a wall at about 6:00.
-  // From 8:00 it compounds by 4% a level, or a lucky squad could outgrow the mob forever.
-  const surge=1.04**max(0,level-63);
+  // From 5:00 it compounds by 4% a level, or a strong squad could outgrow the mob.
+  const surge=1.04**max(0,level-36);
   const hp=type===TITAN?38*(1+1.5*perk('titan')):floor((1+late*.07+min(late,11)*.03)*surge*(
     type===KING?(40+pressureTime()*.62)*(bossStage()===3 ? .7:1)
     :type===WEAVER?2+floor(level/4):type===SPLITTER?3+floor(level/2):type===CAPTAIN?7+level
@@ -2189,8 +2190,8 @@ function collect(kind,x,y,levels=1){
     troops+=recruits();
     arrangeSquad();
   }else if(kind==='RATE'){
-    message='+'+rateStep+'% FIRE RATE';
-    rate+=rateStep;
+    message='+'+rateGain()+'% FIRE RATE';
+    rate+=rateGain();
   }else{
     weaponLevel+=levels;
     message=weaponLabel(weaponLevel);
@@ -2202,9 +2203,9 @@ function collect(kind,x,y,levels=1){
 }
 // Three offers repeat: a new gun or more power, troops or fire rate, then a safe gate or a steel crate.
 function rewards(index){
-  const boosts=troops<maxTroops?shuffle(['TROOPS','RATE']):['RATE'];
+  const boosts=shuffle([...troops<maxTroops?['TROOPS']:[],...rate<maxRate?['RATE']:[]]);
   if(!index)return ['WEAPON','TROOPS'];
-  if(index%3===2)return boosts.slice(0,1);
+  if(index%3===2)return [boosts[0]||'WEAPON'];
   return index%3===1&&boosts.length===2?boosts:['WEAPON',...boosts.slice(0,1)];
 }
 function nextSupply(index){

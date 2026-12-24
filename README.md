@@ -88,7 +88,7 @@ Pause to see the perks you have.
 
 ## Late game
 
-Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. Health climbs more slowly after 3:20, so a strong squad can keep pace for longer. It speeds up again after 8:00.
+Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. Health climbs more slowly from 3:20 to 5:00, then speeds up again.
 
 ## Upgrades
 
@@ -104,7 +104,7 @@ Upgrades come in pairs. **Take one and the other disappears.** The **OR** marker
 
 The opening pair is always Twin or troops. The sides are random every time.
 
-Troop gates add two soldiers, up to 25. Fire rate gates raise both firing frequency and projectile speed by 30% of base, with no limit. Once your squad is full, troop gates stop appearing and fire rate takes their place, so there's always a choice to make.
+Troop gates add two soldiers, up to 25. Fire rate gates raise both firing frequency and projectile speed by 30% of base, up to 300% total. Once one of them is full, its gates stop appearing and the other takes their place. When both are full, gates offer weapons only.
 
 Each weapon pickup replaces the whole squad's gun, including for future recruits. Shots already in flight keep their original effects. All three starters have the same base damage per second. Levels 2 and 4 each have two possible weapons. The game picks one for each level when the run starts. Pause to see the next upgrade.
 
