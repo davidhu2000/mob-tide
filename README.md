@@ -16,7 +16,7 @@ Defend the blue line for as long as you can. You start with three hearts, three 
 | Pick a perk | Tap a card or press 1, 2 or 3 |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle fullscreen | Tap the expand icon beside Play or Fullscreen in the pause menu |
-| Look up guns, powers and perks | Tap **?** on the start screen, or Guide in the pause menu |
+| Look up guns, powers, perks and sets | Tap **?** on the start screen, or Guide in the pause menu |
 | Go back to the start screen | Home in the pause menu or after a run. Leaving mid-run doesn't submit your time |
 | Toggle sound | Speaker button or M |
 | View global scores online | Tap the trophy beside Play or the leaderboard after a run |
@@ -51,14 +51,18 @@ The hosted page uses the shared [Google Analytics script](https://davidhu.io/ana
 
 Each run starts with two empty slots. Powers arrive as a pair of winged pods with their contents showing. **Fly into one and the other disappears.** A new pair comes about every seven seconds while you have a free slot, but never while a gate choice is still open. If both slots are full, the next pair waits until you use one.
 
-The first two pairs each offer one fire power and one water power, so you can always build a steam combo early. A pair never offers a power you're already holding.
+The first two pairs each offer one fire power against one water or ice power, so you can always build a steam combo early. A pair never offers a power you're already holding.
 
 You can save a power or use both slots together. Each power has its own timer and frees its slot when it ends. The five-second King countdown helps you decide when to save one. Try Gatling with Flamer for rapid bursts of flame, or Split with Lance for two piercing columns.
 
-**Steam combo** — Hit the same enemy with fire and water within two seconds, in either order. The second hit and all follow-up attacks deal **double damage** to that enemy for 1.5 seconds. A steam burst also hits nearby enemies. Look for the flame and droplet icons on your powers and weapon.
+**Steam combo** — Hit the same enemy with fire and either water or ice within two seconds, in any order. Lightning doesn't react. The second hit and all follow-up attacks deal **double damage** to that enemy for 1.5 seconds. A steam burst also hits nearby enemies. Look for the element icons on your powers and weapon.
 
 - **Fire** comes from Flamer, Overdrive, Airstrike, Mines, Rockets and Nova.
-- **Water** comes from Freeze, Vortex, Sentry, Frost and Tidal.
+- **Water** comes from Vortex, Sentry and Tidal.
+- **Ice** comes from Freeze and Frost.
+- **Lightning** comes from Tesla.
+
+Two or more pieces of fire, water or ice gear add that element to your hits too.
 
 Try pulling a crowd into a Vortex before firing Flamer down that lane. Against a King, use Freeze and Airstrike together, then keep your squad aimed at the **2×** marker.
 
@@ -77,6 +81,23 @@ Try pulling a crowd into a Vortex before firing Flamer down that lane. Against a
 
 A red marker flags the next enemy within a second of crossing. Watch for a tight shield column followed by a wide line and a rush down both rails.
 
+## Elemental sets
+
+From 0:20, gear arrives as a pair of pods about every 22 seconds. Take one and the other disappears, or steer between them to take neither. Gear lasts for the whole run and doesn't use a power slot.
+
+You have five gear slots: helm, vest, gloves, boots and a rarer crest. Each holds one piece in one element, and a new piece replaces the old one. The pod warns you when it would. The slots sit on the left edge on narrow screens and beside the info bar on wide ones. Their border lights up once that element has a bonus.
+
+| Set | 2 pieces | 3 pieces | All 5 |
+| --- | --- | --- | --- |
+| Fire | Hits burn | Burning enemies explode when beaten | **Inferno:** fire sweeps the bridge every 5 seconds |
+| Water | Hits push enemies back | Pushed enemies take 25% more damage | **Tsunami:** a wave throws the crowd back every 7 seconds |
+| Ice | Hits slow enemies | Hits sometimes freeze them | **Absolute Zero:** everything freezes every 8 seconds |
+| Lightning | Hits arc to one enemy | Arcs hit three and reach further | **Thunderstorm:** constant strikes from above |
+
+Bonuses stack, and they grow with your gun, troops and fire rate. Kings can't be pushed and freeze for half as long. A full set recolors your squad for the rest of the run, and no more gear arrives.
+
+From two matching pieces on, that element turns up more often. Chasing one element finishes a set in roughly 1 in 15 average runs, and more often in long ones. Two smaller sets are the safer bet. Fire with water or ice makes steam on its own. The guide's Sets tab counts the sets you've completed in this browser.
+
 ## Perks
 
 The Kings at 0:15, 0:55 and every 40 seconds after that drop a choice of three perks. If you've lost a heart, the third card is a **new heart** instead, so you either heal or get stronger. The game pauses while you pick. You only get the choice if you beat the King. Perks last for the whole run and most can be picked more than once.
@@ -92,11 +113,11 @@ The Kings at 0:15, 0:55 and every 40 seconds after that drop a choice of three p
 | Supply line | Power pods arrive two seconds sooner. | 2 |
 | Last stand | +60% fire rate while you're down to one heart. | 2 |
 
-Pause to see the perks you have.
+Pause to see the perks and gear you have.
 
 ## Late game
 
-Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. From 3:00 their health also compounds, so most runs end between three and five minutes.
+Crowds stop growing at about 2:20. From then on enemies get tougher instead. Runners wear dark armor until they're one hit from defeat, and more of each group carries a shield. From about 2:45 their health also compounds, so most runs end between three and five minutes.
 
 ## Upgrades
 
