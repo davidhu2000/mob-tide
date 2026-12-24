@@ -133,20 +133,21 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #game.playing #hud{font-size:.86em}
 #game.playing.compact #hud{font-size:.78em}
 #startButtons{display:flex;gap:.5em}
-#game.compact #startButtons{gap:.35em;font-size:.86em}
-#leaders,#ranking,#wardrobe,#overActions button{background:linear-gradient(#54ddff,#159cff 53%,#0775f4 54%,#095ddb);box-shadow:inset 0 .09em #acfeff,0 .11em #0248ab,0 .2em var(--ink);color:white}
-#leaders,#fullscreen,#wardrobe{width:2.68em;height:2.68em;border-radius:.68em}
+#game.compact #startButtons{gap:.32em;font-size:.8em}
+#game.compact #play{min-width:5.1em}
+#leaders,#ranking,#wardrobe,#openGuide,#overActions button{background:linear-gradient(#54ddff,#159cff 53%,#0775f4 54%,#095ddb);box-shadow:inset 0 .09em #acfeff,0 .11em #0248ab,0 .2em var(--ink);color:white}
+#leaders,#fullscreen,#wardrobe,#openGuide{width:2.68em;height:2.68em;border-radius:.68em}
 #fullscreen svg{width:1.55em}
 #fullscreen[aria-pressed=true] path{d:path("M12 4V12H4M20 4V12H28M4 20H12V28M28 20H20V28")}
 #leaders svg,#wardrobe svg{width:1.83em;filter:drop-shadow(0 .1em #10326d)}
 #ranking{display:flex;gap:.5em;font-size:.8em;min-width:12em;justify-content:center;padding:.5em .65em;margin:.1em 0 .45em;text-shadow:0 .1em #123362}
 #ranking svg{width:1.65em}
 #standing{display:block;color:#fff99a;font-size:.86em;margin-bottom:.13em}
-#board,#locker{width:min(94vw,16.5em);padding:.8em;border:.14em solid var(--ink);border-radius:1em;background:linear-gradient(#275687,#112649);color:white;box-shadow:inset 0 .12em #548ab6,0 .15em #0a1734,0 .5em 1em #081e47a0;max-height:94dvh;font:inherit;font-size:max(12px,min(5.3vw,3.1dvh,36px))}
-#board::backdrop,#locker::backdrop{background:#051a3c91;backdrop-filter:blur(4px)}
-#board header,#locker header{display:flex;align-items:center;gap:.38em;margin-bottom:.55em}
+#board,#locker,#guide{width:min(94vw,16.5em);padding:.8em;border:.14em solid var(--ink);border-radius:1em;background:linear-gradient(#275687,#112649);color:white;box-shadow:inset 0 .12em #548ab6,0 .15em #0a1734,0 .5em 1em #081e47a0;max-height:94dvh;font:inherit;font-size:max(12px,min(5.3vw,3.1dvh,36px))}
+#board::backdrop,#locker::backdrop,#guide::backdrop{background:#051a3c91;backdrop-filter:blur(4px)}
+#board header,#locker header,#guide header{display:flex;align-items:center;gap:.38em;margin-bottom:.55em}
 #board header>svg{width:1.55em;filter:drop-shadow(0 .1em #123362)}
-#board h2,#locker h2{font-size:1.25em;margin:0;font-weight:400;text-shadow:0 .09em #112442}
+#board h2,#locker h2,#guide h2{font-size:1.25em;margin:0;font-weight:400;text-shadow:0 .09em #112442}
 .close{width:1.48em;height:1.48em;margin-left:auto}
 .close svg{width:.78em}
 #overActions{display:flex;gap:.5em}
@@ -154,6 +155,22 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #overActions button{font-size:.78em;padding:.5em .8em;min-width:6.4em;text-shadow:0 .1em #123362}
 #unlocked{color:#7affb8;font-size:.78em;max-width:17em}
 #locker{overflow-y:auto}
+#openGuide{font-size:1em;text-shadow:0 .08em #10326d}
+#openGuide span{font-size:1.7em}
+#guide{overflow:hidden}
+#guide[open]{display:flex;flex-direction:column;height:min(94dvh,30em)}
+#guideTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.35em}
+#guideTabs button{font-size:.8em;min-height:max(2.2em,38px);color:#fff;background:#102b52;box-shadow:none;border-color:#3f6a9c}
+#guideTabs [aria-pressed=true]{border-color:#ffe556;background:#04599d}
+#guideIntro{font-size:max(12px,.68em);line-height:1.35;color:#c3e9ff;margin:.7em .1em}
+#guideList{list-style:none;margin:0;padding:0 .15em 0 0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1;min-height:0;outline-offset:-2px}
+#guideList li{display:grid;grid-template-columns:2.5em 1fr;gap:.6em;align-items:center;background:#102b52;border-radius:.5em;padding:.5em .55em;margin-bottom:.35em}
+#guideList li.now{box-shadow:inset 0 0 0 .11em #65f6ff;background:#04599d}
+#guideList :is(canvas,li>svg){position:static;width:2.5em;height:2.5em}
+#guideList b{font-weight:400;font-size:.9em}
+#guideList em{font-style:normal;font-size:max(11px,.62em);color:#ffe477;margin-left:.6em}
+#guideList p{margin:.2em 0 0;font-size:max(12px,.68em);line-height:1.3;color:#d3e8f8}
+#guideList .fire{color:#ffac6b}#guideList .water{color:#6fe9ff}
 #locker h3{font-size:.78em;font-weight:400;color:#9fddff;margin:.5em 0 .35em}
 #career{font-size:.72em;color:#c3e9ff;text-align:center;margin:.8em 0 .1em}
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
@@ -164,7 +181,10 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 .picks [aria-pressed=true]{border-color:#ffe556;background:#04599d}
 .picks :disabled{cursor:default;filter:none;transform:none;opacity:.72}
 @media(orientation:landscape) and (max-height:500px){
-  #locker{width:min(94vw,44em)}
+  #locker,#guide{width:min(94vw,44em)}
+  #guide{font-size:14px}
+  #guideList{display:grid;grid-template-columns:1fr 1fr;gap:.35em;align-content:start}
+  #guideList li{margin:0}
   .picks{grid-template-columns:repeat(4,1fr)}
 }
 #scores{list-style:none;margin:0;padding:0}
@@ -251,6 +271,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <div id="startButtons">
       <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12V4H12M20 4H28V12M4 20V28H12M28 20V28H20"/></svg></button>
       <button class="action" id="play"><svg><use href="#triangle"/></svg>PLAY</button>
+      <button id="openGuide" title="Guide" aria-label="Weapon and ability guide"><span>?</span></button>
       <button id="wardrobe" title="My squad" aria-label="My squad"><svg viewBox="0 0 32 32"><path d="M11 4Q16 9 21 4L30 9L27 16L23 14V28H9V14L5 16L2 9Z" fill="#fff" stroke="#10326d" stroke-width="2" stroke-linejoin="round"/></svg></button>
       <button id="leaders" hidden title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 32 32"><use href="#cup"/></svg></button>
     </div>
@@ -283,7 +304,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
       <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span><span id="rankingLabel">LEADERBOARD ›</span></span></button>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
       <div id="overActions" hidden><button id="share">SHARE</button><button id="dress">MY SQUAD</button></div>
-      <div id="pauseActions"><button id="screenToggle">Fullscreen</button><button id="restart">Restart</button></div>
+      <div id="pauseActions"><button id="pauseGuide">Guide</button><button id="screenToggle">Fullscreen</button><button id="restart">Restart</button></div>
     </section>
     <section id="bounty" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="bountyTitle" hidden>
       <h1 id="bountyTitle">KING DOWN!</h1>
@@ -295,6 +316,14 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <h1 id="installTitle">FULLSCREEN</h1>
     <p id="installSteps"></p>
     <form method="dialog"><button class="action">GOT IT</button></form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <header><h2 id="guideTitle">GUIDE</h2>
+      <button id="closeGuide" class="close" aria-label="Close guide" autofocus><svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+    </header>
+    <div id="guideTabs" role="group" aria-label="Guide section"><button>GUNS</button><button>POWERS</button><button>PERKS</button></div>
+    <p id="guideIntro"></p>
+    <ul id="guideList" tabindex="0" aria-label="Guide entries"></ul>
   </dialog>
   <dialog id="locker" aria-labelledby="lockerTitle">
     <header><h2 id="lockerTitle">MY SQUAD</h2>
@@ -1133,43 +1162,9 @@ function dye(hex){
   const vivid=high===low?0:(high-low)/(1-abs(2*light-1));
   return dyes[hex]='hsl('+hue+' '+vivid*gray*88+'% '+light*dark*100+'%)';
 }
-function rifleman(soldier,i,now,flash,tint){
-  const {leader}=soldier, {name:weapon,color}=equipped(), navy='#082859', gold='#ffcb24';
-  const x=laneX(barrelX(soldier)),y=barrelY(soldier);
-  const s=squadScale();
-  const step=sin(now*25+i*2)*stride;
-  local(x,y,s);
-  c.translate(0,3);
-  oval(-15,65,22,7,'#7039133f');
-  for(const side of [-1,1]){
-    const foot=-16+side*7, h=60+step*side*4;
-    rect(foot-5,48,10,14,4,dye('#1552ba'),navy,1.6);
-    rect(foot-6,h-2,12,9,4,grad(0,h-1,0,h+6,'#475d7c','#142640'),navy,1.4);
-    rect(foot-4,h+3,8,1.3,1,'#18243d');
-  }
-  c.translate(0,abs(step)*1.8+sin(now*4+i)*.5);
-  rect(-29,29,26,28,7,grad(-29,0,-3,0,dye('#2569cf'),dye('#29aaff'),dye('#0538a0')),navy,1.7);
-  rect(-29,49,26,7,2,'#233b64',navy);
-  rect(-20,50,8,5,1,gold,navy,1);
-  // Arms hold the rifle at the right shoulder. The muzzle stays on the shot column.
-  oval(-30,40,6,10,grad(-35,36,-24,39,dye('#2ebcff'),dye('#0059ee')),navy,1.5,-.18);
-  oval(-31,46,5,6,'#30496b',navy,1.5);
-  oval(-2,39,6.6,10,dye('#0b6bee'),navy,1.5,.25);
-  // Field pack with stitched flap and rank chevrons.
-  rect(-26,32,20,19,4,dye('#0d51ad'),navy,1.7);
-  rect(-24,33,16,7,2,dye('#2589ee'),navy);
-  path('M-21 42L-16 45L-11 42',null,leader?gold:dye('#a1eaff'),2.5);
-  for(const d of [-1,1])rect(-19+15*d,22,6,12,2.5,dye('#163b78'),navy,1.6);
-  c.save();c.translate(-16,22+flash*1.3);
-  oval(0,5,16,11,dye('#0f3266'),navy,1.6);
-  path('M-17 6C-21 -26 21 -26 17 6Q0 14 -17 6Z',
-    glow(-6,-11,29,dye('#8bf4ff'),dye('#28b6ff'),dye('#087fff'),dye('#123dbd')),navy,1.6);
-  path('M-17 4Q0 10 17 4L17 8Q0 15 -17 8Z',tint||(leader?gold:dye('#269dfb')),navy,1.3);
-  path('M-16 4Q0 9 16 4',null,dye('#89edff'),1.2);
-  oval(-8,-9,4.7,2,'#d0ffffb3',null,0,-.66);
-  star(0,-3,6.8,dye('#0d62bc'));star(0,-4,6.4,leader?'#ffdf32':'#e1fcff');
-  c.restore();
-  c.translate(0,flash*3-3);
+// The muzzle sits at the origin and the barrel runs down the page.
+function drawGun({name:weapon,color},now){
+  const navy='#082859', gold='#ffcb24';
   if(weapon==='BOLT'){
     rect(-3,-6,6,25,2,'#ffea8c',navy,1.5);
     path('M-10 0Q0 12 10 0L9 7L0 14L-9 7Z','#ffb426',navy,1.6);
@@ -1220,6 +1215,13 @@ function rifleman(soldier,i,now,flash,tint){
     rect(-7,1,14,24,4,'#88144e',navy,2);
     for(const d of [-1,1])poly([d*3,15,d*5,-3,d*9,10,d*8,16],'#ffcf40',navy,1.3);
     oval(0,7,6,7,glow(0,6,7,'#fff','#ffb4d6','#ff1755'),navy,1.2);
+  }else if(weapon==='CANNON'){
+    rect(-7,2,14,28,3,grad(-7,0,7,0,'#59647f','#8f9cb8','#39435c'),navy,1.7);
+    rect(-9,-1,18,8,3,color,navy,1.6);
+    rect(-8,13,16,4,1.5,color,navy,1.3);
+  }else if(weapon==='DART'){
+    rect(-2,-8,4,36,1.5,color,navy,1.4);
+    rect(-5,6,10,5,2,'#3d5a78',navy,1.4);
   }else for(const dx of weapon==='TWIN'?[-4,4]:[0]){
     rect(dx-3,1,6,30,1.6,grad(dx-3,0,dx+3,0,'#365079','#7083a0','#192d54'),navy,1.4);
     rect(dx-4,0,8,7,1.2,'#273955','#071933',1.4);
@@ -1228,8 +1230,49 @@ function rifleman(soldier,i,now,flash,tint){
   rect(-5,13,10,31,2.8,grad(-5,0,5,0,'#3d5a78','#536e90','#142539'),'#0a1b38',1.7);
   rect(-4,14,8,4,1,weapon==='RIFLE'?gold:color);
   for(let j=0;j<3;j++)rect(-3,20+3*j,6,1.5,.5,navy);
-  rect(-4,30,10,9,3,'#455878',navy,1.5);
-  rect(-3,32,7,2,1,'#95abc4');
+}
+function rifleman(soldier,i,now,flash,tint){
+  const {leader}=soldier, navy='#082859', gold='#ffcb24';
+  const x=laneX(barrelX(soldier)),y=barrelY(soldier);
+  const s=squadScale();
+  const step=sin(now*25+i*2)*stride;
+  local(x,y,s);
+  c.translate(0,3);
+  oval(-15,65,22,7,'#7039133f');
+  for(const side of [-1,1]){
+    const foot=-16+side*7, h=60+step*side*4;
+    rect(foot-5,48,10,14,4,dye('#1552ba'),navy,1.6);
+    rect(foot-6,h-2,12,9,4,grad(0,h-1,0,h+6,'#475d7c','#142640'),navy,1.4);
+    rect(foot-4,h+3,8,1.3,1,'#18243d');
+  }
+  c.translate(0,abs(step)*1.8+sin(now*4+i)*.5);
+  // The left arm bends forward, so the body hides its forearm.
+  path('M-25 35L-32 41L-25 47',null,navy,12.5);
+  path('M-25 35L-32 41L-25 47',null,dye('#29aaff'),9.5);
+  rect(-29,29,26,28,7,grad(-29,0,-3,0,dye('#2569cf'),dye('#29aaff'),dye('#0538a0')),navy,1.7);
+  rect(-29,49,26,7,2,'#233b64',navy);
+  rect(-20,50,8,5,1,gold,navy,1);
+  // Field pack with stitched flap and rank chevrons.
+  rect(-26,32,20,19,4,dye('#0d51ad'),navy,1.7);
+  rect(-24,33,16,7,2,dye('#2589ee'),navy);
+  path('M-21 42L-16 45L-11 42',null,leader?gold:dye('#a1eaff'),2.5);
+  for(const d of [-1,1])rect(-19+15*d,22,6,12,2.5,dye('#163b78'),navy,1.6);
+  c.save();c.translate(-16,22+flash*1.3);
+  oval(0,5,16,11,dye('#0f3266'),navy,1.6);
+  path('M-17 6C-21 -26 21 -26 17 6Q0 14 -17 6Z',
+    glow(-6,-11,29,dye('#8bf4ff'),dye('#28b6ff'),dye('#087fff'),dye('#123dbd')),navy,1.6);
+  path('M-17 4Q0 10 17 4L17 8Q0 15 -17 8Z',tint||(leader?gold:dye('#269dfb')),navy,1.3);
+  path('M-16 4Q0 9 16 4',null,dye('#89edff'),1.2);
+  oval(-8,-9,4.7,2,'#d0ffffb3',null,0,-.66);
+  star(0,-3,6.8,dye('#0d62bc'));star(0,-4,6.4,leader?'#ffdf32':'#e1fcff');
+  c.restore();
+  c.translate(0,flash*3-3);
+  drawGun(equipped(),now);
+  // The right arm comes off the shoulder, bends at the elbow and holds the grip.
+  path('M-7 36L4 43L2 34',null,navy,11.5);
+  path('M-7 36L4 43L2 34',null,dye('#0b6bee'),8.5);
+  rect(-4,28,10,9,3.5,'#455878',navy,1.5);
+  rect(-2.5,30,7,2,1,'#95abc4');
   c.restore();
   if(flash>0){
     local(x,y,s*flash*(soldier.y>6 ? .65:1));
@@ -2874,16 +2917,16 @@ $('fullscreen').onclick=$('screenToggle').onclick=async()=>{
     :'Open your browser menu and choose Install app or Add to Home screen. Launch Mob Tide from its icon to hide the address bar.';
   $('install').showModal();
 };
-function showLocker(){
-  const goal=({need,goal})=>need==='best'?'Last '+timeText(goal)
+const unlockGoal=({need,goal})=>need==='best'?'Last '+timeText(goal)
     :career[need].toLocaleString('en-US')+'/'+goal.toLocaleString('en-US')+(need==='kings'?' Kings':' enemies');
+function showLocker(){
   function fill(list,items,current,pick){
     list.replaceChildren(...items.map(item=>{
       const button=document.createElement('button'),open=earned(item);
       const dot=document.createElement('i'),words=document.createElement('span');
       const name=document.createElement('b'),note=document.createElement('small');
       dot.style.background=item.swatch||item.color;
-      name.textContent=item.name;note.textContent=open?item.effect||'':goal(item);
+      name.textContent=item.name;note.textContent=open?item.effect||'':unlockGoal(item);
       words.append(name,note);button.append(dot,words);
       button.disabled=!open;button.setAttribute('aria-pressed',item===current);
       button.onclick=()=>{pick(item);showLocker();list.children[items.indexOf(item)].focus()};
@@ -2903,6 +2946,89 @@ function showLocker(){
   if(!$('locker').open)$('locker').showModal();
 }
 $('wardrobe').onclick=$('dress').onclick=showLocker;
+const gunNotes={
+  RIFLE:'Fires one round straight ahead.',
+  BURST:'Fires three quick rounds, then reloads.',
+  BOLT:'Slower bolts that can hit two runners each.',
+  DART:'Very fast, thin rounds that need precise aim.',
+  CANNON:'Slow, wide shells that plow through several runners.',
+  TWIN:'Two rounds side by side. Great against steel crates.',
+  SAW:'Cuts a wide path through several enemies.',
+  FROST:'The first hit slows nearby enemies by half.',
+  ROCKETS:'Explodes and splashes nearby enemies. Shield guards ignore the splash.',
+  LASER:'Fast beams that pierce a line of enemies.',
+  SONIC:'A wave that widens as it travels.',
+  TESLA:'Lightning jumps to three more enemies.',
+  NOVA:'Piercing plasma that blasts nearby enemies. Shield guards ignore the blast.',
+  QUAKE:'Sends a shockwave across the whole bridge every 1.2 seconds.',
+  RAIL:'Very fast and piercing. Double damage to shield guards and Kings.',
+  TIDAL:'Shoves crowds back up the bridge. Kings hold their ground.'
+};
+const powerNotes={
+  flamer:'Burns through crowds on the near half of the bridge.',
+  sentry:'Drops a turret in your lane that keeps firing while you move away.',
+  mines:'Lays five traps across the bridge. Each explodes when stepped on.',
+  vortex:'Pulls nearby enemies into your lane and slows them. Kings resist.',
+  split:'Covers both sides and fires 35% faster, but leaves the center open.',
+  overdrive:'Two seconds at triple speed, then a one-second jam, repeated.',
+  lance:'Packs the squad into a tight column. Each round deals two more damage.',
+  gatling:'Swaps your gun for rapid fire, then gives it back.',
+  freeze:'Stops every enemy while you keep firing.',
+  airstrike:'Bombs the bridge from the blue line outward.'
+};
+const guideIntros=[
+  'Each gun pickup replaces the whole squad\'s gun. Levels 2 and 4 each give one of two guns, picked at random every run.',
+  'Hit an enemy with fire and water within 2 seconds for steam: double damage for 1.5 seconds. Guns marked with fire or water count too.',
+  'The Kings at 0:15, 0:55 and every 40 seconds after offer a choice when you beat them. If you\'ve lost a heart, one card heals you instead.'
+];
+let guideTab=0;
+function guideRow(art,title,tag,text,element,now){
+  const row=document.createElement('li'),words=document.createElement('div'),note=document.createElement('p');
+  const add=(kind,value,style)=>{const el=document.createElement(kind);el.textContent=value;if(style)el.className=style;words.append(el)};
+  add('b',title.toUpperCase());
+  if(tag)add('em',tag);
+  if(element)add('em',element.toUpperCase(),element);
+  note.textContent=text;words.append(note);row.append(art,words);
+  if(now)row.className='now';
+  return row;
+}
+function gunArt(gun){
+  const art=surface(120,120),screen=c;
+  c=art;c.lineJoin=c.lineCap='round';c.translate(86,34);c.rotate(PI/4);c.scale(2.6,2.6);drawGun(gun,0);c=screen;
+  art.canvas.setAttribute('aria-hidden',true);
+  return art.canvas;
+}
+function iconArt({icon,color}){
+  const holder=document.createElement('div');
+  holder.innerHTML='<svg viewBox="-1 -1 26 26" aria-hidden="true"><path d="'+icon+'" fill="'+color+'" fill-rule="evenodd" stroke="#0a1a38" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  return holder.firstChild;
+}
+function showGuide(tab=guideTab){
+  guideTab=tab;
+  const playing=state==='paused',list=$('guideList');
+  [...$('guideTabs').children].forEach((button,i)=>button.setAttribute('aria-pressed',i===tab));
+  $('guideIntro').textContent=guideIntros[tab];
+  if(tab===0){
+    const steps=[...starters.map(gun=>[gun,'START']),[arsenal[1],'LEVEL 1'],...levelTwo.map(gun=>[gun,'LEVEL 2']),[arsenal[3],'LEVEL 3'],
+      ...levelFour.map(gun=>[gun,'LEVEL 4']),[arsenal[5],'LEVEL 5+'],[arsenal[6],'LEVEL 6+'],[arsenal[7],'LEVEL 7+'],...finalGuns.map(gun=>[gun,'LEVEL 8+'])];
+    list.replaceChildren(...steps.map(([gun,tag])=>guideRow(gunArt(gun),gun.name,tag,
+      gunNotes[gun.name]+(earned(gun)?'':' To unlock: '+(gun.need==='best'?'last '+timeText(gun.goal):'beat '+gun.goal+' Kings')+'.'),gun.element,playing&&gun===weaponAt())));
+  }else if(tab===1){
+    list.replaceChildren(...itemKinds.map(kind=>{
+      const item=tactics[kind],time=kind==='airstrike'?'ONE PASS':(item.seconds||8)+'s';
+      return guideRow(iconArt(item),item.name,time,powerNotes[kind],item.element,playing&&cards.some(card=>card.dataset.kind===kind));
+    }));
+  }else list.replaceChildren(...Object.keys(perkTypes).map(kind=>{
+    const item=perkTypes[kind],have=playing?perk(kind):0;
+    return guideRow(iconArt(item),item.name,have?'YOU HAVE '+have:item.most>1?'UP TO '+item.most:'ONE AT A TIME',
+      kind==='steam'?'Steam deals one more multiple of damage: 3×, then 4×.':item.text(0)+'.',null,have);
+  }));
+  list.scrollTop=0;
+  if(!$('guide').open)$('guide').showModal();
+}
+$('openGuide').onclick=$('pauseGuide').onclick=()=>showGuide();
+[...$('guideTabs').children].forEach((button,i)=>button.onclick=()=>showGuide(i));
+$('closeGuide').onclick=()=>$('guide').close();
 $('closeLocker').onclick=()=>$('locker').close();
 $('share').onclick=async()=>{
   const text='I lasted '+timeText(elapsed)+' in Mob Tide: wave '+wave()+', '+killLabel().toLowerCase()+', armed with '+weaponAt().name+'. Can you beat it?';

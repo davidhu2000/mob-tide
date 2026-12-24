@@ -16,6 +16,7 @@ Defend the blue line for as long as you can. You start with three hearts, three 
 | Pick a perk | Tap a card or press 1, 2 or 3 |
 | Pause or resume | Pause button, Escape, or P |
 | Toggle fullscreen | Tap the expand icon beside Play or Fullscreen in the pause menu |
+| Look up guns, powers and perks | Tap **?** on the start screen, or Guide in the pause menu |
 | Toggle sound | Speaker button or M |
 | View global scores online | Tap the trophy beside Play or the leaderboard after a run |
 
