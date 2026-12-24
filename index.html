@@ -133,21 +133,40 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #game.playing #hud{font-size:.86em}
 #game.playing.compact #hud{font-size:.78em}
 #startButtons{display:flex;gap:.5em}
-#leaders,#ranking{background:linear-gradient(#54ddff,#159cff 53%,#0775f4 54%,#095ddb);box-shadow:inset 0 .09em #acfeff,0 .11em #0248ab,0 .2em var(--ink);color:white}
-#leaders,#fullscreen{width:2.68em;height:2.68em;border-radius:.68em}
+#game.compact #startButtons{gap:.35em;font-size:.86em}
+#leaders,#ranking,#wardrobe,#overActions button{background:linear-gradient(#54ddff,#159cff 53%,#0775f4 54%,#095ddb);box-shadow:inset 0 .09em #acfeff,0 .11em #0248ab,0 .2em var(--ink);color:white}
+#leaders,#fullscreen,#wardrobe{width:2.68em;height:2.68em;border-radius:.68em}
 #fullscreen svg{width:1.55em}
 #fullscreen[aria-pressed=true] path{d:path("M12 4V12H4M20 4V12H28M4 20H12V28M28 20H20V28")}
-#leaders svg{width:1.83em;filter:drop-shadow(0 .1em #10326d)}
+#leaders svg,#wardrobe svg{width:1.83em;filter:drop-shadow(0 .1em #10326d)}
 #ranking{display:flex;gap:.5em;font-size:.8em;min-width:12em;justify-content:center;padding:.5em .65em;margin:.1em 0 .45em;text-shadow:0 .1em #123362}
 #ranking svg{width:1.65em}
 #standing{display:block;color:#fff99a;font-size:.86em;margin-bottom:.13em}
-#board{width:min(94vw,16.5em);padding:.8em;border:.14em solid var(--ink);border-radius:1em;background:linear-gradient(#275687,#112649);color:white;box-shadow:inset 0 .12em #548ab6,0 .15em #0a1734,0 .5em 1em #081e47a0;max-height:94dvh;font:inherit;font-size:max(12px,min(5.3vw,3.1dvh,36px))}
-#board::backdrop{background:#051a3c91;backdrop-filter:blur(4px)}
-#board header{display:flex;align-items:center;gap:.38em;margin-bottom:.55em}
+#board,#locker{width:min(94vw,16.5em);padding:.8em;border:.14em solid var(--ink);border-radius:1em;background:linear-gradient(#275687,#112649);color:white;box-shadow:inset 0 .12em #548ab6,0 .15em #0a1734,0 .5em 1em #081e47a0;max-height:94dvh;font:inherit;font-size:max(12px,min(5.3vw,3.1dvh,36px))}
+#board::backdrop,#locker::backdrop{background:#051a3c91;backdrop-filter:blur(4px)}
+#board header,#locker header{display:flex;align-items:center;gap:.38em;margin-bottom:.55em}
 #board header>svg{width:1.55em;filter:drop-shadow(0 .1em #123362)}
-#board h2{font-size:1.25em;margin:0;font-weight:400;text-shadow:0 .09em #112442}
-#closeBoard{width:1.48em;height:1.48em;margin-left:auto}
-#closeBoard svg{width:.78em}
+#board h2,#locker h2{font-size:1.25em;margin:0;font-weight:400;text-shadow:0 .09em #112442}
+.close{width:1.48em;height:1.48em;margin-left:auto}
+.close svg{width:.78em}
+#overActions{display:flex;gap:.5em}
+#overActions[hidden],#unlocked:empty{display:none}
+#overActions button{font-size:.78em;padding:.5em .8em;min-width:6.4em;text-shadow:0 .1em #123362}
+#unlocked{color:#7affb8;font-size:.78em;max-width:17em}
+#locker{overflow-y:auto}
+#locker h3{font-size:.78em;font-weight:400;color:#9fddff;margin:.5em 0 .35em}
+#career{font-size:.72em;color:#c3e9ff;text-align:center;margin:.8em 0 .1em}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+.picks button{grid-template-columns:1.25em 1fr;place-items:center start;gap:.45em;padding:.4em .5em;min-height:2.6em;text-align:left;color:#fff;background:#102b52;box-shadow:none;border-color:#3f6a9c}
+.picks i{width:1.2em;height:1.2em;border-radius:50%;border:.1em solid #fff}
+.picks b{font-weight:400;font-size:.82em;display:block}
+.picks small{font-size:max(11px,.6em);color:#b9dcf5;display:block;margin-top:.15em}
+.picks [aria-pressed=true]{border-color:#ffe556;background:#04599d}
+.picks :disabled{cursor:default;filter:none;transform:none;opacity:.72}
+@media(orientation:landscape) and (max-height:500px){
+  #locker{width:min(94vw,44em)}
+  .picks{grid-template-columns:repeat(4,1fr)}
+}
 #scores{list-style:none;margin:0;padding:0}
 #nameForm{display:grid;grid-template-columns:1fr auto;gap:.3em .4em;margin-bottom:.5em}
 #nameForm[hidden]{display:none}
@@ -232,6 +251,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <div id="startButtons">
       <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12V4H12M20 4H28V12M4 20V28H12M28 20V28H20"/></svg></button>
       <button class="action" id="play"><svg><use href="#triangle"/></svg>PLAY</button>
+      <button id="wardrobe" title="My squad" aria-label="My squad"><svg viewBox="0 0 32 32"><path d="M11 4Q16 9 21 4L30 9L27 16L23 14V28H9V14L5 16L2 9Z" fill="#fff" stroke="#10326d" stroke-width="2" stroke-linejoin="round"/></svg></button>
       <button id="leaders" hidden title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 32 32"><use href="#cup"/></svg></button>
     </div>
     <div id="tip"><svg viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13H35M10 6 3 13 10 20M28 6 35 13 28 20"/></svg>Drag to move<i></i>Pick a side</div>
@@ -255,11 +275,14 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
         Drag to steer. <b style="color:#ffe556">Take one and the other disappears.</b> Dodge red gates.<br><br>
         Skip the gate beside a steel crate to gamble on two weapon levels.<br><br>
         Hit one enemy with <b style="color:#ffb348">fire</b> and <b style="color:#63eaff">water</b> within 2s for steam and bonus damage.<br><br>
+        <b style="color:#ffc13d">DEAL</b> gates give more, but cost what's marked in red.<br><br>
         Beat a King to heal one heart. Every other King, starting with the first, makes you choose a perk or a heart.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
       </div>
       <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div></div>
+      <div id="unlocked" role="status"></div>
       <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span><span id="rankingLabel">LEADERBOARD ›</span></span></button>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
+      <div id="overActions" hidden><button id="share">SHARE</button><button id="dress">MY SQUAD</button></div>
       <div id="pauseActions"><button id="screenToggle">Fullscreen</button><button id="restart">Restart</button></div>
     </section>
     <section id="bounty" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="bountyTitle" hidden>
@@ -273,9 +296,17 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <p id="installSteps"></p>
     <form method="dialog"><button class="action">GOT IT</button></form>
   </dialog>
+  <dialog id="locker" aria-labelledby="lockerTitle">
+    <header><h2 id="lockerTitle">MY SQUAD</h2>
+      <button id="closeLocker" class="close" aria-label="Close my squad" autofocus><svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+    </header>
+    <h3>COLOR</h3><div id="colorList" class="picks"></div>
+    <h3>STARTING GUN</h3><div id="gunList" class="picks"></div>
+    <p id="career"></p>
+  </dialog>
   <dialog id="board" aria-labelledby="boardTitle">
     <header><svg viewBox="0 0 32 32"><use href="#cup"/></svg><h2 id="boardTitle">LEADERBOARD</h2>
-      <button id="closeBoard" aria-label="Close leaderboard" autofocus><svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+      <button id="closeBoard" class="close" aria-label="Close leaderboard" autofocus><svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
     </header>
     <form id="nameForm" hidden>
       <label for="playerName">YOUR NAME</label>
@@ -863,6 +894,18 @@ for(let type=0;type<=ARMORED;type++){
 }
 c=ctx;
 const mobScale=m=>max(span(m.y)/755,.59)*m.size;
+// The barred gate a Gate King carries, marked with the prize for breaking it.
+function drawLock(m,x,s){
+  const {hp,maxHp,kind}=m.lock,[light,color,dim,shadow]=palettes[kind];
+  local(x,m.y+6*s,max(s,.62));
+  rect(-37,-52,74,56,5,color+'70',shadow,3);
+  for(let i=-2;i<=2;i++)rect(i*14-2.5,-52,5,56,2,'#dce8f7',shadow,1.5);
+  for(const y of [-54,-2])rect(-40,y,80,8,3,light,shadow,2);
+  rect(-35,-35,70,19,5,shadow,light,1.5);
+  label(kind==='WEAPON'?'GUN':kind,0,-25,15,'#fff');
+  rect(-34,8,68,7,3,'#32182c');rect(-33,9,66*max(0,hp/maxHp),5,2,'#ffdc42');
+  c.restore();
+}
 function drawArmy(mobs,clock){
   for(const m of mobs){
     if(m.y<0)continue;
@@ -886,6 +929,18 @@ function drawArmy(mobs,clock){
       oval(x,m.y,23*s,7*s,null,'#fffec7',2);
     }
     c.drawImage(art,x-30*s,m.y-65*s,60*s,74*s);
+    if(m===ward&&!m.charging){
+      const wide=wardRadius/760*span(m.y);
+      oval(x,m.y-12*s,wide,wardRadius*.8,'#4fd8ff24','#a5f3ff',3+sin(clock*6));
+    }
+    // Point to the lane he runs to next.
+    if(m.lane&&m.dashAt-elapsed<.8){
+      local(x-m.lane*46*s,m.y-30*s,s);
+      c.scale(-m.lane,1);
+      path('M-9 -12L6 0L-9 12M5 -12L20 0L5 12',null,'#ffe556',6);
+      c.restore();
+    }
+    if(m.lock)drawLock(m,x,s);
     if(frozen){
       local(x,m.y,s);
       poly([-19,-7,-22,-38,-11,-54,8,-57,21,-37,17,-4,0,2],'#4ccaff88','#d9ffff',2);
@@ -913,11 +968,20 @@ const squadRows={3:[3],4:[4],5:[3,2],6:[3,3],7:[3,4],8:[4,4],9:[5,4],10:[5,5]};
 const maxTroops=25, maxRate=200, rateStep=30, rateToll=15;
 const recruits=()=>min(2,maxTroops-troops);
 const rateGain=()=>min(rateStep,maxRate-rate);
+function read(key){
+  try{return localStorage.getItem('mobtide.'+key)}catch{return null}
+}
+function store(key,value){
+  try{localStorage.setItem('mobtide.'+key,value)}catch{}
+}
+let best=Number(read('best'))||0;
 // All starters average one point of damage per 150 ms before upgrades.
 const starters=[
   {name:'RIFLE',interval:.15,speed:795,damage:1,radius:5,tone:315,color:'#fff',effect:'STEADY FIRE'},
   {name:'BURST',interval:.15,speed:880,damage:1,radius:5,tone:480,color:'#ffacfa',effect:'3-ROUND SALVO'},
-  {name:'BOLT',interval:.30,speed:1040,damage:2,radius:7,tone:215,color:'#ffdf68',effect:'PIERCING SHOTS'}
+  {name:'BOLT',interval:.30,speed:1040,damage:2,radius:7,tone:215,color:'#ffdf68',effect:'PIERCING SHOTS'},
+  {name:'DART',interval:.15,speed:1350,damage:1,radius:3,tone:640,color:'#8dffd2',effect:'FAST AND THIN',need:'best',goal:180},
+  {name:'CANNON',interval:.60,speed:700,damage:4,radius:9,tone:130,color:'#ffa56b',effect:'SLOW AND HEAVY',need:'kings',goal:10}
 ];
 const levelTwo=[
   {name:'SAW',interval:.24,speed:940,damage:3,radius:15,tone:240,color:'#ffe456',effect:'WIDE CUT'},
@@ -1046,6 +1110,29 @@ function arrangeSquad(){
   }
   squad=squadLimit(squad);
 }
+// Unlocks are cosmetic or sideways, so new players compete on equal terms. `need` names a career total.
+const squadColors=[
+  {name:'BLUE',swatch:'#199dff'},
+  {name:'VIOLET',swatch:'#a765ff',hue:268,need:'best',goal:120},
+  {name:'MINT',swatch:'#20cf9c',hue:162,need:'kings',goal:25},
+  {name:'GOLD',swatch:'#f5b31c',hue:42,need:'best',goal:240},
+  {name:'SHADOW',swatch:'#59647c',hue:220,gray:.18,dark:.72,need:'kills',goal:10000}
+];
+const career={kings:Number(read('kings'))||0,kills:Number(read('kills'))||0,get best(){return best}};
+const earned=item=>!item.need||career[item.need]>=item.goal;
+let squadColor=squadColors.find(item=>item.name===read('color')&&earned(item))||squadColors[0];
+let startGun=starters.find(item=>item.name===read('gun')&&earned(item))||null;
+let dyes={};
+// Recolor the blue uniform while keeping its shading.
+function dye(hex){
+  const {hue,gray=1,dark=1}=squadColor;
+  if(hue===undefined)return hex;
+  if(dyes[hex])return dyes[hex];
+  const [red,green,blue]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+  const high=max(red,green,blue),low=min(red,green,blue),light=(high+low)/2;
+  const vivid=high===low?0:(high-low)/(1-abs(2*light-1));
+  return dyes[hex]='hsl('+hue+' '+vivid*gray*88+'% '+light*dark*100+'%)';
+}
 function rifleman(soldier,i,now,flash,tint){
   const {leader}=soldier, {name:weapon,color}=equipped(), navy='#082859', gold='#ffcb24';
   const x=laneX(barrelX(soldier)),y=barrelY(soldier);
@@ -1056,31 +1143,31 @@ function rifleman(soldier,i,now,flash,tint){
   oval(-15,65,22,7,'#7039133f');
   for(const side of [-1,1]){
     const foot=-16+side*7, h=60+step*side*4;
-    rect(foot-5,48,10,14,4,'#1552ba',navy,1.6);
+    rect(foot-5,48,10,14,4,dye('#1552ba'),navy,1.6);
     rect(foot-6,h-2,12,9,4,grad(0,h-1,0,h+6,'#475d7c','#142640'),navy,1.4);
     rect(foot-4,h+3,8,1.3,1,'#18243d');
   }
   c.translate(0,abs(step)*1.8+sin(now*4+i)*.5);
-  rect(-29,29,26,28,7,grad(-29,0,-3,0,'#2569cf','#29aaff','#0538a0'),navy,1.7);
+  rect(-29,29,26,28,7,grad(-29,0,-3,0,dye('#2569cf'),dye('#29aaff'),dye('#0538a0')),navy,1.7);
   rect(-29,49,26,7,2,'#233b64',navy);
   rect(-20,50,8,5,1,gold,navy,1);
   // Arms hold the rifle at the right shoulder. The muzzle stays on the shot column.
-  oval(-30,40,6,10,grad(-35,36,-24,39,'#2ebcff','#0059ee'),navy,1.5,-.18);
+  oval(-30,40,6,10,grad(-35,36,-24,39,dye('#2ebcff'),dye('#0059ee')),navy,1.5,-.18);
   oval(-31,46,5,6,'#30496b',navy,1.5);
-  oval(-2,39,6.6,10,'#0b6bee',navy,1.5,.25);
+  oval(-2,39,6.6,10,dye('#0b6bee'),navy,1.5,.25);
   // Field pack with stitched flap and rank chevrons.
-  rect(-26,32,20,19,4,'#0d51ad',navy,1.7);
-  rect(-24,33,16,7,2,'#2589ee',navy);
-  path('M-21 42L-16 45L-11 42',null,leader?gold:'#a1eaff',2.5);
-  for(const d of [-1,1])rect(-19+15*d,22,6,12,2.5,'#163b78',navy,1.6);
+  rect(-26,32,20,19,4,dye('#0d51ad'),navy,1.7);
+  rect(-24,33,16,7,2,dye('#2589ee'),navy);
+  path('M-21 42L-16 45L-11 42',null,leader?gold:dye('#a1eaff'),2.5);
+  for(const d of [-1,1])rect(-19+15*d,22,6,12,2.5,dye('#163b78'),navy,1.6);
   c.save();c.translate(-16,22+flash*1.3);
-  oval(0,5,16,11,'#0f3266',navy,1.6);
+  oval(0,5,16,11,dye('#0f3266'),navy,1.6);
   path('M-17 6C-21 -26 21 -26 17 6Q0 14 -17 6Z',
-    glow(-6,-11,29,'#8bf4ff','#28b6ff','#087fff','#123dbd'),navy,1.6);
-  path('M-17 4Q0 10 17 4L17 8Q0 15 -17 8Z',tint||(leader?gold:'#269dfb'),navy,1.3);
-  path('M-16 4Q0 9 16 4',null,'#89edff',1.2);
+    glow(-6,-11,29,dye('#8bf4ff'),dye('#28b6ff'),dye('#087fff'),dye('#123dbd')),navy,1.6);
+  path('M-17 4Q0 10 17 4L17 8Q0 15 -17 8Z',tint||(leader?gold:dye('#269dfb')),navy,1.3);
+  path('M-16 4Q0 9 16 4',null,dye('#89edff'),1.2);
   oval(-8,-9,4.7,2,'#d0ffffb3',null,0,-.66);
-  star(0,-3,6.8,'#0d62bc');star(0,-4,6.4,leader?'#ffdf32':'#e1fcff');
+  star(0,-3,6.8,dye('#0d62bc'));star(0,-4,6.4,leader?'#ffdf32':'#e1fcff');
   c.restore();
   c.translate(0,flash*3-3);
   if(weapon==='BOLT'){
@@ -1179,7 +1266,7 @@ function drawSquad(now){
     label(troops+' TROOPS',-half-55,1,20,'#b2ff83');
     if(gun.element)elementIcon(gun.element,-69,0,1);
     label(gun.name+(weaponLevel&&!borrowed()?'  LV '+weaponLevel:''),gun.element?10:0,1,gun.element?20:22,gun.color);
-    label((100+rate)+'% RATE',half+54,1,20,'#75f4ff');
+    label((100+fireRate())+'% RATE',half+54,1,20,rushEnd?'#ffe556':'#75f4ff');
     for(const d of [-1,1])rect(d*half,-10,2,20,1,'#ffffff52');
     c.restore();
   }
@@ -1303,8 +1390,19 @@ const palettes={
   DANGER:['#ff8e60','#ff4237','#dc102d','#770f28','#fff0be'],
   TROOPS:['#95fa36','#24d852','#00ad56','#00783f','#eeff98'],
   RATE:['#00eaff','#009bff','#0364d7','#0052a9','#bbffff'],
+  DEAL:['#ffe27a','#f7a823','#c9690a','#6d3305','#fff6c9'],
   WEAPON:['#df97ff','#ad58ff','#7c32e0','#5821a2','#fff2ff']
 };
+// Deals pay more than a plain gate, for a price. Each needs enough to pay with.
+const deals={
+  GUNS:{gain:'+2 LEVELS',cost:'−4 TROOPS',ok:()=>troops>=8,
+    take(){weaponLevel+=2;troops-=4;arrangeSquad()},text:()=>weaponLabel(weaponLevel)},
+  CROWD:{gain:'+5 TROOPS',cost:'−1 LEVEL',ok:()=>troops<=maxTroops-5&&weaponLevel>=2,
+    take(){weaponLevel--;troops+=5;arrangeSquad()},text:()=>'+5 TROOPS • BACK TO '+weaponAt().name},
+  RUSH:{gain:'+100% RATE',cost:'20s, THEN −30%',ok:()=>rate>=rateStep&&!rushEnd,
+    take(){rushEnd=elapsed+20},text:()=>'+100% FIRE RATE FOR 20s'}
+};
+const fireRate=()=>rate+(rushEnd?100:0);
 function rewardName(kind){
   if(kind==='TROOPS')return recruits()===2?'+2 TROOPS':'+1 TROOP';
   if(kind==='RATE')return '+'+rateGain()+'% RATE';
@@ -1349,8 +1447,9 @@ function touchesGate(g,checkLane=false){
   });
 }
 function gate(g,now){
+  const deal=deals[g.gate];
   const {x,w,h,s}=gateShape(g);
-  const [light,color,dim,shadow,shine]=palettes[g.danger?'DANGER':g.gate];
+  const [light,color,dim,shadow,shine]=palettes[g.danger?'DANGER':deal?'DEAL':g.gate];
   const linedUp=!g.danger&&(g.takenAt||state==='running'&&g.y<lineY()&&touchedGate(true)===g);
   local(x,g.y);
   oval(3,4,w*.59,16*s,'#76502d30');
@@ -1381,7 +1480,7 @@ function gate(g,now){
   local(0,0,s);
   const sign=g.danger?56:45;
   rect(-sign,-126,2*sign,30,13,linedUp?'#ffdc32':shadow,shadow,3);
-  label(g.danger?'DODGE':'PASS',0,-109,24,linedUp?'#13315d':'#fff');
+  label(g.danger?'DODGE':deal?'DEAL':'PASS',0,-109,24,linedUp?'#13315d':'#fff');
   if(g.danger){
     for(const d of [-1,1]){
       local(d*w*.37/s,-64+sin(now*8)*3);
@@ -1393,6 +1492,10 @@ function gate(g,now){
   }else if(g.takenAt){
     path('M-29 -52L-8 -31L32 -73',null,shadow,23);
     path('M-29 -52L-8 -31L32 -73',null,'#fff',14);
+  }else if(deal){
+    label(deal.gain,0,-64,28,'#fff',shadow,7);
+    rect(-68,-42,136,28,8,'#a3122c',shadow,2.5);
+    label(deal.cost,0,-27,deal.cost.length>10?18:23,'#fff','#5c0717',3);
   }else if(g.gate!=='WEAPON'){
     for(const side of [-1,1]){
       local(side*w*.344/s,-58+sin(now*7)*4);
@@ -1477,11 +1580,21 @@ function drawPod(drop,t){
 }
 let charge=0,nextBoss=15,bossActive=false,regroupUntil=0,kills=0,kingsDefeated=0,soldiers=[],halfWidth=0;
 const fullCharge=100;
-const bossStage=()=>floor(elapsed/20)%4;
+// The first four Kings always come in this order. The last three then shuffle in, and after that anything goes.
+const WARD=4,STORM=5,LOCK=6;
+const kingNames=['TIDE KING!','ROYAL GUARD!','FIRE RUSH!','TWIN KINGS!','WARD KING • BREAK HIS SHIELD','STORM KING • FOLLOW HIM','GATE KING • SMASH IT FOR A PRIZE'];
+const kingHealth=[1,1,1,.7,1,.85,.75], wardRadius=170, wardArmor=.35;
+let kingOrder=[],ward=null;
+const bossStage=()=>{
+  const turn=floor(elapsed/20);
+  while(kingOrder.length<=turn)kingOrder.push(...shuffle([1,2,3,WARD,STORM,LOCK]));
+  return kingOrder[turn];
+};
+const warded=e=>ward&&ward.hp>0&&!ward.charging&&e.type!==KING&&((e.x-ward.x)*760)**2+(e.y-ward.y)**2<wardRadius**2;
 // Slow enemy growth from 0:40 to 2:00, then accelerate it. The wave clock stays real time.
 const pressureTime=()=>elapsed<=40?elapsed:elapsed<=120?40+(elapsed-40)/2:80+(elapsed-120)*1.5;
 const enemyLevel=()=>1+floor(pressureTime()/10);
-let troops,rate;
+let troops,rate,rushEnd=0;
 function runner(x,y,type,rng=rand){
   const size=[0,1.46,.94,2.38,2.16,1.14,1.36,1.64][type]||rng(.92,1.1);
   const level=enemyLevel();
@@ -1491,7 +1604,7 @@ function runner(x,y,type,rng=rand){
   // From 3:00 it also compounds by 6% a level, or a strong squad could outgrow the mob.
   const surge=1.06**max(0,level-18);
   const hp=type===TITAN?38*(1+1.5*perk('titan')):floor((1+late*.07+min(late,11)*.03)*surge*(
-    type===KING?(40+pressureTime()*.62)*(bossStage()===3 ? .7:1)
+    type===KING?(40+pressureTime()*.62)*kingHealth[bossStage()]
     :type===WEAVER?2+floor(level/4):type===SPLITTER?3+floor(level/2):type===CAPTAIN?7+level
     :type===GUARD?4+level:1+late/5));
   const speed=[0,.86,1.62,.76,.76,1.24,.94,.93][type]||rng(.94,1.06);
@@ -1506,7 +1619,7 @@ const openings=[
 let opening,flank=1,patterns;
 function formation(preview=false){
   enemies=[];shots=[];titans=[];soldiers=[];
-  troops=3;rate=0;weaponLevel=0;
+  troops=3;rate=rushEnd=0;weaponLevel=0;
   arrangeSquad();
   const rng=preview?seeded(133):rand;
   supply=nextSupply(0);
@@ -1596,15 +1709,9 @@ const keys=new Set();
 const touchControls=matchMedia('(any-pointer: coarse)');
 const steerPad=$('steerPad'),knob=$('knob');
 let pointer=null, previous=0, savedAtStart=0, messageTime=0;
-function read(key){
-  try{return localStorage.getItem('mobtide.'+key)}catch{return null}
-}
-function store(key,value){
-  try{localStorage.setItem('mobtide.'+key,value)}catch{}
-}
 // Clear upgrades saved by versions that carried them between runs.
 try{for(const key of ['troops','rate','ROCKETS','LASER','TWIN'])localStorage.removeItem('mobtide.'+key)}catch{}
-let best=Number(read('best'))||0, muted=read('muted')==='true', audio;
+let muted=read('muted')==='true', audio;
 function timeText(t){return floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')}
 const scoreText=score=>timeText(score/100)+'.'+String(score%100).padStart(2,'0');
 const api=['davidhu.io','www.davidhu.io','davidhu2000.github.io'].includes(location.hostname)
@@ -2134,13 +2241,27 @@ function events(dt){
     bossActive=true;
     const stage=bossStage(),side=(nextBoss-15)%40?-flank:flank;
     const x=side*.245;
-    enemies.push(runner(x,0,KING));
+    const king=runner(x,0,KING);
+    enemies.push(king);
+    if(stage===WARD){
+      ward=king;
+      // His escorts keep pace so they stay inside the shield until it breaks.
+      for(let i=0;i<12;i++){
+        const escort=runner(x+cos(i*tau/12)*.13,sin(i*tau/12)*60-20,RED);
+        escort.speed=king.speed;enemies.push(escort);
+      }
+    }
+    if(stage===STORM){king.lane=Math.sign(x);king.dashAt=elapsed+2.2}
+    if(stage===LOCK){
+      const hp=Math.ceil(king.hp*.6);
+      king.lock={hp,maxHp:hp,kind:shuffle(['WEAPON',...openBoosts()])[0]};
+    }
     if(stage===1){
       for(const d of [-1,1])enemies.push(runner(x+d*.102,-20,GUARD));
     }
     for(let i=0;i<(stage===2?10:4);i++)enemies.push(runner(-x+rand(-.12,.12),-i*32,DASH));
     if(stage===3)enemies.push(runner(-x,0,KING));
-    announce(['TIDE KING!','ROYAL GUARD!','FIRE RUSH!','TWIN KINGS!'][stage]);
+    announce(kingNames[stage],stage>=WARD?2:1.25);
     note(170,73,.48,.21,0,'triangle');
     nextBoss+=20;
   }
@@ -2152,7 +2273,7 @@ function events(dt){
 }
 const choiceKing=()=>(nextBoss-35)%40===0;
 function regroup(){
-  bossActive=false;
+  bossActive=false;ward=null;
   regroupUntil=elapsed+4.5;
   waveLabel();
   spawnDelay=0;
@@ -2191,7 +2312,11 @@ function choosePerk(kind){
 }
 function collect(kind,x,y,levels=1){
   let message;
-  if(kind==='TROOPS'){
+  const deal=deals[kind];
+  if(deal){
+    deal.take();
+    message=deal.text();
+  }else if(kind==='TROOPS'){
     message=rewardName(kind);
     troops+=recruits();
     arrangeSquad();
@@ -2203,16 +2328,20 @@ function collect(kind,x,y,levels=1){
     message=weaponLabel(weaponLevel);
     note(880,1760,.24,.075,.2);
   }
-  burst(x,y,['#ffdb1e','#fff',palettes[kind][0]],26,1.45);
+  burst(x,y,['#ffdb1e','#fff',palettes[deal?'DEAL':kind][0]],26,1.45);
   announce(message);
   note(440,880,.16,.095);note(660,1320,.2,.084,.1);
 }
 // Three offers repeat: a new gun or more power, troops or fire rate, then a safe gate or a steel crate.
+const openBoosts=()=>shuffle([...troops<maxTroops?['TROOPS']:[],...rate<maxRate?['RATE']:[]]);
 function rewards(index){
-  const boosts=shuffle([...troops<maxTroops?['TROOPS']:[],...rate<maxRate?['RATE']:[]]);
+  const boosts=openBoosts();
   if(!index)return ['WEAPON','TROOPS'];
   if(index%3===2)return [boosts[0]||'WEAPON'];
-  return index%3===1&&boosts.length===2?boosts:['WEAPON',...boosts.slice(0,1)];
+  const pair=index%3===1&&boosts.length===2?boosts:['WEAPON',...boosts.slice(0,1)];
+  // From about 0:45, a deal sometimes replaces the second gate. It always fills an empty side.
+  const deal=index>3&&(pair.length<2||Math.random()<.35)&&shuffle(Object.keys(deals).filter(kind=>deals[kind].ok()))[0];
+  return deal?[pair[0],deal]:pair;
 }
 function nextSupply(index){
   const side=Math.random()<.5?-1:1;
@@ -2287,7 +2416,7 @@ function shotInterval(soldier){
     soldier.round=((soldier.round||0)+1)%3;
     interval=soldier.round ? .05:.35;
   }
-  return interval/((1+rate/100)*speed);
+  return interval/((1+fireRate()/100)*speed);
 }
 function fire(soldier){
   const gun=equipped();
@@ -2351,8 +2480,22 @@ function strike(e,f){
   if(e.hp<=0)return;
   if(f.element)mark(e,f.element);
   // Spend the normal projectile budget so steam never adds crate hits or extra pierce.
-  const damage=min(f.hp,e.hp);
-  e.hp=max(0,e.hp-damage*(e.steamUntil>elapsed?steamPower():1));f.hp-=damage;
+  const power=e.steamUntil>elapsed?steamPower():1;
+  if(e.lock){
+    const spent=min(f.hp,e.lock.hp);
+    e.lock.hp-=spent*power;f.hp-=spent;
+    if(f.type!==TITAN&&!f.bomb&&charge<fullCharge)setCharge(charge+1);
+    burst(e.x,e.y-17,['#fff','#ffdb1e'],3);
+    if(e.lock.hp<=0){
+      const {kind}=e.lock;
+      e.lock=null;
+      collect(kind,e.x,e.y-40);
+    }
+    return;
+  }
+  const armor=warded(e)?wardArmor:1,damage=min(f.hp,e.hp/armor);
+  e.hp-=damage*power*armor;f.hp-=damage;
+  if(e.hp<1e-6)e.hp=0;
   if(!e.hp)kills++;
   if(f.type!==TITAN&&!f.bomb&&charge<fullCharge)setCharge(charge+1);
   burst(e.x,e.y-17,['#ff5545','#fff','#1595ff','#ffdb1e'],e.hp?3:6);
@@ -2360,6 +2503,11 @@ function strike(e,f){
     e.charging=true;e.speed=e.type===KING?1.34:1.58;
     burst(e.x,e.y,['#ffdb1e','#fff'],e.type===KING?18:5,1.6);
     if(e.type===KING)note(160,340,.27,.087,0,'triangle');
+    if(e===ward){
+      announce('SHIELD BROKEN!');
+      burst(e.x,e.y,['#fff','#7beaff'],30,2);
+      for(const foe of enemies)if(foe.type===RED&&foe.speed===.76)foe.speed=1;
+    }
   }
   if(e.hp<=0&&(e.type===KING||e.type===GUARD)){
     if(e.type===GUARD&&perk('kegs')){
@@ -2543,6 +2691,10 @@ function fight(dt){
       else e.y+=dt*e.speed*speed*pace;
     }
     if(active.freeze)continue;
+    if(e.lane){
+      if(elapsed>=e.dashAt){e.lane*=-1;e.dashAt=elapsed+2.2;note(520,260,.16,.07,0,'sawtooth')}
+      e.x+=clamp(e.lane*.3-e.x,-dt*1.1,dt*1.1);
+    }
     if(e.type===WEAVER)e.x=clamp(e.x+dt*.68*cos(elapsed*4+e.phase),-.43,.43);
     if(e.type===CAPTAIN&&!e.called&&e.y>=180){
       e.called=true;
@@ -2594,6 +2746,11 @@ function update(dt){
     hud();
   }
   if(messageTime>0&&(messageTime-=dt)<=0)$('message').hidden=true;
+  if(rushEnd&&elapsed>=rushEnd){
+    rushEnd=0;rate=max(0,rate-rateStep);
+    announce('RUSH OVER • −'+rateStep+'% FIRE RATE');
+    note(370,120,.25,.1);
+  }
   hitTime=max(0,hitTime-dt);events(dt);
   aim(dt);moveSupply(dt);movePods(dt);fight(dt);effects(dt);
   if(kills!==previousKills)$('tally').textContent=killLabel();
@@ -2623,6 +2780,7 @@ function mode(next){
     $('nextWeapon').style.color=weaponAt(weaponLevel+1).color;
     $('owned').textContent=Object.keys(perks).filter(perk).map(k=>perkTypes[k].name+(perk(k)>1?' ×'+perk(k):'')).join('  •  ');
     $('pauseActions').hidden=over;
+    $('overActions').hidden=$('unlocked').hidden=!over;
     $('resume').querySelector('span').textContent=over?'PLAY AGAIN':'RESUME';
     $('resume').focus({preventScroll:true});
   }
@@ -2636,12 +2794,14 @@ function begin(){
   fading=null;
   route=shuffle(coasts.map((_,i)=>i),route[0]);
   if(coast!==route[0]){coast=route[0];cacheScene()}
-  arsenal[0]=shuffle(starters,opening ? arsenal[0]:undefined)[0];
+  arsenal[0]=startGun||shuffle(starters.filter(earned),opening ? arsenal[0]:undefined)[0];
+  ownedAtStart=unlocks().filter(earned);
   arsenal[2]=shuffle(levelTwo)[0];
   arsenal[4]=shuffle(levelFour)[0];
   arsenal.splice(topLevel+1,Infinity,...shuffle(finalGuns));
   opening=shuffle(openings,opening)[0];
   flank=Math.random()<.5?-1:1;
+  kingOrder=[0,1,2,3,...shuffle([WARD,STORM,LOCK])];ward=null;
   quake=tide=null;perks={};perkAt=0;crowned=armored=false;
   savedAtStart=best;elapsed=0;target=0;squad=0;lives=3;hitTime=0;stride=0;
   resetItems();
@@ -2653,11 +2813,18 @@ function begin(){
   mode('running');hud();announce(weaponLabel(0),1.6);
   note(440,720,.15,.1);note(660,970,.17,.09,.08);
 }
+const unlocks=()=>[...squadColors,...starters];
+let ownedAtStart=[];
+function bankRun(){
+  career.kings+=kingsDefeated;career.kills+=kills;
+  store('kings',career.kings);store('kills',career.kills);
+}
 function logRunEnd(reason,breach){
+  bankRun();
   window.gtag?.('event','mob_tide_run_end',{
     reason,survival_seconds:floor(elapsed*100)/100,wave:wave(),
     enemy:breach?['runner','guard','sprinter','king','titan','weaver','splitter','captain'][breach.type]:'none',
-    troops,fire_rate:100+rate,weapon:weaponAt().name,weapon_level:weaponLevel,
+    troops,fire_rate:100+fireRate(),weapon:weaponAt().name,weapon_level:weaponLevel,
     kills,kings_defeated:kingsDefeated,boss_active:Number(bossActive),
     steel_active:Number(!!supply.crate&&supply.crate.y<lineY())
   });
@@ -2670,6 +2837,9 @@ function finish(breach){
   if(api)submission=submitScore(ticket,score);
   mode('over');
   logRunEnd('breach',breach);
+  const fresh=unlocks().filter(item=>earned(item)&&!ownedAtStart.includes(item));
+  $('unlocked').textContent=fresh.length?'UNLOCKED: '+fresh.map(item=>item.name+(item.swatch?' SQUAD':' GUN')).join(', '):'';
+  $('share').textContent='SHARE';
   for(let i=0;i<3;i++)note(390-i*95,230-i*75,.38,.115,i*.18,'triangle');
 }
 function pause(){
@@ -2703,6 +2873,46 @@ $('fullscreen').onclick=$('screenToggle').onclick=async()=>{
     ?'In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, tap Add, then launch Mob Tide from your Home Screen.'
     :'Open your browser menu and choose Install app or Add to Home screen. Launch Mob Tide from its icon to hide the address bar.';
   $('install').showModal();
+};
+function showLocker(){
+  const goal=({need,goal})=>need==='best'?'Last '+timeText(goal)
+    :career[need].toLocaleString('en-US')+'/'+goal.toLocaleString('en-US')+(need==='kings'?' Kings':' enemies');
+  function fill(list,items,current,pick){
+    list.replaceChildren(...items.map(item=>{
+      const button=document.createElement('button'),open=earned(item);
+      const dot=document.createElement('i'),words=document.createElement('span');
+      const name=document.createElement('b'),note=document.createElement('small');
+      dot.style.background=item.swatch||item.color;
+      name.textContent=item.name;note.textContent=open?item.effect||'':goal(item);
+      words.append(name,note);button.append(dot,words);
+      button.disabled=!open;button.setAttribute('aria-pressed',item===current);
+      button.onclick=()=>{pick(item);showLocker();list.children[items.indexOf(item)].focus()};
+      return button;
+    }));
+  }
+  fill($('colorList'),squadColors,squadColor,item=>{
+    squadColor=item;dyes={};store('color',item.name);
+    draw(state==='ready'?performance.now()*.001:elapsed);
+  });
+  const random={name:'RANDOM',effect:'NEW EACH RUN',color:'#ffffff'};
+  fill($('gunList'),[random,...starters],startGun||random,item=>{
+    startGun=item===random?null:item;store('gun',item.name);
+  });
+  if(!startGun)$('gunList').firstChild.setAttribute('aria-pressed',true);
+  $('career').textContent=career.kings.toLocaleString('en-US')+' Kings and '+career.kills.toLocaleString('en-US')+' enemies beaten';
+  if(!$('locker').open)$('locker').showModal();
+}
+$('wardrobe').onclick=$('dress').onclick=showLocker;
+$('closeLocker').onclick=()=>$('locker').close();
+$('share').onclick=async()=>{
+  const text='I lasted '+timeText(elapsed)+' in Mob Tide: wave '+wave()+', '+killLabel().toLowerCase()+', armed with '+weaponAt().name+'. Can you beat it?';
+  const url='https://davidhu.io/mob-tide/';
+  try{
+    if(touchControls.matches&&navigator.share)await navigator.share({text,url});
+    else{await navigator.clipboard.writeText(text+' '+url);$('share').textContent='COPIED!'}
+  }catch(error){
+    if(error.name!=='AbortError')$('share').textContent="CAN'T SHARE";
+  }
 };
 $('play').onclick=begin;
 $('restart').onclick=()=>{logRunEnd('restart');begin()};
@@ -2760,7 +2970,7 @@ for(const area of [field,steerPad]){
   };
 }
 addEventListener('keydown',e=>{
-  if(board.open||$('install').open||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return;
   const code=e.code;
   if(['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(code)){
     e.preventDefault();

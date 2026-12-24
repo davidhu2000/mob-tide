@@ -27,6 +27,12 @@ A second row forms at five soldiers and a third at eleven. Everyone fires straig
 
 The skull counts enemies defeated by the squad, powers and Titan during this run. Enemies that breach the line, get washed away or disappear during recovery give no kills. Pause or finish to see your total. Each new run starts at zero.
 
+## Squad and sharing
+
+Tap the shirt beside Play, or **My Squad** after a run, to choose a uniform color and starting gun. Colors and extra guns unlock by lasting 2:00, 3:00 or 4:00, beating Kings, or defeating enemies across all your runs. Unlocks don't add damage per second. Progress stays in your browser.
+
+**Share** on the game over screen opens your phone's share menu, or copies your result and a link on a computer.
+
 ## Global leaderboard
 
 Completed online runs submit automatically. The leaderboard shows the ten longest survival times and your own rank. Each browser gets a random player ID and a public callsign such as Mako 001. Only its best time counts. Earlier submissions win exact ties. Clearing site data or changing browsers starts a new identity.
@@ -102,17 +108,24 @@ Upgrades come in pairs. **Take one and the other disappears.** The **OR** marker
 - **Steel crate** — Land 150 shots for levels 0–1, 300 for levels 2–4, and 600 for level 5 and beyond. Each projectile counts once, regardless of damage. Breaking the crate closes the gate if it's still open and pushes enemies back. Gatling, Overdrive and Twin all help.
 - **Red DODGE gate** — These can appear between offers after the second King fight. If any soldier touches one, lose one soldier or 15 percentage points of fire rate, as marked. You always keep at least three soldiers and 100% fire rate.
 
+- **Gold DEAL gate** — From about 0:45, a deal sometimes replaces the second gate in the first two kinds of offer. It pays more than a plain gate and costs what's marked in red:
+  - **+2 levels** for four troops. Needs at least eight.
+  - **+5 troops** for one weapon level. Needs level 2 or higher and room for five.
+  - **+100% fire rate** for 20 seconds, even past the limit, then 30% less than you started with. Needs at least 130%.
+
 The opening pair is always Twin or troops. The sides are random every time.
 
-Troop gates add two soldiers, up to 25. Fire rate gates raise both firing frequency and projectile speed by 30% of base, up to 300% total. Once one of them is full, its gates stop appearing and the other takes their place. When both are full, gates offer weapons only.
+Troop gates add two soldiers, up to 25. Fire rate gates raise both firing frequency and projectile speed by 30% of base, up to 300% total. Once one of them is full, its gates stop appearing and the other takes their place. When both are full, a gate stands alone unless a deal fills the other side.
 
-Each weapon pickup replaces the whole squad's gun, including for future recruits. Shots already in flight keep their original effects. All three starters have the same base damage per second. Levels 2 and 4 each have two possible weapons. The game picks one for each level when the run starts. Pause to see the next upgrade.
+Each weapon pickup replaces the whole squad's gun, including for future recruits. Shots already in flight keep their original effects. All starters have the same base damage per second. Levels 2 and 4 each have two possible weapons. The game picks one for each level when the run starts. Pause to see the next upgrade.
 
 | Level | Weapon | Effect |
 | --- | --- | --- |
 | 0 | Rifle | Each soldier fires one round straight ahead |
 | 0 | Burst | Fire three rounds in quick succession, then reload |
 | 0 | Bolt | Fire slower bolts that pierce up to two points of enemy health |
+| 0 | Dart | Fire fast, thin rounds. Unlock it by lasting 3:00 |
+| 0 | Cannon | Fire slow, wide rounds that pierce up to four points of enemy health. Unlock it by beating 10 Kings in total |
 | 1 | Twin | Fire two parallel rounds per shot |
 | 2 | Saw | Cut a wide path through up to three points of enemy health |
 | 2 | Frost | Pierce for three damage and slow nearby enemies by half for 1.2 seconds on the first hit |
@@ -137,6 +150,12 @@ After a breach, a shockwave pushes enemies back and a shield protects the line f
 The opening rush sends 60 enemies in two packs, a wide front or a center column with flanking squads. Reinforcements start after 3.5 seconds in groups of 20. The attacks shuffle, with a rush down both rails every fifth group. Waves last ten seconds. Enemy growth slows from 0:40 to 2:00, then accelerates.
 
 Kings arrive at 0:15 and every 20 seconds after that. Reinforcements stop during the fight. Once the last King falls or crosses the line, the crowd clears and a 4.5-second **REST** countdown begins. Use the break to pick your next upgrade. Reinforcements return gradually over the next five seconds. Kings that don't offer a choice restore one heart each, including both Twin Kings. A King that gets past you gives nothing.
+
+The first four Kings always come in the same order: Tide King, Royal Guard, Fire Rush and Twin Kings. The next three arrive in random order from 1:35. After that, any of them except the Tide King can return.
+
+- **Ward King** — Enemies inside his shield take about a third of the damage. Bring him to half health to break it.
+- **Storm King** — Dashes to the other lane every 2.2 seconds. Yellow arrows show where he's going.
+- **Gate King** — Hides behind a barred gate marked with troops, fire rate or a gun. Break the gate to win what it shows, then beat him.
 
 - **Wave 2** — Purple Weavers zigzag across firing lanes. Aim ahead of them.
 - **Wave 3** — Green Splitters release two orange sprinters when killed. Sweep both sides after the split.
