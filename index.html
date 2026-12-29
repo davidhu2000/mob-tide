@@ -62,16 +62,29 @@ svg{display:block;overflow:visible;flex:none}
 #panel,#bounty{max-height:96%;overflow-y:auto;touch-action:pan-y}
 #panel,#bounty{display:grid;justify-items:center;gap:.6em;padding:1.08em 1.1em 1.35em;min-width:11.8em;text-align:center;background:linear-gradient(#2f507e,#122d56);border:solid .14em #102447;border-radius:1.1em;box-shadow:0 .16em 0 #091d3c,inset 0 .12em #5e8cb3,0 .6em 1em #09244f59}
 h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;font-weight:400}
-#stats{display:grid;gap:.05em;font-size:.74em}
-#result{font-size:2.5em}
-#stats div{color:#ffdc40;margin-bottom:.5em}
-#foe{color:#ffb3a6}
-#kit{color:#d8f3ff}
-#kitIcons{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em;margin:.35em auto .1em;max-width:17em}
-#kitIcons:empty{display:none}
-#kitIcons span{position:relative;display:flex;padding:.2em;border-radius:.4em;background:#102b52}
-#kitIcons svg{width:1.55em;height:1.55em}
-#kitIcons b{position:absolute;right:-.2em;bottom:-.25em;font-weight:400;font-size:.72em;line-height:1;color:#ffe556;text-shadow:0 0 .2em #0a1a38,0 0 .2em #0a1a38}
+#panel.over{width:min(92%,16.5em);padding:1em 1em .6em;gap:.45em}
+#panel.over h1{font-size:1.05em;letter-spacing:.06em;color:#c3e9ff}
+#panel.over #resume,#stats,#overActions{width:100%}
+#panel.over :focus-visible,#board .close:focus-visible{outline:2px solid white;outline-offset:3px}
+#result{display:block;font-size:2.5em;line-height:1;color:#ffdf55;text-shadow:0 .06em #102447}
+#foe{font-size:.76em;color:#d8f3ff}
+#summary{display:grid;grid-template-columns:1fr 1fr 1.2fr;margin:.8em 0;font-size:.76em;color:#a9d8ff}
+#summary span+span{border-left:1px solid #ffffff38}
+#summary b{display:block;font-size:1.35em;color:white;font-weight:400}
+#summary .record{display:grid;place-items:center;color:#ffdf55}
+#summary .record svg{width:1.5em}
+#unlocked{color:#7affb8;font-size:.78em;margin-bottom:.75em}
+#loadout,#ranking{border-radius:.55em;background:#102b52;font-size:.75em;color:white}
+#loadout summary,#ranking{display:flex;align-items:center;gap:.55em;padding:.75em;cursor:pointer}
+#loadout summary::-webkit-details-marker{display:none}
+#loadout summary:after,#ranking:after{content:'';width:.35em;height:.35em;border:solid #a9d8ff;border-width:0 .14em .14em 0;transform:rotate(45deg);margin:0 .15em .16em 0}
+#loadout[open] summary:after{transform:rotate(225deg);margin-bottom:-.16em}
+#runGun,#standing{margin-left:auto;color:#c3e9ff}
+#kit{font-size:.94em;padding:.7em 0;border-top:1px solid #ffffff30}
+#kitLists{display:flex;text-align:left;font-size:.9em;line-height:1.6;padding:0 .8em}
+#kitLists div{flex:1;white-space:pre-line;padding-bottom:.7em}
+#kitLists div:empty{display:none}
+#kitLists div:first-line{color:#a9d8ff}
 #resume{font-size:1.2em}
 #pauseActions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 #pauseActions button{font-size:.78em;box-shadow:none;background:transparent;color:#d9f1ff;border:0;padding:.55em .7em}
@@ -166,14 +179,14 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #startButtons{display:flex;gap:.5em}
 #game.compact #startButtons{gap:.32em;font-size:.8em}
 #game.compact #play{min-width:5.1em}
-#leaders,#ranking,#wardrobe,#openGuide,#overActions button{background:linear-gradient(#54ddff,#159cff 53%,#0775f4 54%,#095ddb);box-shadow:inset 0 .09em #acfeff,0 .11em #0248ab,0 .2em var(--ink);color:white}
+#leaders,#wardrobe,#openGuide{background:linear-gradient(#54ddff,#159cff 53%,#0775f4 54%,#095ddb);box-shadow:inset 0 .09em #acfeff,0 .11em #0248ab,0 .2em var(--ink);color:white}
 #leaders,#fullscreen,#wardrobe,#openGuide{width:2.68em;height:2.68em;border-radius:.68em}
 #fullscreen svg{width:1.55em}
 #fullscreen[aria-pressed=true] path{d:path("M12 4V12H4M20 4V12H28M4 20H12V28M28 20H20V28")}
 #leaders svg,#wardrobe svg{width:1.83em;filter:drop-shadow(0 .1em #10326d)}
-#ranking{display:flex;gap:.5em;font-size:.8em;min-width:12em;justify-content:center;padding:.5em .65em;margin:.1em 0 .45em;text-shadow:0 .1em #123362}
-#ranking svg{width:1.65em}
-#standing{display:block;color:#fff99a;font-size:.86em;margin-bottom:.13em}
+#ranking{width:100%;box-shadow:none;border:0;margin-bottom:.4em}
+#ranking:after{transform:rotate(-45deg);margin-bottom:0}
+#standing{font-size:.9em}
 #board,#locker,#guide{width:min(94vw,16.5em);padding:.8em;border:.14em solid var(--ink);border-radius:1em;background:linear-gradient(#275687,#112649);color:white;box-shadow:inset 0 .12em #548ab6,0 .15em #0a1734,0 .5em 1em #081e47a0;max-height:94dvh;font:inherit;font-size:max(12px,min(5.3vw,3.1dvh,36px))}
 #board::backdrop,#locker::backdrop,#guide::backdrop{background:#051a3c91;backdrop-filter:blur(4px)}
 #board header,#locker header,#guide header{display:flex;align-items:center;gap:.38em;margin-bottom:.55em}
@@ -181,10 +194,9 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #board h2,#locker h2,#guide h2{font-size:1.25em;margin:0;font-weight:400;text-shadow:0 .09em #112442}
 .close{width:1.48em;height:1.48em;margin-left:auto}
 .close svg{width:.78em}
-#overActions{display:flex;gap:.5em}
+#overActions{display:flex;justify-content:space-between;margin-top:.15em}
 #overActions[hidden],#unlocked:empty{display:none}
-#overActions button{font-size:.78em;padding:.5em .75em;min-width:4.4em;text-shadow:0 .1em #123362}
-#unlocked{color:#7affb8;font-size:.78em;max-width:17em}
+#overActions button{font-size:.74em;padding:.75em;box-shadow:none;background:transparent;border:0;color:#c3e9ff}
 #locker{overflow-y:auto}
 #openGuide{font-size:1em;text-shadow:0 .08em #10326d}
 #openGuide span{font-size:1.7em}
@@ -223,6 +235,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   #guideList li{margin:0}
   .picks{grid-template-columns:repeat(4,1fr)}
 }
+#board{width:20em;max-width:94vw;padding:.7em;font-size:clamp(14px,min(4.7vw,3.1dvh),36px)}
 #scores{list-style:none;margin:0;padding:0}
 #nameForm{display:grid;grid-template-columns:1fr auto;gap:.3em .4em;margin-bottom:.5em}
 #nameForm[hidden]{display:none}
@@ -231,19 +244,19 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #nameStatus:empty{display:none}
 #playerName{min-width:0;font:inherit;font-size:max(16px,.9em);color:white;background:#0b2143;border:.1em solid #548ab6;border-radius:.4em;padding:.28em .5em;user-select:text;-webkit-user-select:text}
 #saveName{font-size:max(14px,.8em);padding:0 .8em;border-radius:.5em}
-.row{display:grid;grid-template-columns:1.95em 1fr 2.7em 3.95em;align-items:center;gap:.25em;padding:.29em .4em;margin:.17em 0;background:#102b52;border-radius:.42em;text-align:center;font-size:.81em;line-height:1.15}
+.row{display:grid;grid-template-columns:1.6em 1fr 4em 2.6em 3.95em;align-items:center;gap:.2em;padding:.29em .4em;margin:.17em 0;background:#102b52;border-radius:.42em;text-align:center;font-size:.81em;line-height:1.15}
 .row span:nth-child(2){text-align:left;overflow-wrap:anywhere}
 .row span:last-child{text-align:right}
-.row.total{grid-template-columns:1.95em 1fr 5em}
+.row.total{grid-template-columns:1.6em 1fr 4em 5.5em}
 .row.head{color:#9fddff;background:none}
 .row.head span{font-size:.83em}
 #scores li:nth-child(-n+3){background:#354e77}
 #scores li:first-child{color:#ffe477}
 #scores li.mine{box-shadow:inset 0 0 0 .11em #65f6ff;background:#04599d}
-#scores li.mine span:nth-child(2):after{content:'YOU';color:#7affff;margin-left:.5em;font-size:.7em}
+#scores li.mine span:nth-child(2){color:#7affff}
 #scores li:nth-child(11){margin-top:.7em}
-#scores i{display:inline-flex;vertical-align:-.12em}
-#scores i svg{width:.95em;height:.95em}
+#scores span:nth-child(3){display:flex;justify-content:center}
+#scores svg{width:1em;height:1em}
 #boardStatus{font-size:.78em;color:#c3e9ff;text-align:center;margin:.75em auto .15em;line-height:1.25}
 #install{background:linear-gradient(#2f507e,#122d56);color:white;text-align:center;font-size:max(16px,1em);width:min(88vw,16em);padding:1.2em;border:.14em solid var(--ink);border-radius:1em}
 #install::backdrop{background:#051a3cb0}
@@ -272,6 +285,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   #game{--dock:74px}
   #game #tools{font-size:clamp(18px,3vw,23px)}
   #game :is(#panel,#bounty){font-size:clamp(16px,4.6dvh,23px);gap:.32em;padding:.65em 1em}
+  #game #panel.over{font-size:min(4.45dvh,22px);padding:.6em 1em .3em}
   #perkList:has(.gearRow){grid-template-columns:repeat(3,1fr)}
   .gearRow{grid-template-columns:1fr;grid-template-rows:1fr auto}
   .gear{width:min(12em,27vw)}
@@ -342,9 +356,21 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
         <b style="color:#ffc13d">DEAL</b> gates give more, but cost what's marked in red.<br><br>
         Beat a King to heal one heart. The first King and every other one after it offer a perk or a heart. The rest offer gear.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
       </div>
-      <div id="stats" hidden>YOU LASTED<span id="result"></span><div id="summary"></div><span id="foe"></span><span id="kit"></span><span id="kitIcons" role="img"></span></div>
-      <div id="unlocked" role="status"></div>
-      <button id="ranking" hidden><svg viewBox="0 0 32 32"><use href="#cup"/></svg><span><span id="standing" aria-live="polite"></span><span id="rankingLabel">LEADERBOARD ›</span></span></button>
+      <div id="stats" hidden>
+        <span id="result"></span><span id="foe"></span>
+        <div id="summary">
+          <span>KILLS<b id="runKills"></b></span><span>WAVE<b id="runWave"></b></span>
+          <span id="runBest">BEST<b id="bestTime"></b></span>
+          <span id="newBest" class="record" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#cup"/></svg>NEW BEST!</span>
+        </div>
+        <div id="unlocked" role="status"></div>
+        <details id="loadout">
+          <summary>LOADOUT<span id="runGun"></span></summary>
+          <div id="kit"></div>
+          <div id="kitLists"><div id="runGear"></div><div id="runPerks"></div></div>
+        </details>
+      </div>
+      <button id="ranking" hidden><span id="rankingLabel">LEADERBOARD</span><span id="standing" aria-live="polite"></span></button>
       <button class="action" id="resume"><svg><use href="#triangle"/></svg><span>RESUME</span></button>
       <div id="overActions" hidden><button id="share">SHARE</button><button id="dress">MY SQUAD</button><button id="overHome">HOME</button></div>
       <div id="pauseActions"><button id="pauseGuide">Guide</button><button id="screenToggle">Fullscreen</button><button id="restart">Restart</button><button id="pauseHome">Home</button></div>
@@ -1872,11 +1898,11 @@ const mine=rows=>rows?.find(row=>row.mine);
 function showStanding({rows,kills}){
   const me=mine(rows),total=mine(kills);
   $('standing').textContent='TIME #'+me.rank+(total?' · KILLS #'+total.rank:'');
-  $('rankingLabel').textContent=me.named?'LEADERBOARD ›':'PICK YOUR NAME ›';
+  $('rankingLabel').textContent=me.named?'LEADERBOARD':'PICK NAME';
 }
 async function submitScore(start,score,kills){
   $('standing').textContent='Saving run…';
-  $('rankingLabel').textContent='LEADERBOARD ›';
+  $('rankingLabel').textContent='LEADERBOARD';
   try{
     const run=await start;
     if(!run)throw Error('No ranked run');
@@ -1908,19 +1934,19 @@ function showRows(){
     return item;
   };
   [...$('boardTabs').children].forEach((button,i)=>button.setAttribute('aria-pressed',i===boardTab));
-  line($('boardHead'),total?['#','PLAYER','KILLS']:['#','PLAYER','WAVE','TIME']);
+  line($('boardHead'),total?['#','PLAYER','SETS','KILLS']:['#','PLAYER','SETS','WAVE','TIME']);
   $('scores').replaceChildren(...rows.map(row=>{
     const item=document.createElement('li');
     item.className=row.mine?'row mine':'row';
-    line(item,[row.rank,row.name,...total?[row.kills.toLocaleString('en-US')]:[1+floor(row.score/1000),scoreText(row.score)]]);
+    line(item,[row.rank,row.name,'',...total?[row.kills.toLocaleString('en-US')]:[1+floor(row.score/1000),scoreText(row.score)]]);
+    if(row.mine)item.setAttribute('aria-current','true');
     const earned=(row.sets||[]).filter(element=>elements[element]);
     if(earned.length){
-      const badges=document.createElement('i');
+      const badges=item.children[2];
       badges.setAttribute('role','img');
       badges.title=earned.map(el=>el[0].toUpperCase()+el.slice(1)).join(', ')+(earned.length>1?' sets':' set')+' completed';
       badges.setAttribute('aria-label',badges.title);
       badges.append(...earned.map(element=>iconArt(elements[element])));
-      item.children[1].append(' ',badges);
     }
     return item;
   }));
@@ -3169,6 +3195,7 @@ function mode(next){
   if(next==='perk')$('bounty').focus({preventScroll:true});
   else if(dialog){
     const over=next==='over';
+    $('panel').classList.toggle('over',over);
     $('title').textContent=over?'GAME OVER':'PAUSED';
     $('stats').hidden=!over;
     $('ranking').hidden=!over||!api;
@@ -3178,7 +3205,7 @@ function mode(next){
     $('owned').textContent=Object.keys(perks).filter(perk).map(k=>perkTypes[k].name+(perk(k)>1?' ×'+perk(k):''))
       .concat(Object.keys(sets).filter(setCount).map(el=>el[0].toUpperCase()+el.slice(1)+' '+setCount(el)+'/'+fullGear)).join('  •  ');
     $('pauseActions').hidden=over;
-    $('overActions').hidden=$('unlocked').hidden=!over;
+    $('overActions').hidden=!over;
     $('resume').querySelector('span').textContent=over?'PLAY AGAIN':'RESUME';
     $('resume').focus({preventScroll:true});
   }
@@ -3234,25 +3261,26 @@ let lastKing=0;
 function showRecap(breach){
   const king=kingNames[lastKing].split(/!| •/)[0].toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
   $('foe').textContent=breach?'Beaten by '+(breach.type===KING?'the '+king:foes[breach.type]):'';
-  $('kit').textContent=weaponAt().name+' LV '+weaponLevel+'  •  '+troops+' TROOPS  •  '+(100+fireRate())+'% RATE';
-  const held=[
-    ...parts.filter(part=>gear[part]).map(part=>[{icon:gearParts[part].icon,color:elements[gear[part]].color},gearLevel[part],gear[part]+' '+gearParts[part].name]),
-    ...Object.keys(perks).filter(perk).map(kind=>[perkTypes[kind],perk(kind),perkTypes[kind].name])
-  ];
-  $('kitIcons').replaceChildren(...held.map(([art,count,name])=>{
-    const chip=document.createElement('span');
-    chip.title=name+(count>1?' '+count:'');
-    chip.append(iconArt(art));
-    if(count>1){const badge=document.createElement('b');badge.textContent=count;chip.append(badge)}
-    return chip;
+  $('loadout').open=false;
+  $('runGun').textContent=weaponAt().name+' LV '+weaponLevel;
+  $('kit').textContent=troops+' TROOPS  •  '+(100+fireRate())+'% FIRE RATE';
+  const level=n=>n>1?' ×'+n:'';
+  const list=(title,items)=>items.length?[title,...items].join('\n'):'';
+  $('runGear').textContent=list('GEAR',parts.filter(part=>gear[part]).map(part=>{
+    const el=gear[part];
+    return el[0].toUpperCase()+el.slice(1)+' '+gearParts[part].name+(gearLevel[part]>1?' Lv '+gearLevel[part]:'');
   }));
-  $('kitIcons').setAttribute('aria-label',[...$('kitIcons').children].map(chip=>chip.title).join(', '));
+  $('runPerks').textContent=list('PERKS',Object.keys(perks).filter(perk).map(kind=>perkTypes[kind].name+level(perk(kind))));
 }
 function finish(breach){
   const score=floor(elapsed*100);
   if(score>Math.round(best*100)){best=score/100;store('best',best);hud()}
   $('result').textContent=scoreText(score);
-  $('summary').textContent=killLabel()+'  •  WAVE '+wave()+'  •  '+(best>savedAtStart?'NEW BEST!':'BEST  '+scoreText(Math.round(best*100)));
+  $('runKills').textContent=kills.toLocaleString('en-US');
+  $('runWave').textContent=wave();
+  $('runBest').hidden=best>savedAtStart;
+  $('newBest').hidden=best<=savedAtStart;
+  $('bestTime').textContent=scoreText(Math.round(best*100));
   if(api)submission=submitScore(ticket,score,kills);
   showRecap(breach);
   mode('over');
@@ -3562,6 +3590,7 @@ addEventListener('keydown',e=>{
   if(code==='KeyP'||code==='Escape')pause();
   if(code==='Space'&&state==='running'){e.preventDefault();launch();return}
   if(code==='Space'||code==='Enter'){
+    if(e.target.tagName==='SUMMARY')return;
     if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
     e.preventDefault();
     if(state==='over'||state==='ready')begin();else pause();
