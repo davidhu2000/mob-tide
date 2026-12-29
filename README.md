@@ -96,20 +96,22 @@ You have five slots: helm, vest, gloves, boots and a rarer crest. Each holds one
 | Boots | 10 / 15 / 20% chance to block a breach | A block burns, throws back, freezes or strikes the crowd |
 | Crest | Powers last 20 / 30 / 40% longer | Doubled for powers of its element |
 
-You get **three rerolls per run**. Each swaps one card for another you haven't seen in that choice, with better odds of fitting your set. A card that completes a set glows.
+You start each run with **three rerolls**. Each swaps one card for another you haven't seen in that choice, with better odds of fitting your set. A card that completes a set glows.
+
+Watch for a **Treasure Goblin** carrying a gold chest after the fourth and eighth King fights. Each replaces a red gate when there's room for the chase. Track it with your guns for up to five seconds. Defeating it banks one extra reroll immediately. Your shots keep going through it, and you lose no hearts if it escapes.
 
 The slots sit on the left edge on narrow screens and beside the info bar on wide ones. Their border lights up once that element has a bonus.
 
-| Set | 2 pieces | 3 pieces | All 5 |
-| --- | --- | --- | --- |
-| Fire | Hits burn | Burning enemies explode when beaten | **Inferno:** fire sweeps the bridge every 5 seconds |
-| Water | Hits push enemies back | Pushed enemies take 25% more damage | **Tsunami:** a wave throws the crowd back every 7 seconds |
-| Ice | Hits slow enemies | Hits sometimes freeze them | **Absolute Zero:** everything freezes every 8 seconds |
-| Lightning | Hits arc to one enemy | Arcs hit three and reach further | **Thunderstorm:** constant strikes from above |
+| Set | 2 pieces | 3 pieces | 4 pieces | All 5 |
+| --- | --- | --- | --- | --- |
+| Fire | Hits burn | Burning enemies explode when beaten | Titan leaves a burning trail and explodes when its timer ends | **Inferno** sweeps the bridge with fire every 5 seconds |
+| Water | Hits push enemies back | Pushed enemies take 25% more damage | Titan charges straight up a lane, pushing enemies back | **Tsunami** throws the crowd back every 7 seconds |
+| Ice | Hits slow enemies | Hits sometimes freeze them | Titan freezes nearby enemies on contact, up to once every 1.2 seconds | **Absolute Zero** freezes everything every 8 seconds |
+| Lightning | Hits arc to one enemy | Arcs hit three and reach further | Titan arcs to as many as six more enemies on contact, once every 1.2 seconds at most | **Thunderstorm** strikes constantly from above |
 
-Bonuses stack, and they grow with your gun, troops and fire rate. Kings can't be pushed and freeze for half as long. A full set recolors your squad for the rest of the run. After that, gear choices only offer upgrades.
+Bonuses stack. The fourth piece marks the Launch button with your element. Every Titan you launch from then on keeps that bonus, even after you collect the fifth piece. Kings can't be pushed and freeze for half as long. A full set recolors your squad for the rest of the run. After that, gear choices only offer upgrades.
 
-Each step makes the next matching piece a rarer find. Chasing one element finishes a set in roughly 1 in 7 runs. Two smaller sets are the safer bet. Fire with water or ice makes steam on its own. The guide's Sets tab counts the sets you've completed in this browser.
+Each step makes the next matching piece a rarer find. Two smaller sets are the safer bet. Fire with water or ice makes steam on its own. The guide's Sets tab counts the sets you've completed in this browser.
 
 ## Perks
 
@@ -120,7 +122,7 @@ The Kings at 0:15, 0:55 and every 40 seconds after that drop a choice of three p
 | Barricade | Blocks one breach, then breaks. It can be offered again afterward. | 1 |
 | Slow tide | Enemies walk 8% slower. | 3 |
 | Powder kegs | Shield guards explode when beaten. Each pick makes the blast bigger and stronger. | 3 |
-| Big Titan | +150% Titan strength. | 3 |
+| Big Titan | Titans last 1 second longer. | 3 |
 | Long fuse | Powers last 35% longer. Airstrike is still one pass. | 3 |
 | High pressure | Steam damage goes from 2× to 3×, then 4×. | 2 |
 | Supply line | Power pods arrive two seconds sooner. | 2 |
@@ -179,7 +181,7 @@ Rail and Tidal arrive in random order. Each level past Quake adds two damage to 
 
 ## Survival
 
-Hitting enemies charges your Titan. Its tile turns gold when it's ready, and you can launch during a jam. Only one Titan fights at a time, and the next can charge while it fights.
+Hitting enemies charges your Titan. Its tile turns gold when it's ready, and you can launch during a jam. Every Titan fights for **3 seconds**, plus 1 second per Big Titan pick, up to 6 seconds. The launch button counts down while it fights. Hits never shorten its time. If it reaches the far end early, it holds that position. Only one Titan fights at a time, and the next can charge while it fights.
 
 After a breach, a shockwave pushes enemies back and a shield protects the line for two seconds. The cyan bar shows the time remaining.
 

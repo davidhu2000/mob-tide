@@ -131,7 +131,13 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #launch .fill{position:absolute;inset:.075em;border-radius:.53em;overflow:hidden;z-index:-1}
 #charge{display:block;transform-origin:left center;height:100%;background:linear-gradient(#75e6ff,#1bb9ff 46%,#0091ff 47%,#0463d4)}
 #launch svg{height:1.1em;width:1.12em}
+#launch canvas{position:static;flex:none;width:1.4em;height:1.4em}
+#launch:has(canvas) svg{display:none}
 #orders #launch kbd{font-size:.48em}
+@media not (any-pointer:coarse){
+  #game:not(.compact) #launch:has(canvas) #power{font-size:.75em}
+  #orders #launch:has(canvas) kbd{font-size:.43em}
+}
 #power{font-size:.82em;-webkit-text-stroke:.12em #102953;paint-order:stroke fill}
 #orders #launch.ready{cursor:pointer;box-shadow:0 0 .36em #fff,0 0 1em #ffb100,0 .1em 0 #102953}
 #launch.ready #charge{background:linear-gradient(#fff67c,#ffce00 45%,#ffa800 46%,#fc8200)}
@@ -274,6 +280,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   #orders #launch,#orders .tactic .name,#game #orders .trade{flex-direction:column;gap:.1em}
   #orders .tactic .name{font-size:.78em}
   #orders .tactic svg,#orders #launch svg{width:1.45em;height:1.45em}
+  #orders #launch canvas{width:2.45em;height:2.45em}
   #game #orders .trade{font-size:.59em;text-align:center}
   #orders .tactic .clock{font-size:1em}
   #steerPad{display:grid;place-content:center stretch;gap:.72em;padding-bottom:.42em;cursor:ew-resize;text-align:center;color:#bdeeff;font-size:.83em;letter-spacing:.07em;background:#0b2143;border-radius:.78em;box-shadow:inset 0 .17em .18em #051738,0 .08em #528bc5}
@@ -292,6 +299,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   .again{width:auto}
   #help{max-width:min(70vw,32em);line-height:1.2}
   #game #orders{grid-template-columns:1fr min(21%,126px) min(16%,90px) min(21%,126px);font-size:16px}
+  #orders #launch canvas{width:2em;height:2em}
   #steerPad{max-width:176px}
   #orders .tactic .name{flex-direction:row}
   #orders .tactic.chosen svg{display:none}
@@ -863,12 +871,14 @@ function warnBreach(){
   label('!',0,-1,26,'#fff');
   c.restore();
 }
-const RED=0, GUARD=1, DASH=2, KING=3, TITAN=4, WEAVER=5, SPLITTER=6, CAPTAIN=7, ARMORED=8;
+const RED=0, GUARD=1, DASH=2, KING=3, TITAN=4, WEAVER=5, SPLITTER=6, CAPTAIN=7, ARMORED=8, GOBLIN=9;
 const sprites=[];
 function makeRunner(type,phase){
   const red=type!==TITAN;
   c=surface(120,148);c.scale(2,2);c.translate(30,65);
-  const [hi,light,tone,shade,dark,edge]=type===DASH
+  const [hi,light,tone,shade,dark,edge]=type===GOBLIN
+    ? ['#ffffff','#fff685','#ffc314','#eb7800','#b34708','#773312']
+    : type===DASH
     ? ['#fffabb','#ffbc29','#ff7406','#f0340c','#bd1b13','#b31d00']
     : type===WEAVER
     ? ['#fffaff','#f382ff','#ae35fb','#7c16b9','#4c128c','#4b115c']
@@ -926,6 +936,20 @@ function makeRunner(type,phase){
       oval(dir*5.5-.55,3.1,.86,1.09,'#fff');
       path('M'+(dir*9)+' -1 L'+(dir*2.5)+' 2',null,'#751423',2.3);
     }
+  }
+  if(type===GOBLIN){
+    for(const d of [-1,1]){
+      poly([d*12,-4,d*28,-12,d*21,2,d*14,6],light,edge,1.5);
+      poly([d*15,-2,d*24,-8,d*17,2],shade);
+      poly([d*5,8,d*5,13,d*9,8],'white',edge,.8);
+    }
+    path('M-16 -3Q-15 -23 3 -18L17 -11L10 -10L17 -3Q0 -10 -16 -3Z','#12bb88','#134548',1.6);
+    rect(-17,-6,34,5,2,'#84ff9c','#134548',1.3);
+    rect(-16,12,32,19,4,grad(0,12,0,31,'#ec7c27','#812630'),'#531a22',2);
+    for(const x of [-14,10])rect(x,12,4,19,1,light);
+    rect(-16,18,32,4,1,tone,edge,1);
+    rect(-5,16,10,10,2,light,edge,1);
+    oval(0,21,1.8,2.5,ink);
   }
   if(type===GUARD){
     path('M-18 3C-23 -25 22 -25 18 3L13 9L12 0L0 -2L-13 1L-14 8Z',grad(-14,-6,13,-6,'#566382','#c6d5e9','#465776','#22395d'),'#152037',1.6);
@@ -989,7 +1013,204 @@ function makeRunner(type,phase){
   }
   return c.canvas;
 }
-for(let type=0;type<=ARMORED;type++){
+// Elemental Titans share a footprint with the regular Titan but have their own animation frames.
+function lavaGolem(t,back){
+  const ink='#361424',rock=grad(0,-17,0,22,'#693448','#341c35','#19172d'),heat=grad(0,-24,0,7,'#fff776','#ff9714','#f22c0b');
+  for(const d of [-1,1]){
+    local(d*9,22+sin(t)*d*3,1,d*.12);
+    rect(-7,-8,14,15,4,rock,ink,2);
+    rect(-8,1,16,7,3,'#502139',ink,2);
+    rect(-6,5,12,2,1,'#ff7823');
+    c.restore();
+  }
+  c.translate(0,-abs(sin(t))*2);
+  // Flame tips lean and stretch over the basalt plates.
+  for(const d of [-1,1,0]){
+    local(d*13,-12,1,.17*sin(t+d)-d*.22);
+    c.scale(.9,d ? .78+.15*sin(t*2+d) : 1.12+.14*cos(t*2));
+    path('M-11 5Q-17 -2 -10 -16L-7 -10Q1 -16 -1 -25Q11 -17 9 -7L13 -11Q17 0 10 6Z','#ff5011','#9f2317',1.5);
+    path('M-8 5Q-10 -3 -4 -8L-3 -4L3 -16Q10 -6 7 5Z','#ffdd32');
+    c.restore();
+  }
+  path('M-21 -10L0 -17L21 -10L15 15L8 22H-8L-15 15Z',rock,ink,2.5);
+  if(!back){
+    path('M-16 -3L-6 3H6L16 -3L10 10L0 18L-10 10Z',heat);
+    poly([0,7,5,9,0,15,-5,9],'#fff297');
+  }
+  for(const d of [-1,1]){
+    local(0,0);c.scale(d,1);
+    path('M9 -10L19 -17L20 -10L28 -13L34 0L23 10L11 3Z',rock,ink,2);
+    path('M17 -6L22 -2L29 -5M22 -2L21 4',null,'#ff7b14',2.6);
+    local(25,(back?-5:11)+sin(t)*d*5,1,-.16+d*.18*cos(t));
+    path('M-10 -6L-2 -12L9 -8L13 2L6 11H-6L-12 5Z',rock,ink,2.2);
+    path('M-9 -5L0 -2L8 -6M0 -2L-3 4L2 9',null,'#ff5311',3.5);
+    path('M-8 -5L0 -2L7 -5M0 -2L-3 4',null,'#ffe33c',1.3);
+    poly([-7,-7,-2,-10,6,-8,0,-5],'#a86053');
+    c.restore();c.restore();
+  }
+  if(back){
+    // Horns lead the charge. A molten seam runs down the spine.
+    for(const d of [-1,1]){
+      local(0,0);c.scale(d,1);
+      path('M8 -14Q20 -16 19 -29Q28 -15 14 -5Z',heat,ink,2);
+      c.restore();
+    }
+    path('M-15 -11L-11 -21L0 -25L11 -21L15 -11L9 -3H-9Z',rock,ink,2.3);
+    poly([-11,-17,-9,-20,0,-23,9,-20,5,-17,-2,-14],'#b35b48');
+    path('M-20 -5L-10 -10L0 -6L10 -10L20 -5L14 12L0 21L-14 12Z',rock,ink,2);
+    path('M-16 -3L-9 2L-6 1L1 6L6 1L10 1L16 -5M1 6L-2 10L0 17',null,'#ff490d',4);
+    path('M-9 2L-6 1L1 6L6 1L10 1M1 6L-2 10L0 17',null,'#ffed47',1.8);
+    return;
+  }
+  path('M-15 -15L-9 -21H9L15 -15L12 -1L6 6H-6L-12 -1Z',rock,ink,2.3);
+  for(const d of [-1,1]){
+    local(0,0);c.scale(d,1);
+    path('M11 -13Q21 -15 22 -25Q27 -10 13 -6Z',heat,ink,1.8);
+    poly([2,-9,12,-13,9,-6,3,-5],'#fff36a','#ff5712',1.4);
+    c.restore();
+  }
+  path('M-7 1L-3 -1L0 1L4 -1L7 1',null,'#ff8321',2);
+}
+function tideShark(t,back){
+  const ink='#072c63',blue=grad(0,-22,0,20,'#3afff2','#00a9de','#0850bd');
+  // The tail sweeps behind the breaker as the shark banks.
+  local(0,13,1,.56*sin(t));
+  path('M-9 -2L-5 12Q-13 10 -22 16Q-9 17 -2 25L1 21Q9 29 20 24L6 14L10 -2Z',blue,ink,2);
+  c.restore();
+  for(const d of [-1,1]){
+    local(0,0);c.scale(d,1);
+    path('M0 19Q22 31 36 14Q44 4 35 -7Q38 5 28 8Q36 -7 24 -15Q28 -5 19 -1L0 4Z',blue,ink,2);
+    path('M4 19Q26 29 36 10Q33 14 29 13Q35 9 36 3Q23 19 4 14Z','#cfffff');
+    oval(36,cos(t*2+d)*4-12,2.8,3.6,'#65f8ff','white',1.4);
+    c.restore();
+  }
+  c.rotate(.14*sin(t));
+  if(back){
+    for(const d of [-1,1]){
+      local(0,0);c.scale(d,1);
+      path('M10 -10Q29 -7 34 13L12 6Z',blue,ink,2);
+      c.restore();
+    }
+    path('M0 -36Q22 -27 19 -7Q18 5 6 21H-6Q-18 5 -19 -7Q-22 -27 0 -36Z',blue,ink,2.4);
+    path('M-14 -18Q-10 -27 0 -31Q6 -29 10 -24',null,'#adffff',3);
+    for(const d of [-1,1]){
+      local(0,0);c.scale(d,1);
+      path('M16 -13L11 -10M16 -8L11 -5M15 -3L11 0',null,'#0853a2',2);
+      c.restore();
+    }
+    path('M0 -16Q-10 -7 -5 10L6 16Q1 5 4 -2Z',grad(-6,0,5,0,'#8bffff','#057ad0','#083888'),ink,2);
+    return;
+  }
+  path('M-12 -16Q-10 -31 6 -37L8 -27L15 -18Z',blue,ink,2);
+  path('M-8 -20Q-6 -29 4 -34',null,'#b2ffff',2);
+  for(const d of [-1,1]){
+    local(0,0);c.scale(d,1);c.rotate(.1*cos(t)*d);
+    path('M14 -7Q31 -6 36 10Q25 6 17 13Z',blue,ink,2);
+    c.restore();
+  }
+  path('M-24 -2Q-23 -22 0 -24Q23 -22 24 -2Q25 21 0 22Q-25 21 -24 -2Z',blue,ink,2.4);
+  path('M-22 -1Q-4 3 0 -2Q4 3 22 -1Q19 20 0 20Q-19 20 -22 -1Z','#e1ffff');
+  path('M-17 2Q0 7 17 2Q12 17 0 17Q-12 17 -17 2Z','#641e49',ink,1.8);
+  path('M-8 12Q0 7 8 12Q0 19 -8 12Z','#ff7282');
+  poly([-15,3,-10,10,-7,5,-3,10,0,5,4,10,7,5,10,10,15,3,0,5],'white');
+  for(const d of [-1,1]){
+    local(0,0);c.scale(d,1);
+    path('M5 -5L18 -12Q18 1 5 -5Z','white',ink,1.8);
+    oval(12,-6.6,2.6,3,ink);oval(12.7,-7.3,.85,1,'white');
+    oval(4,-1,1.1,.9,ink);
+    c.restore();
+  }
+  path('M-15 -15Q-10 -20 -1 -20',null,'#adffff',2.8);
+}
+function frostWraith(t,back){
+  const ink='#262064',moon=grad(0,-27,0,26,'#eeffff','#58e8ff','#4873ea','#6420a0');
+  function crystal(x,y,s,angle){
+    local(x,y,s,angle);
+    poly([0,-17,7,-3,4,10,0,16,-6,7,-7,-3],'#70f5ff',ink,1.7);
+    poly([0,-15,0,1,-6,-3],'white');
+    poly([0,-15,6,-3,0,1],'#b1fdff');
+    poly([0,1,6,-3,3,9,0,14],'#4a7bf5');
+    poly([0,1,-6,-3,-5,6,0,14],'#219edc');
+    c.restore();
+  }
+  c.translate(0,2.5*sin(t));
+  for(const d of [-1,1]){
+    crystal(17*d,2+cos(t)*2,1.1,-d*.67);
+    crystal(26*d,7+d*sin(t)*5,.75,d*.26);
+    crystal(17*d,22-d*sin(t)*3,.48,-d*.5);
+    star(31*d,-10+cos(t+d)*4,3.5,'#ecffff',t);
+  }
+  path('M-12 -1L-18 22L-10 18L0 34L10 18L18 22L12 -1Z',moon,ink,2.2);
+  poly([-10,0,0,30,10,0],'#2b277e');
+  path('M-20 -25L-10 -18L0 -35L10 -18L20 -25L16 -4L0 11L-16 -4Z',moon,ink,2.3);
+  if(back){
+    path('M-15 -9L-9 -20L0 -29L9 -20L15 -9L9 -1L0 4L-9 -1Z',moon,ink,2);
+    poly([0,-26,0,1,-11,-9],'#379ee0');
+    path('M-15 -7L0 1L15 -7L20 19L11 14L0 34L-11 14L-20 19Z',grad(0,-4,0,32,'#354198','#422180','#50dfff'),ink,2);
+    for(let i=0;i<6;i++){
+      local(0,10,1,i*PI/3);
+      path('M0 0V-10M-3 -8L0 -5L3 -8',null,'#abffff',1.8);
+      c.restore();
+    }
+    return;
+  }
+  path('M-14 -11L0 -18L14 -11L10 0L0 7L-10 0Z','#151654',ink,1.2);
+  for(const d of [-1,1]){
+    local(0,0);c.scale(d,1);
+    poly([2,-5,11,-9,8,-3,3,-2],'#a6ffff');
+    poly([1,-21,10,-16,18,-22,12,-12],'white');
+    poly([11,-3,17,-7,11,8,4,12],'#c4ffff',ink,1.3);
+    c.restore();
+  }
+  crystal(0,-22,.78,0);
+  crystal(0,14,.6+.05*cos(t),0);
+}
+function thunderbird(t,back){
+  const ink='#371855',gold=grad(0,-20,0,21,'#fff879','#ffb808','#ef620e');
+  c.translate(0,2*cos(t));
+  path('M-6 10L-14 26L-3 22L0 34L5 22L13 28L6 10Z',gold,ink,2);
+  for(const d of [-1,1]){
+    local(d*8,1);c.scale(d,1);c.rotate(.38*sin(t));
+    // Forked primaries fold toward the body on the downstroke.
+    path('M0 15Q11 22 23 13L17 10L31 3L23 0L33 -13L20 -8L27 -25L5 -14L-2 -4Z',gold,ink,2.3);
+    path('M3 8L16 -12L14 -3L27 -8L12 8L14 2Z','#fffde0',ink,1.3);
+    path('M4 16L18 12L13 10L23 4L12 8L4 7Z','#ab48ed');
+    c.restore();
+  }
+  path('M-14 -5Q-15 12 0 24Q15 12 14 -5Z','#5a208f',ink,2.5);
+  poly([1,3,-7,15,0,13,-2,22,8,9,2,10,6,3],'#fff451');
+  if(back){
+    poly([-7,-23,0,-37,7,-23],'#ff8616',ink,2);
+    path('M-14 -11Q-13 -28 0 -28Q13 -28 14 -11L18 -5L11 -6L13 2L5 -2L0 7L-5 -2L-13 2L-11 -6L-18 -5Z',gold,ink,2.3);
+    path('M-10 -16Q-8 -24 0 -24Q6 -24 9 -19',null,'#fffed2',3);
+    poly([-8,-13,0,-9,8,-13,0,2],'#ff820b');
+    poly([-4,-16,0,-14,4,-16,0,-6],'#fff985');
+    return;
+  }
+  path('M-15 -5L-24 -20L-9 -17L-14 -29L-3 -24L4 -34L6 -21L21 -26L14 -14L20 -15L13 -2L16 4L7 2L0 10L-8 3L-16 5Z',gold,ink,2.3);
+  path('M-16 -14L0 -7L16 -14L10 -2L0 4L-10 -2Z',ink);
+  for(const d of [-1,1]){
+    local(0,0);c.scale(d,1);
+    poly([3,-5,12,-9,8,-3,4,-2],'white');
+    path('M5 -13L8 -17L16 -18',null,'#fffbb6',2);
+    c.restore();
+  }
+  poly([0,-5,6,0,0,9,-6,0],'#ff8616',ink,1.7);
+  poly([0,-4,0,5,-4,0],'#ffe86a');
+}
+const titanForms={fire:lavaGolem,water:tideShark,ice:frostWraith,lightning:thunderbird};
+function titanArt(element,phase=0,back=false){
+  const screen=c;
+  c=surface(180,180);c.scale(2,2);c.translate(45,45);
+  c.lineJoin=c.lineCap='round';
+  titanForms[element](phase,back);
+  const art=c.canvas;
+  c=screen;
+  art.setAttribute('aria-hidden','true');
+  return art;
+}
+const titanFrames={};
+for(let type=0;type<=GOBLIN;type++){
   sprites.push(Array.from({length:12},(_,i)=>makeRunner(type,i*tau/12)));
 }
 c=ctx;
@@ -1019,8 +1240,15 @@ function drawArmy(mobs,clock){
     const iced=m.icedUntil>elapsed,frozen=(active.freeze||iced)&&m.type!==TITAN;
     const time=frozen?iced?m.icedAt:active.freeze.start:clock;
     // Armor shows until a runner is down to its last hit.
-    const art=sprites[m.type===RED&&m.hp>1?ARMORED:m.type][floor((m.phase+time*rate)%12)];
-    let x=project(m.x,m.y);
+    const frame=floor((m.phase+time*rate)%12),x=project(m.x,m.y);
+    if(m.type===TITAN&&m.element){
+      const frames=titanFrames[m.element]??=[];
+      const art=frames[frame]??=titanArt(m.element,frame*tau/12,true);
+      oval(x,m.y,27*s,9*s,elements[m.element].color+'66','#fff',2);
+      c.drawImage(art,x-45*s,m.y-76*s,90*s,90*s);
+      continue;
+    }
+    const art=sprites[m.type===RED&&m.hp>1?ARMORED:m.type][frame];
     if(!frozen&&(m.type===DASH||m.charging||m.rallied)){
       for(const d of [-1,1])poly([x+d*13*s,m.y-25*s,x+d*9*s,m.y-78*s,x+d*5*s,m.y-24*s],'#ffba0b85');
     }
@@ -1147,15 +1375,16 @@ const gearParts={
 };
 const parts=Object.keys(gearParts), fullGear=parts.length;
 const sets={
-  fire:{hue:14,finale:'INFERNO',brief:['HITS BURN','BURN BLASTS'],gap:5,bonus:['Hits burn','Burning enemies explode','Fire sweeps the bridge every 5s']},
-  water:{hue:226,finale:'TSUNAMI',brief:['HITS PUSH','PUSHED +25%'],gap:7,bonus:['Hits push back','Pushed enemies take +25% damage','A wave throws the crowd back every 7s']},
-  ice:{hue:188,dark:1.12,finale:'ABSOLUTE ZERO',brief:['HITS SLOW','HITS FREEZE'],gap:8,bonus:['Hits slow','Hits sometimes freeze','Everything freezes every 8s']},
-  lightning:{hue:50,finale:'THUNDERSTORM',brief:['HITS ARC','TRIPLE ARCS'],gap:.45,bonus:['Hits arc to one enemy','Arcs hit three and reach further','Constant strikes from above']}
+  fire:{hue:14,finale:'INFERNO',brief:['HITS BURN','BURN BLASTS','TITAN BURNS'],gap:5,bonus:['Hits burn','Burning enemies explode','Titan leaves fire and explodes when time runs out','Fire sweeps the bridge every 5s']},
+  water:{hue:226,finale:'TSUNAMI',brief:['HITS PUSH','PUSHED +25%','TITAN PUSHES'],gap:7,bonus:['Hits push back','Pushed enemies take +25% damage','Titan pushes a lane back','A wave throws the crowd back every 7s']},
+  ice:{hue:188,dark:1.12,finale:'ABSOLUTE ZERO',brief:['HITS SLOW','HITS FREEZE','TITAN FREEZES'],gap:8,bonus:['Hits slow','Hits sometimes freeze','Titan repeatedly freezes nearby enemies','Everything freezes every 8s']},
+  lightning:{hue:50,finale:'THUNDERSTORM',brief:['HITS ARC','TRIPLE ARCS','TITAN ARCS'],gap:.45,bonus:['Hits arc to one enemy','Arcs hit three and reach further','Titan repeatedly arcs to six enemies','Constant strikes from above']}
 };
 const maxGear=3, rerollsPerRun=3;
 const bootTwist={fire:'burns the crowd',water:'throws the crowd back',ice:'freezes the crowd',lightning:'strikes the crowd'};
 let gear={},gearLevel={},rerolls=rerollsPerRun,gearAt=0,fullSet=null,finaleAt=0,surge=null,iceAt=-9,flareAt=0,arcAt=0;
 const setCount=element=>parts.filter(part=>gear[part]===element).length;
+let goblin=null,embers=[];
 // Boots have their own twist. Everything else counts double with a gun or power of its element.
 const gearBonus=(part,element)=>gear[part]?gearParts[part].steps[gearLevel[part]-1]/100*(part!=='boots'&&gear[part]===element?2:1):0;
 function elementIcon(element,x,y,size){
@@ -1171,7 +1400,7 @@ const perkTypes={
   wall:{name:'Barricade',most:1,text:()=>'Blocks your next breach',color:'#ffcf5e',icon:'M1 4H11V10H1ZM13 4H23V10H13ZM1 12H6V18H1ZM8 12H17V18H8ZM19 12H23V18H19Z'},
   slow:{name:'Slow tide',most:3,text:()=>'Enemies walk 8% slower',color:'#8ff4ff',icon:'M4 1H20V6L14 12L20 18V23H4V18L10 12L4 6Z'},
   kegs:{name:'Powder kegs',most:3,text:n=>n?'Bigger guard explosions':'Guards explode when beaten',color:'#ff8a4c',icon:'M14 5L17 2L22 7L19 10A9 9 0 1 1 14 5Z'},
-  titan:{name:'Big Titan',most:3,text:()=>'+150% Titan strength',color:'#ffdc3d',icon:'M3 20V11Q3 2 12 2Q21 2 21 11V20L15 23V17L19 13L12 14L5 13L9 17V23Z'},
+  titan:{name:'Big Titan',most:3,text:()=>'Titan lasts 1 second longer',color:'#ffdc3d',icon:'M3 20V11Q3 2 12 2Q21 2 21 11V20L15 23V17L19 13L12 14L5 13L9 17V23Z'},
   fuse:{name:'Long fuse',most:3,text:()=>'Powers last 35% longer',color:'#c9ff7a',icon:'M9 1H15V4Q22 6 22 13A10 10 0 1 1 9 4ZM10.5 8V15.5H17V12.5H13.5V8Z'},
   steam:{name:'High pressure',most:2,text:n=>'Steam damage '+(n+2)+'× → '+(n+3)+'×',color:'#eafcff',icon:'M6 20A5 5 0 0 1 5 10A7 7 0 0 1 18 8A6 6 0 0 1 18 20Z'},
   drops:{name:'Supply line',most:2,text:()=>'Powers arrive 2s sooner',color:'#dfa5ff',icon:'M1 11Q1 1 12 1Q23 1 23 11L15 16V23H9V16Z'},
@@ -1759,13 +1988,14 @@ const enemyLevel=()=>1+floor(pressureTime()/10);
 let troops,rate,rushEnd=0;
 function runner(x,y,type,rng=rand){
   const size=[0,1.46,.94,2.38,2.16,1.14,1.36,1.64][type]||rng(.92,1.1);
+  if(type===TITAN)return {x,y,type,size,phase:rng(0,12),end:elapsed+3+perk('titan'),pulseAt:elapsed};
   const level=enemyLevel();
   // From about 2:15 everyone toughens up, since the crowds have stopped growing.
   const late=max(0,level-10);
   // Growth per level eases off at 3:20, so there is no single wall that ends every run.
   // From about 2:35 it also compounds by 13% a level, or a strong squad could outgrow the mob.
   const surge=1.13**max(0,level-14);
-  const hp=type===TITAN?38*(1+1.5*perk('titan')):floor((1+late*.07+min(late,11)*.03)*surge*(
+  const hp=floor((1+late*.07+min(late,11)*.03)*surge*(
     type===KING?(40+pressureTime()*.62)*kingHealth[bossStage()]
     :type===WEAVER?2+floor(level/4):type===SPLITTER?3+floor(level/2):type===CAPTAIN?7+level
     :type===GUARD?4+level:1+late/5));
@@ -1838,9 +2068,21 @@ function draw(now) {
   }
   weather(elapsed);defense();
   const t=state==='ready'?now*.56:elapsed;
+  for(const ember of embers){
+    const r=scale*(ember.end-elapsed);
+    local(project(ember.x,ember.y),ember.y,r);
+    oval(0,0,34,14,'#ff491768');
+    for(const d of [-1,0,1]){
+      local(d*15,0,.75+.2*sin(t*14+d+ember.y),d*.26);
+      path('M0 -32Q28 8 0 8Q-19 7 -12 -19L-6 -10Z','#ff6021db','#ffac18',2);
+      oval(0,-3,6,10,'#ffe758');
+      c.restore();
+    }
+    c.restore();
+  }
   if(active.vortex)drawVortex();
   drawShots(t);
-  const mobs=titans.concat(enemies).sort((a,b)=>a.y-b.y);
+  const mobs=enemies.slice().sort((a,b)=>a.y-b.y);
   let front=0;
   const drops=supply.gates.concat(supply.crate||[]).sort((a,b)=>a.y-b.y);
   if(drops.length===2&&drops.every(d=>!d.takenAt)&&drops[1].y<lineY())drawOr((drops[0].y+drops[1].y)/2-22);
@@ -1858,10 +2100,12 @@ function draw(now) {
     c.globalAlpha=1;
   }
   drawArmy(mobs.slice(front),t);
+  drawArmy(titans,t);
   drawEffects();
   const pair=state==='ready'?[{kind:'flamer',x:-.2,y:372},{kind:'vortex',x:.2,y:372}]:pods;
   if(pair.length===2)drawOr(podShape(pair[0],t).y,.85);
   for(const pod of pair)drawPod(pod,t);
+  if(goblin)drawGoblin();
   warnBreach();
   drawSquad(t);
 }
@@ -2177,7 +2421,7 @@ function drawEffects(){
     oval(x,y,r,r,'#b07aff26','#ad58ff',14*scale);
     oval(x,y,r,r,null,'#fff',5*scale);
   }
-  for(const {from,to,at,radius=90,gold} of impacts){
+  for(const {from,to,at,radius=90,gold,color='#ff246b'} of impacts){
     const age=(elapsed-at)/.14;
     const x=project(from.x,from.y),y=from.y-20*scale;
     c.globalAlpha=1-age;
@@ -2193,7 +2437,7 @@ function drawEffects(){
       c.strokeStyle='#eaffff';c.lineWidth=3*scale;c.stroke();
     }else{
       const r=(.18+.82*age)*radius;
-      oval(x,y,r*span(from.y)/760,r,'#ff286c26','#ff246b',5*scale);
+      oval(x,y,r*span(from.y)/760,r,color+'26',color,5*scale);
       oval(x,y,r*span(from.y)/760,r,null,'#fff7ba',2*scale);
     }
   }
@@ -2285,16 +2529,28 @@ function setCharge(next){
   const ready=charge===fullCharge&&!titans.length;
   $('launch').disabled=!ready;
   $('launch').classList.toggle('ready',ready);
-  $('power').textContent=ready?'LAUNCH':titans.length?'ACTIVE':'TITAN';
+  if(!titans.length)$('power').textContent=ready?'LAUNCH':'TITAN';
   $('charge').style.transform='scaleX('+charge/fullCharge+')';
   if(!wasReady&&ready){
     note(524,740,.2,.07);note(740,1048,.22,.07,.12);
   }
 }
+function titanClock(titan){
+  const label=Math.ceil(titan.end-elapsed)+'s';
+  if($('power').textContent!==label)$('power').textContent=label;
+}
+function showTitan(element){
+  const button=$('launch');
+  button.querySelector('canvas')?.remove();
+  button.setAttribute('aria-label','Launch '+(element?element+' ':'')+'Titan (Space)');
+  if(element)button.insertBefore(titanArt(element),$('power'));
+}
 function launch(){
   if(state!=='running'||charge<fullCharge||titans.length)return;
   const titan=runner(squad*laneWidth()/span(lineY()),lineY(),TITAN);
+  titan.element=Object.keys(sets).find(el=>setCount(el)>=4);
   titans.push(titan);
+  titanClock(titan);
   setCharge(0);
   burst(titan.x,titan.y,['#fff','#ffdb1e','#00c5ff'],28,1.5);
   note(155,43,.43,.28,0,'triangle');note(400,880,.28,.12);
@@ -2327,7 +2583,7 @@ function openingBag(){
   return first.concat(shuffle(itemKinds.filter(k=>!first.includes(k))));
 }
 function resetItems(){
-  active={};jammed=false;pods=[];
+  active={};jammed=false;pods=[];goblin=null;embers=[];showTitan();
   steam=[];nextPod=1.3;
   gear={};gearLevel={};rerolls=rerollsPerRun;gearAt=0;fullSet=surge=null;dyes={};finaleAt=flareAt=arcAt=0;iceAt=-9;
   bag=openingBag();
@@ -2403,7 +2659,7 @@ function gearButton({part,element},i){
   button.style.setProperty('--glow',color);
   const twist=part==='boots'?'A block '+bootTwist[element]:'Double with '+element+(part==='crest'?' powers':' guns');
   const lose=!worn&&gear[part]?'Replaces '+gear[part]+(gearLevel[part]>1?' level '+gearLevel[part]:''):'';
-  const goal=worn?'':wins?sets[element].finale+'!':count===2||count===3?sets[element].brief[count-2]:'';
+  const goal=worn?'':wins?sets[element].finale+'!':sets[element].brief[count-2]||'';
   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'" fill="'+color+'" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+
     '<span><b>'+title+' '+name+'</b><small>'+(worn?text(steps[level-2])+' → '+steps[level-1]+'%':text(steps[0]))+'</small><small class="twist">'+twist+'</small>'+
     '<small class="set">'+(worn?'LEVEL '+level:'SET '+count+'/'+fullGear+(goal?' • '+goal:''))+'</small>'+(lose?'<small><i>'+lose+'</i></small>':'')+'</span><kbd>'+(i+1)+'</kbd>';
@@ -2454,6 +2710,12 @@ function wearGear({part,element}){
   if(worn){
     announce(title+' '+gearParts[part].name.toUpperCase()+' LEVEL '+gearLevel[part],1.3);
     note(660,1320,.2,.1);
+    return;
+  }
+  if(count===4){
+    showTitan(element);
+    announce(title+' TITAN!',2);
+    note(330,990,.32,.12);
     return;
   }
   if(count===fullGear){
@@ -2689,18 +2951,70 @@ function nextSupply(index){
 // Wide squads reach both sides from the middle, so a pick only counts once the squad leans that way.
 const leaning=x=>squad*x>.01;
 const touchedGate=atLine=>supply.gates.find(g=>!g.takenAt&&(g.danger||leaning(g.x))&&touchesGate(g,atLine));
+// A side target, never part of the breaching mob. Its clock runs only during play.
+function moveGoblin(){
+  const age=elapsed-goblin.start;
+  if(age>=5||bossActive){
+    burst(goblin.x,goblin.y,['#ffdb1e','#fff'],10);
+    goblin=null;
+    return;
+  }
+  goblin.x=goblin.side*clamp(.54*cos(age*2.5),-.36,.36);
+  goblin.y=370+age*43;
+}
+function drawGoblin(){
+  const {x,y,start,hp,maxHp,flash}=goblin,age=elapsed-start;
+  local(project(x,y),y,scale*1.7);
+  oval(0,-25,34,34,glow(0,-25,34,'#fff6a8','#ffc31170','#ffb90000'));
+  oval(0,0,22,7,'#ffca2077','#fff295',2);
+  c.drawImage(sprites[GOBLIN][floor(age*30)%12],-30,-65,60,74);
+  for(const d of [-1,1])star(d*24,-13+7*sin(age*7+d),4,'#fff79e',age*3);
+  rect(-28,-64,56,8,4,'#522131','#ffeb72',1);
+  rect(-26,-62,52*hp/maxHp,4,2,flash>elapsed?'#fff':'#ffc500');
+  rect(-45,-86,90,20,9,'#482234','#ffe572',1.5);
+  label('+1 REROLL  '+Math.ceil(5-age)+'s',0,-76,14,'#fff482');
+  c.restore();
+}
+function hitGoblin(shot){
+  shot.hitGoblin=true;
+  goblin.hp-=shot.hp;
+  if(goblin.hp>0){
+    if(!goblin.flash||elapsed>=goblin.flash){
+      goblin.flash=elapsed+.08;
+      burst(goblin.x,goblin.y-20,['#ffdb1e','#fff'],3);
+    }
+    return;
+  }
+  kills++;
+  rerolls++;
+  burst(goblin.x,goblin.y-24,['#fff','#ffdb1e','#ffad12'],30,1.8);
+  goblin=null;
+  announce('+1 GEAR REROLL!',1.6);
+  note(660,990,.15,.08);note(990,1480,.23,.08,.12);
+}
 function moveSupply(dt){
   // Offer troops or fire rate before every other King, once the last choice is settled.
   const settled=!supply.gates.some(g=>!g.takenAt&&g.y<lineY());
   if(supply.index%3===0&&elapsed>=nextBoss-5&&settled)supply=nextSupply(supply.index+1);
   const index=supply.index;
-  const roomForDanger=index&&index%3===0&&!supply.danger&&nextBoss-elapsed>9;
-  if(roomForDanger&&!supply.gates.length&&elapsed>=supply.entered+6&&(troops>3||rate)){
+  const betweenGates=index&&index%3===0&&!supply.danger&&!supply.gates.length&&elapsed>=supply.entered+6;
+  const untilKing=nextBoss-elapsed;
+  // Trade the red gate after the fourth and eighth Kings for a five-second chase.
+  if(betweenGates&&!bossActive&&untilKing>5&&(nextBoss===95||nextBoss===175)){
+    supply.danger=true;
+    // Leave weaker guns a chance with sustained aim.
+    const gun=weaponAt(),dps=troops*(1+rate/100)*gun.damage*(gun.name==='TWIN'?2:1)/gun.interval;
+    const hp=min(nextBoss===95?130:440,Math.ceil(dps*1.2));
+    goblin={start:elapsed,side:squad>=0?-1:1,hp,maxHp:hp};
+    announce('TREASURE GOBLIN!',1.2);
+    note(740,1100,.2,.08);
+  }else if(betweenGates&&untilKing>9&&(troops>3||rate)){
     const lane=squad>=0 ? .32:-.32;
     const gate=troops>3&&(!rate||index%2)?'TROOPS':'RATE';
     supply={index,entered:elapsed,danger:true,crate:null,
       gates:[{gate,lane,x:lane,...fromTop(driftStart),width:.2,danger:true}]};
   }
+  if(goblin)moveGoblin();
   const {gates,crate}=supply;
   if(crate){
     // A six-soldier squad with Rockets and +20% rate needs 10.8s for 300 hits.
@@ -2819,7 +3133,7 @@ function strike(e,f){
   if(e.lock){
     const spent=min(f.hp,e.lock.hp);
     e.lock.hp-=spent*power;f.hp-=spent;
-    if(f.type!==TITAN&&!f.bomb&&charge<fullCharge)setCharge(charge+1);
+    if(!f.bomb&&charge<fullCharge)setCharge(charge+1);
     burst(e.x,e.y-17,['#fff','#ffdb1e'],3);
     if(e.lock.hp<=0){
       const {kind}=e.lock;
@@ -2835,7 +3149,7 @@ function strike(e,f){
     kills++;
     if(e.burnUntil>elapsed&&setCount('fire')>2)flare(e);
   }
-  if(f.type!==TITAN&&!f.bomb&&charge<fullCharge)setCharge(charge+1);
+  if(!f.bomb&&charge<fullCharge)setCharge(charge+1);
   burst(e.x,e.y-17,['#ff5545','#fff','#1595ff','#ffdb1e'],e.hp?3:6);
   if((e.type===KING||e.type===GUARD)&&e.hp>0&&e.hp<=e.maxHp/2&&!e.charging){
     e.charging=true;e.speed=e.type===KING?1.34:1.58;
@@ -2945,7 +3259,7 @@ function setHit(e){
   }
 }
 function freezeRunner(e,seconds){
-  e.icedAt=elapsed;e.icedUntil=elapsed+seconds;
+  e.icedAt=elapsed;e.icedUntil=max(e.icedUntil||0,elapsed+seconds);
   burst(e.x,e.y-15,['#fff','#a9f1ff'],3);
 }
 // A full set fires its finale on its own clock.
@@ -2994,6 +3308,9 @@ function advanceShots(dt){
     if(shot.y<(shot.gun===specials.flamer?350:0)||abs(x-mid)>span(shot.y)*.49){shot.hp=0;continue}
     // A round keeps its original effects if the squad upgrades mid-flight.
     const kind=shot.gun.name,radius=(kind==='SONIC'?sonicWidth(shot.y):shot.gun.radius)*(shot.wide||1)*scale;
+    // A direct hit counts once, without spending the shot aimed at the crowd.
+    if(goblin&&!shot.hitGoblin&&shot.y<=goblin.y&&before>=goblin.y-85*scale
+      &&abs(x-project(goblin.x,goblin.y))<=28*scale+radius)hitGoblin(shot);
     const crate=supply.crate;
     const box=crate&&crate.y<lineY()&&shot.y<=crate.y&&before>=crate.y-80*crateScale()
       &&abs(x-project(crate.x,crate.y))<=72*crateScale()+radius;
@@ -3041,25 +3358,70 @@ function advanceShots(dt){
   }
   shots=shots.filter(shot=>shot.hp>0);
 }
+// Ice and lightning pulse on contact. Fire detonates when time runs out.
+function titanImpact(titan,target){
+  const {element,x,y}=titan,radius=element==='ice'?150:115;
+  burst(x,y,[elements[element].color,'#fff','#ffdb1e'],22,1.5);
+  if(element==='lightning'){
+    chainLightning(target,setPower()*1.4,6,180,true);
+    return;
+  }
+  impacts.push({from:{x,y},at:elapsed,radius,color:elements[element].color});
+  for(const e of enemies){
+    if(e.hp<=0||e.y<20||((e.x-x)*760)**2+(e.y-y)**2>radius**2)continue;
+    if(element==='ice'){
+      freezeRunner(e,e.type===KING?.6:1.2);
+      mark(e,'ice');
+    }else{
+      ignite(e);
+      strike(e,{hp:setPower()*1.5,bomb:true,element});
+    }
+  }
+}
 function advanceTitans(dt){
-  for(const f of titans){
-    let nearest=null,closest=Infinity;
+  if(embers.length){
+    embers=embers.filter(p=>p.end>elapsed);
     for(const e of enemies){
-      const dy=f.y-e.y,dx=e.x-f.x;
-      if(e.hp<=0||e.y<28||dy < -35||dy>200||abs(dx)>.34)continue;
-      const dist=dx*dx*540000+dy*dy;
-      if(dist<closest){closest=dist;nearest=e}
+      if(e.hp>0&&e.y>=20&&embers.some(p=>abs(p.y-e.y)<42&&abs(p.x-e.x)<.065))ignite(e);
     }
-    if(nearest){
-      if(closest<(16*(f.size+nearest.size))**2)strike(nearest,f);
-      f.x+=clamp(nearest.x-f.x,-dt*.49,dt*.49);
+  }
+  const titan=titans[0];
+  if(!titan)return;
+  const {element}=titan;
+  if(elapsed>=titan.end){
+    if(element==='fire')titanImpact(titan);
+    else burst(titan.x,titan.y,[elements[element]?.color||'#ffdb1e','#fff'],16,1.5);
+    titans.pop();
+    setCharge(charge);
+    return;
+  }
+  titanClock(titan);
+  if(element==='fire'&&(!titan.nextEmber||elapsed>=titan.nextEmber)){
+    embers.push({x:titan.x,y:titan.y,end:elapsed+1.2});
+    titan.nextEmber=elapsed+.14;
+  }
+  const water=element==='water',damage=max(6,setPower());
+  let nearest=null,closest=Infinity;
+  for(const e of enemies){
+    const dy=titan.y-e.y,dx=e.x-titan.x;
+    if(e.hp<=0||e.y<20||dy < -50||dy>200||abs(dx)>.34)continue;
+    const dist=dx*dx*540000+dy*dy;
+    if(dist<closest){closest=dist;nearest=e}
+    const touching=water?abs(dy)<=50&&abs(dx)<=.13:dist<(16*(titan.size+e.size))**2;
+    if(!touching||e.titanHitUntil>elapsed)continue;
+    // Each enemy can take a hit every 0.4s, independent of frame rate.
+    e.titanHitUntil=min(titan.end,elapsed+.4);
+    if(water&&e.type!==KING)e.shoved=max(e.shoved||0,elapsed+.65);
+    strike(e,{hp:damage,element,bomb:true});
+    if((element==='ice'||element==='lightning')&&elapsed>=titan.pulseAt){
+      titan.pulseAt=elapsed+1.2;
+      titanImpact(titan,e);
     }
-    f.y-=dt*f.speed*(nearest&&nearest.y>f.y-42?67:258);
   }
-  if(titans.length){
-    titans=titans.filter(f=>f.hp>0&&f.y>-15);
-    if(!titans.length)setCharge(charge);
-  }
+  if(!water&&nearest)titan.x+=clamp(nearest.x-titan.x,-dt*.49,dt*.49);
+  // Hold the far end below the HUD until the timer expires.
+  const speed=water?420:nearest&&nearest.y>titan.y-42?51:196;
+  titan.y=max(280,titan.y-dt*speed);
 }
 const enemySpeed=()=>(min(275,96+pressureTime()*1.65)-2*max(0,10-elapsed))*.92**perk('slow');
 function bombBridge(){
@@ -3415,7 +3777,7 @@ const guideIntros=[
   'Stats are for one soldier at 100% fire rate. Damage left after a kill carries through to the next enemy, except with Rockets and Tesla. Each level past 7 adds 2 damage.',
   'Hit an enemy with fire and water, or fire and ice, within 2 seconds for steam: double damage for 1.5 seconds. Guns marked with an element count too.',
   'The Kings at 0:15, 0:55 and every 40 seconds after offer a choice when you beat them. If you\'ve lost a heart, one card heals you instead.',
-  'Choose gear after the first King, every King without a perk choice, and every steel crate you break. Each slot holds one piece, and picking the same piece again raises its level. You get three rerolls a run. New gear never replaces part of your biggest set once two match.'
+  'Choose gear after the first King, every King without a perk choice, and every steel crate you break. Each slot holds one piece, and picking the same piece again raises its level. Start with three rerolls. Defeat a Treasure Goblin in 5s for one more. New gear never replaces part of your biggest set once two match.'
 ];
 let guideTab=0;
 function guideRow(art,title,tag,text,element,now,stats=[]){
@@ -3467,9 +3829,9 @@ function showGuide(tab=guideTab){
   }else if(tab===3){
     list.replaceChildren(...Object.keys(sets).map(element=>{
       const {finale,bonus}=sets[element],have=playing?setCount(element):0,done=setsDone(element);
-      return guideRow(iconArt(elements[element]),element,have?'YOU HAVE '+have:'',
+      return guideRow(titanArt(element),element,have?'YOU HAVE '+have:'',
         done?'Completed '+done+(done===1?' time.':' times.'):'Not completed yet.',null,have>1,
-        [['2 PIECES',bonus[0]],['3 PIECES',bonus[1]],['ALL 5: '+finale,bonus[2]]]);
+        [['2 PIECES',bonus[0]],['3 PIECES',bonus[1]],['4 PIECES',bonus[2]],['ALL 5: '+finale,bonus[3]]]);
     }),...parts.map(part=>{
       const {name,icon,rare,steps,text}=gearParts[part],element=playing&&gear[part];
       return guideRow(iconArt({icon,color:element?elements[element].color:'#fff'}),name,element?'LEVEL '+gearLevel[part]:rare?'RARE':'',
