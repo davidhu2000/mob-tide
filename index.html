@@ -1375,10 +1375,10 @@ const gearParts={
 };
 const parts=Object.keys(gearParts), fullGear=parts.length;
 const sets={
-  fire:{hue:14,finale:'INFERNO',brief:['HITS BURN','BURN BLASTS','TITAN BURNS'],gap:5,bonus:['Hits burn','Burning enemies explode','Titan leaves fire and explodes','Fire sweeps the bridge every 5s']},
+  fire:{hue:14,finale:'INFERNO',brief:['HITS BURN','BURN BLASTS','TITAN BURNS'],gap:5,bonus:['Hits burn','Burning enemies explode','Titan leaves fire and explodes when time runs out','Fire sweeps the bridge every 5s']},
   water:{hue:226,finale:'TSUNAMI',brief:['HITS PUSH','PUSHED +25%','TITAN PUSHES'],gap:7,bonus:['Hits push back','Pushed enemies take +25% damage','Titan pushes a lane back','A wave throws the crowd back every 7s']},
-  ice:{hue:188,dark:1.12,finale:'ABSOLUTE ZERO',brief:['HITS SLOW','HITS FREEZE','TITAN FREEZES'],gap:8,bonus:['Hits slow','Hits sometimes freeze','Titan freezes on impact','Everything freezes every 8s']},
-  lightning:{hue:50,finale:'THUNDERSTORM',brief:['HITS ARC','TRIPLE ARCS','TITAN ARCS'],gap:.45,bonus:['Hits arc to one enemy','Arcs hit three and reach further','Titan arcs to six enemies','Constant strikes from above']}
+  ice:{hue:188,dark:1.12,finale:'ABSOLUTE ZERO',brief:['HITS SLOW','HITS FREEZE','TITAN FREEZES'],gap:8,bonus:['Hits slow','Hits sometimes freeze','Titan repeatedly freezes nearby enemies','Everything freezes every 8s']},
+  lightning:{hue:50,finale:'THUNDERSTORM',brief:['HITS ARC','TRIPLE ARCS','TITAN ARCS'],gap:.45,bonus:['Hits arc to one enemy','Arcs hit three and reach further','Titan repeatedly arcs to six enemies','Constant strikes from above']}
 };
 const maxGear=3, rerollsPerRun=3;
 const bootTwist={fire:'burns the crowd',water:'throws the crowd back',ice:'freezes the crowd',lightning:'strikes the crowd'};
@@ -1400,7 +1400,7 @@ const perkTypes={
   wall:{name:'Barricade',most:1,text:()=>'Blocks your next breach',color:'#ffcf5e',icon:'M1 4H11V10H1ZM13 4H23V10H13ZM1 12H6V18H1ZM8 12H17V18H8ZM19 12H23V18H19Z'},
   slow:{name:'Slow tide',most:3,text:()=>'Enemies walk 8% slower',color:'#8ff4ff',icon:'M4 1H20V6L14 12L20 18V23H4V18L10 12L4 6Z'},
   kegs:{name:'Powder kegs',most:3,text:n=>n?'Bigger guard explosions':'Guards explode when beaten',color:'#ff8a4c',icon:'M14 5L17 2L22 7L19 10A9 9 0 1 1 14 5Z'},
-  titan:{name:'Big Titan',most:3,text:()=>'+150% Titan strength',color:'#ffdc3d',icon:'M3 20V11Q3 2 12 2Q21 2 21 11V20L15 23V17L19 13L12 14L5 13L9 17V23Z'},
+  titan:{name:'Big Titan',most:3,text:()=>'Titan lasts 1 second longer',color:'#ffdc3d',icon:'M3 20V11Q3 2 12 2Q21 2 21 11V20L15 23V17L19 13L12 14L5 13L9 17V23Z'},
   fuse:{name:'Long fuse',most:3,text:()=>'Powers last 35% longer',color:'#c9ff7a',icon:'M9 1H15V4Q22 6 22 13A10 10 0 1 1 9 4ZM10.5 8V15.5H17V12.5H13.5V8Z'},
   steam:{name:'High pressure',most:2,text:n=>'Steam damage '+(n+2)+'× → '+(n+3)+'×',color:'#eafcff',icon:'M6 20A5 5 0 0 1 5 10A7 7 0 0 1 18 8A6 6 0 0 1 18 20Z'},
   drops:{name:'Supply line',most:2,text:()=>'Powers arrive 2s sooner',color:'#dfa5ff',icon:'M1 11Q1 1 12 1Q23 1 23 11L15 16V23H9V16Z'},
@@ -1988,13 +1988,14 @@ const enemyLevel=()=>1+floor(pressureTime()/10);
 let troops,rate,rushEnd=0;
 function runner(x,y,type,rng=rand){
   const size=[0,1.46,.94,2.38,2.16,1.14,1.36,1.64][type]||rng(.92,1.1);
+  if(type===TITAN)return {x,y,type,size,phase:rng(0,12),end:elapsed+3+perk('titan'),pulseAt:elapsed};
   const level=enemyLevel();
   // From about 2:15 everyone toughens up, since the crowds have stopped growing.
   const late=max(0,level-10);
   // Growth per level eases off at 3:20, so there is no single wall that ends every run.
   // From about 2:35 it also compounds by 13% a level, or a strong squad could outgrow the mob.
   const surge=1.13**max(0,level-14);
-  const hp=type===TITAN?38*(1+1.5*perk('titan')):floor((1+late*.07+min(late,11)*.03)*surge*(
+  const hp=floor((1+late*.07+min(late,11)*.03)*surge*(
     type===KING?(40+pressureTime()*.62)*kingHealth[bossStage()]
     :type===WEAVER?2+floor(level/4):type===SPLITTER?3+floor(level/2):type===CAPTAIN?7+level
     :type===GUARD?4+level:1+late/5));
@@ -2528,11 +2529,15 @@ function setCharge(next){
   const ready=charge===fullCharge&&!titans.length;
   $('launch').disabled=!ready;
   $('launch').classList.toggle('ready',ready);
-  $('power').textContent=ready?'LAUNCH':titans.length?'ACTIVE':'TITAN';
+  if(!titans.length)$('power').textContent=ready?'LAUNCH':'TITAN';
   $('charge').style.transform='scaleX('+charge/fullCharge+')';
   if(!wasReady&&ready){
     note(524,740,.2,.07);note(740,1048,.22,.07,.12);
   }
+}
+function titanClock(titan){
+  const label=Math.ceil(titan.end-elapsed)+'s';
+  if($('power').textContent!==label)$('power').textContent=label;
 }
 function showTitan(element){
   const button=$('launch');
@@ -2545,6 +2550,7 @@ function launch(){
   const titan=runner(squad*laneWidth()/span(lineY()),lineY(),TITAN);
   titan.element=Object.keys(sets).find(el=>setCount(el)>=4);
   titans.push(titan);
+  titanClock(titan);
   setCharge(0);
   burst(titan.x,titan.y,['#fff','#ffdb1e','#00c5ff'],28,1.5);
   note(155,43,.43,.28,0,'triangle');note(400,880,.28,.12);
@@ -3127,7 +3133,7 @@ function strike(e,f){
   if(e.lock){
     const spent=min(f.hp,e.lock.hp);
     e.lock.hp-=spent*power;f.hp-=spent;
-    if(f.type!==TITAN&&!f.bomb&&charge<fullCharge)setCharge(charge+1);
+    if(!f.bomb&&charge<fullCharge)setCharge(charge+1);
     burst(e.x,e.y-17,['#fff','#ffdb1e'],3);
     if(e.lock.hp<=0){
       const {kind}=e.lock;
@@ -3143,7 +3149,7 @@ function strike(e,f){
     kills++;
     if(e.burnUntil>elapsed&&setCount('fire')>2)flare(e);
   }
-  if(f.type!==TITAN&&!f.bomb&&charge<fullCharge)setCharge(charge+1);
+  if(!f.bomb&&charge<fullCharge)setCharge(charge+1);
   burst(e.x,e.y-17,['#ff5545','#fff','#1595ff','#ffdb1e'],e.hp?3:6);
   if((e.type===KING||e.type===GUARD)&&e.hp>0&&e.hp<=e.maxHp/2&&!e.charging){
     e.charging=true;e.speed=e.type===KING?1.34:1.58;
@@ -3352,9 +3358,9 @@ function advanceShots(dt){
   }
   shots=shots.filter(shot=>shot.hp>0);
 }
-// Each launch gets one impact. Fire waits for the Titan's last hit.
-function titanImpact(f,target){
-  const {element,x,y}=f,radius=element==='ice'?150:115;
+// Ice and lightning pulse on contact. Fire detonates when time runs out.
+function titanImpact(titan,target){
+  const {element,x,y}=titan,radius=element==='ice'?150:115;
   burst(x,y,[elements[element].color,'#fff','#ffdb1e'],22,1.5);
   if(element==='lightning'){
     chainLightning(target,setPower()*1.4,6,180,true);
@@ -3379,45 +3385,43 @@ function advanceTitans(dt){
       if(e.hp>0&&e.y>=20&&embers.some(p=>abs(p.y-e.y)<42&&abs(p.x-e.x)<.065))ignite(e);
     }
   }
-  for(const f of titans){
-    if(f.element==='water'){
-      // Keep moving even through a packed lane. Hit each enemy only once per charge.
-      for(const e of enemies){
-        if(e.hp<=0||e.y<20||e.sweptBy===f||abs(e.y-f.y)>50||abs(e.x-f.x)>.13)continue;
-        e.sweptBy=f;
-        if(e.type!==KING)e.shoved=max(e.shoved||0,elapsed+.65);
-        strike(e,{hp:setPower()*.5+f.hp*(e.type===KING?1:.15),element:'water',bomb:true});
-      }
-      f.y-=dt*420;
-      continue;
-    }
-    if(f.element==='fire'&&(!f.nextEmber||elapsed>=f.nextEmber)){
-      embers.push({x:f.x,y:f.y,end:elapsed+1.2});
-      f.nextEmber=elapsed+.14;
-    }
-    let nearest=null,closest=Infinity;
-    for(const e of enemies){
-      const dy=f.y-e.y,dx=e.x-f.x;
-      if(e.hp<=0||e.y<28||dy < -35||dy>200||abs(dx)>.34)continue;
-      const dist=dx*dx*540000+dy*dy;
-      if(dist<closest){closest=dist;nearest=e}
-    }
-    if(nearest){
-      if(closest<(16*(f.size+nearest.size))**2){
-        strike(nearest,f);
-        if(f.element&&!f.impacted&&(f.element!=='fire'||!f.hp)){
-          f.impacted=true;
-          titanImpact(f,nearest);
-        }
-      }
-      f.x+=clamp(nearest.x-f.x,-dt*.49,dt*.49);
-    }
-    f.y-=dt*f.speed*(nearest&&nearest.y>f.y-42?67:258);
+  const titan=titans[0];
+  if(!titan)return;
+  const {element}=titan;
+  if(elapsed>=titan.end){
+    if(element==='fire')titanImpact(titan);
+    else burst(titan.x,titan.y,[elements[element]?.color||'#ffdb1e','#fff'],16,1.5);
+    titans.pop();
+    setCharge(charge);
+    return;
   }
-  if(titans.length){
-    titans=titans.filter(f=>f.hp>0&&f.y>-15);
-    if(!titans.length)setCharge(charge);
+  titanClock(titan);
+  if(element==='fire'&&(!titan.nextEmber||elapsed>=titan.nextEmber)){
+    embers.push({x:titan.x,y:titan.y,end:elapsed+1.2});
+    titan.nextEmber=elapsed+.14;
   }
+  const water=element==='water',damage=max(6,setPower());
+  let nearest=null,closest=Infinity;
+  for(const e of enemies){
+    const dy=titan.y-e.y,dx=e.x-titan.x;
+    if(e.hp<=0||e.y<20||dy < -50||dy>200||abs(dx)>.34)continue;
+    const dist=dx*dx*540000+dy*dy;
+    if(dist<closest){closest=dist;nearest=e}
+    const touching=water?abs(dy)<=50&&abs(dx)<=.13:dist<(16*(titan.size+e.size))**2;
+    if(!touching||e.titanHitUntil>elapsed)continue;
+    // Each enemy can take a hit every 0.4s, independent of frame rate.
+    e.titanHitUntil=min(titan.end,elapsed+.4);
+    if(water&&e.type!==KING)e.shoved=max(e.shoved||0,elapsed+.65);
+    strike(e,{hp:damage,element,bomb:true});
+    if((element==='ice'||element==='lightning')&&elapsed>=titan.pulseAt){
+      titan.pulseAt=elapsed+1.2;
+      titanImpact(titan,e);
+    }
+  }
+  if(!water&&nearest)titan.x+=clamp(nearest.x-titan.x,-dt*.49,dt*.49);
+  // Hold the far end below the HUD until the timer expires.
+  const speed=water?420:nearest&&nearest.y>titan.y-42?51:196;
+  titan.y=max(280,titan.y-dt*speed);
 }
 const enemySpeed=()=>(min(275,96+pressureTime()*1.65)-2*max(0,10-elapsed))*.92**perk('slow');
 function bombBridge(){
