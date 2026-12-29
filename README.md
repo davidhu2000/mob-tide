@@ -28,7 +28,7 @@ If Safari on iPhone keeps the address bar visible, open [Mob Tide](https://david
 
 A second row forms at five soldiers and a third at eleven. Everyone fires straight up automatically. Moving the squad changes where the next shots start. Rounds already in flight stay in their original lanes.
 
-The skull counts enemies defeated by the squad, powers and Titan during this run. Enemies that breach the line, get washed away or disappear during recovery give no kills. Pause or finish to see your total. Each new run starts at zero.
+The skull counts enemies defeated by the squad, powers and Titan during this run. Enemies that breach the line, get washed away or disappear during recovery give no kills. Pause or finish to see your total. Game Over also shows what beat you and the gun, gear and perks you had. Each new run starts at zero.
 
 ## Squad and sharing
 
@@ -38,7 +38,7 @@ Tap the shirt beside Play, or **My Squad** after a run, to choose a uniform colo
 
 ## Global leaderboard
 
-Completed online runs submit automatically. The leaderboard has two tabs. **Best time** shows the ten longest survival times. **Total kills** adds up the kills from all your runs, including ones you leave through Restart or Home. Both show your own rank. Each browser gets a random player ID and a public callsign such as Mako 001. Earlier submissions win exact ties. Kills count from version 36 on, and closing the page mid-run may lose that run's kills. Players with kills but no finished run appear as Rookie. Clearing site data or changing browsers starts a new identity.
+Completed online runs submit automatically. The leaderboard has two tabs. **Best time** shows the ten longest survival times. **Total kills** adds up the kills from all your runs, including ones you leave through Restart or Home. Both show your own rank. An element icon beside a name marks each full gear set that player has ever completed. Each browser gets a random player ID and a public callsign such as Mako 001. Earlier submissions win exact ties. Kills count from version 36 on, and closing the page mid-run may lose that run's kills. Players with kills but no finished run appear as Rookie. Clearing site data or changing browsers starts a new identity.
 
 The server checks each time against a single-use start recorded before play, and ignores kill counts too high for the run's length. This is a casual leaderboard. The browser still runs the simulation. Offline runs and failed submissions stay local.
 
@@ -215,4 +215,4 @@ npx --yes wrangler@4.173.1 dev --local --assets dist
 
 ### Reset best times
 
-In [worker.js](worker.js), raise `season` by one and push to `main`. Best times start empty. Players keep their names and total kills. Setting the old number restores the old times. Browser bests stay local. Runs started before the switch can only save locally.
+In [worker.js](worker.js), raise `season` by one and push to `main`. Best times start empty. Players keep their names, total kills and set icons. Setting the old number restores the old times. Browser bests stay local. Runs started before the switch can only save locally.
