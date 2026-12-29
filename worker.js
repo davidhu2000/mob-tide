@@ -6,6 +6,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const season = 4;
 const scoresTable = 'scores_' + season;
 const runsTable = 'runs_' + season;
+const elements = ['fire', 'water', 'ice', 'lightning']; // Full sets, stored as bits. Only add to the end.
 const maxKillRate = 150; // Kills per second. Good runs average about 50.
 const callsigns = ['Mako', 'Viper', 'Falcon', 'Otter', 'Lynx', 'Orca', 'Tiger', 'Cobra', 'Wolf', 'Raven'];
 
@@ -57,7 +58,7 @@ export default {
     if (request.headers.get('Content-Type') !== 'application/json' || !size || size > 512) return reply(null, 400);
     const data = await request.json().catch(() => null);
     if (typeof data?.player !== 'string' || !uuid.test(data.player)) return reply(null, 400);
-    const { player, run, score, kills = 0, quit } = data;
+    const { player, run, score, kills = 0, sets = [], quit } = data;
     if (path === '/leaderboard') return reply(await board.standings(player));
     if (path === '/start') return reply(await board.start(player));
     if (path === '/name') {
@@ -65,8 +66,8 @@ export default {
       return reply(await board.rename(player, data.name.trim().replace(/\s+/g, ' ')));
     }
     if (typeof run !== 'string' || !uuid.test(run) || !Number.isSafeInteger(score) || score < 1 ||
-        !Number.isSafeInteger(kills) || kills < 0) return reply(null, 400);
-    const result = await board.finish(player, run, score, kills, quit === true);
+        !Number.isSafeInteger(kills) || kills < 0 || !Array.isArray(sets)) return reply(null, 400);
+    const result = await board.finish(player, run, score, kills, sets, quit === true);
     return result ? reply(result) : reply(null, 409);
   }
 };
@@ -82,6 +83,7 @@ export class Leaderboard extends DurableObject {
       CREATE INDEX IF NOT EXISTS by_score_${season} ON ${scoresTable}(score DESC, posted);
       CREATE TABLE IF NOT EXISTS kills (id INTEGER PRIMARY KEY, player TEXT UNIQUE, kills INTEGER, posted INTEGER);
       CREATE INDEX IF NOT EXISTS by_kills ON kills(kills DESC, posted);
+      CREATE TABLE IF NOT EXISTS badges (player TEXT PRIMARY KEY, sets INTEGER);
       CREATE TABLE IF NOT EXISTS names (player TEXT PRIMARY KEY, name TEXT, key TEXT UNIQUE);
     `);
   }
@@ -94,7 +96,7 @@ export class Leaderboard extends DurableObject {
     return { run };
   }
 
-  finish(player, run, score, kills, quit) {
+  finish(player, run, score, kills, sets, quit) {
     const now = Date.now();
     // One result per start. Scores are in hundredths. Allow for the outbound start request.
     const [ticket] = this.sql.exec(`DELETE FROM ${runsTable} WHERE id = ? AND player = ? RETURNING started`, run, player);
@@ -113,6 +115,12 @@ export class Leaderboard extends DurableObject {
         INSERT INTO kills (player, kills, posted) VALUES (?, ?, ?)
         ON CONFLICT(player) DO UPDATE SET kills = kills.kills + excluded.kills, posted = excluded.posted
       `, player, kills, now);
+    }
+    const earned = elements.reduce((bits, element, i) => bits | (sets.includes(element) << i), 0);
+    if (earned) {
+      this.sql.exec(`
+        INSERT INTO badges VALUES (?, ?) ON CONFLICT(player) DO UPDATE SET sets = badges.sets | excluded.sets
+      `, player, earned);
     }
     return this.standings(player);
   }
@@ -138,14 +146,16 @@ export class Leaderboard extends DurableObject {
 
   standings(player) {
     const top = this.sql.exec(`
-      SELECT scores.rowid AS id, score, name, scores.player = ? AS mine
+      SELECT scores.rowid AS id, score, name, sets, scores.player = ? AS mine
       FROM ${scoresTable} AS scores LEFT JOIN names ON names.player = scores.player
+      LEFT JOIN badges ON badges.player = scores.player
       ORDER BY score DESC, posted, scores.rowid LIMIT 10
     `, player).toArray();
     const rows = top.map((entry, i) => this.entry(entry, i + 1));
     const [me] = this.sql.exec(`
-      SELECT scores.rowid AS id, score, posted, name, 1 AS mine
-      FROM ${scoresTable} AS scores LEFT JOIN names ON names.player = scores.player WHERE scores.player = ?
+      SELECT scores.rowid AS id, score, posted, name, sets, 1 AS mine
+      FROM ${scoresTable} AS scores LEFT JOIN names ON names.player = scores.player
+      LEFT JOIN badges ON badges.player = scores.player WHERE scores.player = ?
     `, player);
     if (me && !rows.some(row => row.mine)) {
       const { rank } = this.sql.exec(`
@@ -160,8 +170,9 @@ export class Leaderboard extends DurableObject {
   // Lifetime kills, kept when best times are reset.
   killStandings(player) {
     const select = `
-      SELECT scores.rowid AS id, kills.id AS rookie, kills, kills.posted, name, kills.player = ? AS mine
+      SELECT scores.rowid AS id, kills.id AS rookie, kills, kills.posted, name, sets, kills.player = ? AS mine
       FROM kills LEFT JOIN names ON names.player = kills.player
+      LEFT JOIN badges ON badges.player = kills.player
       LEFT JOIN ${scoresTable} AS scores ON scores.player = kills.player
     `;
     const rows = this.sql.exec(select + 'ORDER BY kills DESC, kills.posted, kills.id LIMIT 10', player).toArray()
@@ -176,10 +187,10 @@ export class Leaderboard extends DurableObject {
     return rows;
   }
 
-  entry({ id, rookie, score, kills, name, mine }, rank) {
+  entry({ id, rookie, score, kills, name, sets, mine }, rank) {
     const named = !!name && !nameError(name);
     // Someone with kills but no finished run is a Rookie until they set a time.
     if (!named) name = (id ? callsigns[(id - 1) % callsigns.length] : 'Rookie') + ' ' + String(id || rookie).padStart(3, '0');
-    return { rank, name, named, score, kills, mine: !!mine };
+    return { rank, name, named, score, kills, sets: elements.filter((_, i) => sets >> i & 1), mine: !!mine };
   }
 }
