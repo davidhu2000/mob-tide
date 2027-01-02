@@ -245,16 +245,17 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #board{width:20em;max-width:94vw;padding:.7em;font-size:clamp(14px,min(4.7vw,3.1dvh),36px)}
 #scores{list-style:none;margin:0;padding:0}
 #nameForm{display:grid;grid-template-columns:1fr auto;gap:.3em .4em;margin-bottom:.5em}
-#nameForm[hidden]{display:none}
-#nameForm label,#nameStatus{grid-column:1/-1;font-size:.72em;color:#9fddff}
-#nameStatus{margin:0;color:#ffe477;line-height:1.2}
-#nameStatus:empty{display:none}
+/* Messages replace the label so the rows below never move. */
+#nameForm label,#nameStatus{grid-area:1/1/2/-1;font-size:.72em;line-height:1.2;color:#9fddff}
+#nameStatus{margin:0;color:#ffe477}
+#nameForm:has(#nameStatus:not(:empty)) label{opacity:0}
+#nameForm :disabled{opacity:.6;cursor:default}
 #playerName{min-width:0;font:inherit;font-size:max(16px,.9em);color:white;background:#0b2143;border:.1em solid #548ab6;border-radius:.4em;padding:.28em .5em;user-select:text;-webkit-user-select:text}
 #saveName{font-size:max(14px,.8em);padding:0 .8em;border-radius:.5em}
 .row{display:grid;grid-template-columns:1.6em 1fr 4em 2.6em 3.95em;align-items:center;gap:.2em;padding:.29em .4em;margin:.17em 0;background:#102b52;border-radius:.42em;text-align:center;font-size:.81em;line-height:1.15}
-.row span:nth-child(2){text-align:left;overflow-wrap:anywhere}
+.row span:nth-child(2){text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row span:last-child{text-align:right}
-.row.total{grid-template-columns:1.6em 1fr 4em 5.5em}
+.row.total{grid-template-columns:1.6em 1fr 4em 6.75em}
 .row.head{color:#9fddff;background:none}
 .row.head span{font-size:.83em}
 #scores li:nth-child(-n+3){background:#354e77}
@@ -262,6 +263,8 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 #scores li.mine{box-shadow:inset 0 0 0 .11em #65f6ff;background:#04599d}
 #scores li.mine span:nth-child(2){color:#7affff}
 #scores li:nth-child(11){margin-top:.7em}
+#scores li:nth-child(11):empty{visibility:hidden}
+#scores li:empty:before{content:'\a0'}
 #scores span:nth-child(3){display:flex;justify-content:center}
 #scores svg{width:1em;height:1em}
 #boardStatus{font-size:.78em;color:#c3e9ff;text-align:center;margin:.75em auto .15em;line-height:1.25}
@@ -416,7 +419,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
     <header><svg viewBox="0 0 32 32"><use href="#cup"/></svg><h2 id="boardTitle">LEADERBOARD</h2>
       <button id="closeBoard" class="close" aria-label="Close leaderboard" autofocus><svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
     </header>
-    <form id="nameForm" hidden>
+    <form id="nameForm">
       <label for="playerName">YOUR NAME</label>
       <input id="playerName" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="nameStatus">
       <button id="saveName">SAVE</button>
@@ -2196,21 +2199,26 @@ function showRows(){
     }
     return item;
   }));
+  // Hold space for the top 10 and your own row, so loading and switching tabs never resize the board.
+  while($('scores').children.length<11){
+    const item=document.createElement('li');
+    item.className='row';item.setAttribute('aria-hidden','true');
+    $('scores').append(item);
+  }
   if(standings)$('boardStatus').textContent=total
     ?rows.length?'Global top 10 · Kills from all your runs':'No kills yet. Every run adds to your total!'
     :rows.length?'Global top 10 · Best time per browser':'No scores yet. Set the first time!';
 }
 function showName(){
   const me=mine(standings.rows)||mine(standings.kills);
-  $('nameForm').hidden=!me;
-  if(!me)return;
-  $('playerName').placeholder=me.name;
-  $('playerName').value=me.named?me.name:'';
+  $('playerName').disabled=$('saveName').disabled=!me;
+  $('playerName').placeholder=me?me.name:'Finish a run first';
+  $('playerName').value=me?.named?me.name:'';
 }
 async function showBoard(){
   board.showModal();
   standings=null;
-  $('nameForm').hidden=true;
+  $('playerName').disabled=$('saveName').disabled=true;
   $('nameStatus').textContent='';
   $('boardStatus').textContent='Loading scores…';
   showRows();
