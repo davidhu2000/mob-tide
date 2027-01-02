@@ -84,7 +84,9 @@ A red marker flags the next enemy within a second of crossing. Watch for a tight
 
 ## Elemental sets
 
-The game pauses for a choice of three gear pieces after the first King, after each King that doesn't offer a perk, and whenever you break a steel crate. As with perks, you have to beat the King. Take one or skip.
+Beat the King at 0:35 and every 40 seconds after that, or break a steel crate, to choose one of three gear pieces. You can skip a gear-only offer. The game waits at least six seconds of play between reward screens. A crate still upgrades your weapon immediately.
+
+When you beat the first King, pick **one** of three cards from a single screen. You get one perk and two gear options. If you're hurt, a heart replaces one gear option. Only gear cards can be rerolled.
 
 You have five slots: helm, vest, gloves, boots and a rarer crest. Each holds one piece in one element for the whole run. A piece in a filled slot replaces what's there, and the card says so. Picking the piece you already wear raises its level instead, up to three. From two matching pieces on, gear never replaces part of your biggest set.
 
@@ -115,7 +117,7 @@ Each step makes the next matching piece a rarer find. Two smaller sets are the s
 
 ## Perks
 
-The Kings at 0:15, 0:55 and every 40 seconds after that drop a choice of three perks. If you've lost a heart, the third card is a **new heart** instead, so you either heal or get stronger. The game pauses while you pick. You only get the choice if you beat the King. Perks last for the whole run and most can be picked more than once.
+The first King offers a perk alongside gear. The Kings at 0:55 and every 40 seconds after that offer three perks. If you've lost a heart, the third card is a **new heart** instead, so you either heal or get stronger. The game pauses while you pick. You only get the choice if you beat the King. Perks last for the whole run and most can be picked more than once.
 
 | Perk | Effect | Most |
 | --- | --- | --- |
@@ -181,7 +183,7 @@ Rail and Tidal arrive in random order. Each level past Quake adds two damage to 
 
 ## Survival
 
-Hitting enemies charges your Titan. Its tile turns gold when it's ready, and you can launch during a jam. Every Titan fights for **3 seconds**, plus 1 second per Big Titan pick, up to 6 seconds. The launch button counts down while it fights. Hits never shorten its time. If it reaches the far end early, it holds that position. Only one Titan fights at a time, and the next can charge while it fights.
+Hitting enemies charges your Titan. Its tile turns gold when it's ready, and you can launch during a jam. Every Titan fights for **3 seconds**, plus 1 second per Big Titan pick, up to 6 seconds. The launch button counts down while it fights. Hits never shorten its time. If it reaches the far end early, it holds that position. Charging pauses while a Titan fights. Once its timer ends, your hits start filling the meter again.
 
 After a breach, a shockwave pushes enemies back and a shield protects the line for two seconds. The cyan bar shows the time remaining.
 
