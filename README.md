@@ -86,6 +86,8 @@ A red marker flags the next enemy within a second of crossing. Watch for a tight
 
 The game pauses for a choice of three gear pieces after the first King, after each King that doesn't offer a perk, and whenever you break a steel crate. As with perks, you have to beat the King. Take one or skip.
 
+When gear and a perk are due together, as after the first King, you get one choice of three cards that mixes both, and you keep only the card you pick. If you've lost a heart, one card is a new heart. Only gear cards can be rerolled.
+
 You have five slots: helm, vest, gloves, boots and a rarer crest. Each holds one piece in one element for the whole run. A piece in a filled slot replaces what's there, and the card says so. Picking the piece you already wear raises its level instead, up to three. From two matching pieces on, gear never replaces part of your biggest set.
 
 | Slot | Level 1 / 2 / 3 | Element bonus |

@@ -160,6 +160,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
 .perk.gear{min-height:4.4em}.gear .twist{color:#d5ecff}.gear .set{color:#fff}.gear i{font-style:normal;color:#ffc2b0}
 .gear{border-color:var(--glow);width:min(14.4em,calc(100vw - 118px))}
 .gearRow{display:grid;grid-template-columns:1fr auto;gap:.35em;align-items:stretch}
+.gearRow>.perk:only-child{grid-area:1/1/-1/-1;width:100%}
 .again{width:2.6em;min-height:44px;min-width:44px;padding:0;color:#fff;background:#102b52;border-color:#3f6a9c;box-shadow:none;align-content:center;gap:.2em}
 .again:disabled{opacity:.35}.again svg{width:1.4em;height:1.4em}.again>*{pointer-events:none}
 .again kbd,#skipGear kbd{font:inherit;font-size:.6em;padding:.1em .35em;border:.1em solid #ffffff78;border-radius:.32em}
@@ -2638,13 +2639,17 @@ function dealPiece(odds=matchOdds){
   if(card)gearSeen.add(card.part+card.element);
   return card;
 }
-function offerGear(){
+// With `mixed`, perks take some of the three cards: one, or a perk and a heart when you're hurt.
+function offerGear(mixed){
+  const kinds=mixed?perkKinds(1):[];
   gearOffer=[];gearSeen=new Set();
-  for(let i=0;i<3;i++){
+  while(gearOffer.length+kinds.length<3){
     const card=dealPiece();
-    if(card)gearOffer.push(card);
+    if(!card)break;
+    gearOffer.push(card);
   }
-  if(!gearOffer.length)return;
+  if(!gearOffer.length)return mixed&&offerPerks();
+  gearOffer.push(...kinds.map(kind=>({kind})));
   shuffle(gearOffer).forEach((card,i,all)=>gearOffer[i]=card);
   showGear();
   offeredAt=performance.now();
@@ -2667,11 +2672,13 @@ function gearButton({part,element},i){
   return button;
 }
 function showGear(fresh){
-  $('bountyTitle').textContent='GEAR UP!';
-  $('bountyNote').textContent=rerolls+(rerolls===1?' reroll':' rerolls')+' left this run';
+  const mixed=gearOffer.some(card=>card.kind);
+  $('bountyTitle').textContent=mixed?'KING DOWN!':'GEAR UP!';
+  $('bountyNote').textContent=(mixed?'Pick one. ':'')+rerolls+(rerolls===1?' reroll':' rerolls')+' left this run';
   $('perkList').replaceChildren(...gearOffer.map((card,i)=>{
     const row=document.createElement('div'),again=document.createElement('button');
     row.className='gearRow'+(i===fresh?' fresh':'');
+    if(card.kind){row.append(perkButton(card.kind,i));return row}
     again.className='again';again.disabled=!rerolls;
     again.setAttribute('aria-label','Reroll '+card.element+' '+gearParts[card.part].name);
     again.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5V11H13M18.4 10.5A7.5 7.5 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><kbd>'+'QWE'[i]+'</kbd>';
@@ -2679,10 +2686,10 @@ function showGear(fresh){
     row.append(gearButton(card,i),again);
     return row;
   }));
-  $('skipGear').hidden=false;
+  $('skipGear').hidden=mixed;
 }
 function reroll(i){
-  if(state!=='perk'||!rerolls||!gearOffer[i])return;
+  if(state!=='perk'||!rerolls||!gearOffer[i]?.part)return;
   const card=dealPiece(rerollOdds);
   if(!card)return;
   rerolls--;
@@ -2694,7 +2701,7 @@ function reroll(i){
   $('perkList').children[i].lastChild.focus({preventScroll:true});
 }
 function skipGear(){
-  if(state!=='perk'||!gearOffer.length||performance.now()-offeredAt<=400)return;
+  if(state!=='perk'||$('skipGear').hidden||performance.now()-offeredAt<=400)return;
   gearOffer=[];
   mode('running');
 }
@@ -2877,28 +2884,30 @@ function regroup(){
   if(crowned&&(!choiceKing()||nextBoss===35))gearAt=elapsed+.8;
   crowned=false;
 }
+// Perks to offer, plus a heart when you're hurt.
+const perkKinds=count=>shuffle(Object.keys(perkTypes).filter(kind=>perk(kind)<perkTypes[kind].most)).slice(0,count).concat(lives<3?'heart':[]);
+function perkButton(kind,i){
+  const {name,text,color,icon}=perkTypes[kind]||newHeart,button=document.createElement('button');
+  button.className='perk';
+  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'" fill="'+color+'" fill-rule="evenodd" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+
+    '<span><b>'+name+(perk(kind)?' '+(perk(kind)+1):'')+'</b><small>'+text(perk(kind))+'</small></span><kbd>'+(i+1)+'</kbd>';
+  // Ignore a tap that was meant for a power as the King fell.
+  bindTap(button,()=>{if(performance.now()-offeredAt>400)choosePerk(kind)});
+  return button;
+}
 function offerPerks(){
-  const hurt=lives<3;
-  const offer=shuffle(Object.keys(perkTypes).filter(kind=>perk(kind)<perkTypes[kind].most)).slice(0,hurt?2:3);
-  if(hurt)offer.push('heart');
+  const offer=perkKinds(lives<3?2:3);
   if(!offer.length)return;
   gearOffer=[];$('skipGear').hidden=true;
   $('bountyTitle').textContent='KING DOWN!';$('bountyNote').textContent='Pick one.';
-  $('perkList').replaceChildren(...offer.map((kind,i)=>{
-    const {name,text,color,icon}=perkTypes[kind]||newHeart,button=document.createElement('button');
-    button.className='perk';
-    button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'" fill="'+color+'" fill-rule="evenodd" stroke="#122550" stroke-width="1.4" stroke-linejoin="round"/></svg>'+
-      '<span><b>'+name+(perk(kind)?' '+(perk(kind)+1):'')+'</b><small>'+text(perk(kind))+'</small></span><kbd>'+(i+1)+'</kbd>';
-    // Ignore a tap that was meant for a power as the King fell.
-    bindTap(button,()=>{if(performance.now()-offeredAt>400)choosePerk(kind)});
-    return button;
-  }));
+  $('perkList').replaceChildren(...offer.map(perkButton));
   offeredAt=performance.now();
   mode('perk');
   note(523,784,.22,.1);note(784,1175,.26,.1,.13);
 }
 function choosePerk(kind){
   if(state!=='perk')return;
+  gearOffer=[];
   if(kind==='heart')lives++;else perks[kind]=perk(kind)+1;
   mode('running');
   if(kind==='heart'){hud();announce('+1 HEART')}
@@ -3538,8 +3547,12 @@ function update(dt){
   hitTime=max(0,hitTime-dt);events(dt);
   aim(dt);moveSupply(dt);movePods(dt);fight(dt);effects(dt);
   if(kills!==previousKills)$('tally').textContent=killLabel();
-  if(perkAt&&elapsed>=perkAt&&state==='running'){perkAt=0;offerPerks()}
-  if(gearAt&&elapsed>=gearAt&&state==='running'){gearAt=0;offerGear()}
+  // A perk and gear due together share one choice.
+  if(state==='running'&&(perkAt&&elapsed>=perkAt||gearAt&&elapsed>=gearAt)){
+    const perkDue=perkAt,gearDue=gearAt;
+    perkAt=gearAt=0;
+    if(gearDue)offerGear(!!perkDue);else offerPerks();
+  }
 }
 const killLabel=()=>kills.toLocaleString('en-US')+(kills===1?' KILL':' KILLS');
 function mode(next){
