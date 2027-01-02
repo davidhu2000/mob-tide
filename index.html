@@ -294,9 +294,9 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
   #game #tools{font-size:clamp(18px,3vw,23px)}
   #game :is(#panel,#bounty){font-size:clamp(16px,4.6dvh,23px);gap:.32em;padding:.65em 1em}
   #game #panel.over{font-size:min(4.45dvh,22px);padding:.6em 1em .3em}
-  #perkList:has(.gearRow){grid-template-columns:repeat(3,1fr)}
+  #perkList:has(.gearRow){grid-auto-flow:column;grid-auto-columns:min(12em,27vw)}
   .gearRow{grid-template-columns:1fr;grid-template-rows:1fr auto}
-  .gear{width:min(12em,27vw)}
+  .gear{width:100%}
   .again{width:auto}
   #help{max-width:min(70vw,32em);line-height:1.2}
   #game #orders{grid-template-columns:1fr min(21%,126px) min(16%,90px) min(21%,126px);font-size:16px}
@@ -363,7 +363,7 @@ h1{font-size:1.56em;letter-spacing:.01em;margin:0;text-shadow:0 .092em #0d2144;f
         Skip the gate beside a steel crate to gamble on two weapon levels.<br><br>
         Hit one enemy with <b style="color:#ffb348">fire</b> and <b style="color:#63b4ff">water</b> or <b style="color:#c4f6ff">ice</b> within 2s for steam and bonus damage.<br><br>
         <b style="color:#ffc13d">DEAL</b> gates give more, but cost what's marked in red.<br><br>
-        Beat a King to heal one heart. The first King and every other one after it offer a perk or a heart. The rest offer gear.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
+        Beat the first King and pick one reward. Later Kings alternate between gear and perks. Gear Kings also heal one heart.<span id="keysHelp"> Use A/D to steer, Q/E for items and Space for Titan.</span>
       </div>
       <div id="stats" hidden>
         <span id="result"></span><span id="foe"></span>
@@ -1245,7 +1245,8 @@ function drawArmy(mobs,clock){
     if(m.type===TITAN&&m.element){
       const frames=titanFrames[m.element]??=[];
       const art=frames[frame]??=titanArt(m.element,frame*tau/12,true);
-      oval(x,m.y,27*s,9*s,elements[m.element].color+'66','#fff',2);
+      const radius=m.element==='water'?waterReach*span(m.y):27*s*titanReach;
+      oval(x,m.y,radius,9*s,elements[m.element].color+'66','#fff',2);
       c.drawImage(art,x-45*s,m.y-76*s,90*s,90*s);
       continue;
     }
@@ -1254,7 +1255,7 @@ function drawArmy(mobs,clock){
       for(const d of [-1,1])poly([x+d*13*s,m.y-25*s,x+d*9*s,m.y-78*s,x+d*5*s,m.y-24*s],'#ffba0b85');
     }
     if(m.type===TITAN){
-      oval(x,m.y,27*s,10*s,'#fff57852','#ffbc00',3);
+      oval(x,m.y,27*s*titanReach,10*s,'#fff57852','#ffbc00',3);
       oval(x,m.y,23*s,7*s,null,'#fffec7',2);
     }
     c.drawImage(art,x-30*s,m.y-65*s,60*s,74*s);
@@ -1409,7 +1410,7 @@ const perkTypes={
 };
 // Stands beside the perks when you're hurt.
 const newHeart={name:'New heart',text:()=>'Recover one lost heart',color:'#ff5a70',icon:'M12 22C9 20 1 14 1 8C1 1 9 0 12 5C15 0 23 1 23 8C23 14 15 20 12 22Z'};
-let perks={},perkAt=0,crowned=false,armored=false,offeredAt=0;
+let perks={},perkAt=0,nextChoiceAt=0,crowned=false,armored=false,offeredAt=0;
 const perk=kind=>perks[kind]||0;
 const steamPower=()=>2+perk('steam');
 let active={},jammed=false,rankCount=1,wing=0,forming=0;
@@ -1971,7 +1972,7 @@ function drawPod(drop,t){
   c.restore();
 }
 let charge=0,nextBoss=15,bossActive=false,regroupUntil=0,kills=0,kingsDefeated=0,soldiers=[],halfWidth=0;
-const fullCharge=100;
+const fullCharge=100,titanReach=1.25,waterReach=.13*titanReach;
 // The first four Kings always come in this order. The last three then shuffle in, and after that anything goes.
 const WARD=4,STORM=5,LOCK=6;
 const kingNames=['TIDE KING!','ROYAL GUARD!','FIRE RUSH!','TWIN KINGS!','WARD KING • BREAK HIS SHIELD','STORM KING • FOLLOW HIM','GATE KING • SMASH IT FOR A PRIZE'];
@@ -2070,7 +2071,7 @@ function draw(now) {
   weather(elapsed);defense();
   const t=state==='ready'?now*.56:elapsed;
   for(const ember of embers){
-    const r=scale*(ember.end-elapsed);
+    const r=scale*titanReach*(ember.end-elapsed);
     local(project(ember.x,ember.y),ember.y,r);
     oval(0,0,34,14,'#ff491768');
     for(const d of [-1,0,1]){
@@ -2585,6 +2586,7 @@ function openingBag(){
 }
 function resetItems(){
   active={};jammed=false;pods=[];goblin=null;embers=[];showTitan();
+  nextChoiceAt=0;gearOffer=[];
   steam=[];nextPod=1.3;
   gear={};gearLevel={};rerolls=rerollsPerRun;gearAt=0;fullSet=surge=null;dyes={};finaleAt=flareAt=arcAt=0;iceAt=-9;
   bag=openingBag();
@@ -2650,7 +2652,7 @@ function offerGear(mixed){
   }
   if(!gearOffer.length)return mixed&&offerPerks();
   gearOffer.push(...kinds.map(kind=>({kind})));
-  shuffle(gearOffer).forEach((card,i,all)=>gearOffer[i]=card);
+  gearOffer=shuffle(gearOffer);
   showGear();
   offeredAt=performance.now();
   mode('perk');
@@ -2676,9 +2678,10 @@ function showGear(fresh){
   $('bountyTitle').textContent=mixed?'KING DOWN!':'GEAR UP!';
   $('bountyNote').textContent=(mixed?'Pick one. ':'')+rerolls+(rerolls===1?' reroll':' rerolls')+' left this run';
   $('perkList').replaceChildren(...gearOffer.map((card,i)=>{
-    const row=document.createElement('div'),again=document.createElement('button');
+    const row=document.createElement('div');
     row.className='gearRow'+(i===fresh?' fresh':'');
     if(card.kind){row.append(perkButton(card.kind,i));return row}
+    const again=document.createElement('button');
     again.className='again';again.disabled=!rerolls;
     again.setAttribute('aria-label','Reroll '+card.element+' '+gearParts[card.part].name);
     again.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5V11H13M18.4 10.5A7.5 7.5 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><kbd>'+'QWE'[i]+'</kbd>';
@@ -2880,7 +2883,7 @@ function regroup(){
   supply=nextSupply(supply.index+1);
   // The Kings at 0:15, 0:55 and every 40 seconds after that carry a perk, but only if you beat them.
   if(crowned&&choiceKing())perkAt=elapsed+.7;
-  // The others hand out gear. So does the first King, to start every run with a piece.
+  // The first King mixes gear into the perk choice. The others alternate.
   if(crowned&&(!choiceKing()||nextBoss===35))gearAt=elapsed+.8;
   crowned=false;
 }
@@ -3136,13 +3139,13 @@ function mark(e,element){
 }
 function strike(e,f){
   if(e.hp<=0)return;
+  if(!titans.length&&!f.bomb&&charge<fullCharge)setCharge(charge+1);
   if(f.element)mark(e,f.element);
   // Spend the normal projectile budget so steam never adds crate hits or extra pierce.
   const power=(e.steamUntil>elapsed?steamPower():1)*(e.soaked>elapsed?1.25:1);
   if(e.lock){
     const spent=min(f.hp,e.lock.hp);
     e.lock.hp-=spent*power;f.hp-=spent;
-    if(!f.bomb&&charge<fullCharge)setCharge(charge+1);
     burst(e.x,e.y-17,['#fff','#ffdb1e'],3);
     if(e.lock.hp<=0){
       const {kind}=e.lock;
@@ -3158,7 +3161,6 @@ function strike(e,f){
     kills++;
     if(e.burnUntil>elapsed&&setCount('fire')>2)flare(e);
   }
-  if(!f.bomb&&charge<fullCharge)setCharge(charge+1);
   burst(e.x,e.y-17,['#ff5545','#fff','#1595ff','#ffdb1e'],e.hp?3:6);
   if((e.type===KING||e.type===GUARD)&&e.hp>0&&e.hp<=e.maxHp/2&&!e.charging){
     e.charging=true;e.speed=e.type===KING?1.34:1.58;
@@ -3369,10 +3371,10 @@ function advanceShots(dt){
 }
 // Ice and lightning pulse on contact. Fire detonates when time runs out.
 function titanImpact(titan,target){
-  const {element,x,y}=titan,radius=element==='ice'?150:115;
+  const {element,x,y}=titan,radius=titanReach*(element==='ice'?150:115);
   burst(x,y,[elements[element].color,'#fff','#ffdb1e'],22,1.5);
   if(element==='lightning'){
-    chainLightning(target,setPower()*1.4,6,180,true);
+    chainLightning(target,setPower()*1.4,6,180*titanReach,true);
     return;
   }
   impacts.push({from:{x,y},at:elapsed,radius,color:elements[element].color});
@@ -3391,7 +3393,7 @@ function advanceTitans(dt){
   if(embers.length){
     embers=embers.filter(p=>p.end>elapsed);
     for(const e of enemies){
-      if(e.hp>0&&e.y>=20&&embers.some(p=>abs(p.y-e.y)<42&&abs(p.x-e.x)<.065))ignite(e);
+      if(e.hp>0&&e.y>=20&&embers.some(p=>abs(p.y-e.y)<42*titanReach&&abs(p.x-e.x)<.065*titanReach))ignite(e);
     }
   }
   const titan=titans[0];
@@ -3413,10 +3415,10 @@ function advanceTitans(dt){
   let nearest=null,closest=Infinity;
   for(const e of enemies){
     const dy=titan.y-e.y,dx=e.x-titan.x;
-    if(e.hp<=0||e.y<20||dy < -50||dy>200||abs(dx)>.34)continue;
+    if(e.hp<=0||e.y<20||dy < -50*titanReach||dy>200||abs(dx)>.34)continue;
     const dist=dx*dx*540000+dy*dy;
     if(dist<closest){closest=dist;nearest=e}
-    const touching=water?abs(dy)<=50&&abs(dx)<=.13:dist<(16*(titan.size+e.size))**2;
+    const touching=water?abs(dy)<=50*titanReach&&abs(dx)<=waterReach:dist<(16*titanReach*(titan.size+e.size))**2;
     if(!touching||e.titanHitUntil>elapsed)continue;
     // Each enemy can take a hit every 0.4s, independent of frame rate.
     e.titanHitUntil=min(titan.end,elapsed+.4);
@@ -3547,8 +3549,8 @@ function update(dt){
   hitTime=max(0,hitTime-dt);events(dt);
   aim(dt);moveSupply(dt);movePods(dt);fight(dt);effects(dt);
   if(kills!==previousKills)$('tally').textContent=killLabel();
-  // A perk and gear due together share one choice.
-  if(state==='running'&&(perkAt&&elapsed>=perkAt||gearAt&&elapsed>=gearAt)){
+  // Combine simultaneous rewards. Leave six seconds of play before the next interruption.
+  if(state==='running'&&elapsed>=nextChoiceAt&&(perkAt&&elapsed>=perkAt||gearAt&&elapsed>=gearAt)){
     const perkDue=perkAt,gearDue=gearAt;
     perkAt=gearAt=0;
     if(gearDue)offerGear(!!perkDue);else offerPerks();
@@ -3567,8 +3569,10 @@ function mode(next){
   $('orders').hidden=next!=='running'&&next!=='perk';
   $('panel').hidden=next==='perk';$('bounty').hidden=next!=='perk';
   $('message').hidden=dialog||messageTime<=0;
-  if(next==='perk')$('bounty').focus({preventScroll:true});
-  else if(dialog){
+  if(next==='perk'){
+    nextChoiceAt=elapsed+6;
+    $('bounty').focus({preventScroll:true});
+  }else if(dialog){
     const over=next==='over';
     $('panel').classList.toggle('over',over);
     $('title').textContent=over?'GAME OVER':'PAUSED';
@@ -3789,8 +3793,8 @@ const powerStats={
 const guideIntros=[
   'Stats are for one soldier at 100% fire rate. Damage left after a kill carries through to the next enemy, except with Rockets and Tesla. Each level past 7 adds 2 damage.',
   'Hit an enemy with fire and water, or fire and ice, within 2 seconds for steam: double damage for 1.5 seconds. Guns marked with an element count too.',
-  'The Kings at 0:15, 0:55 and every 40 seconds after offer a choice when you beat them. If you\'ve lost a heart, one card heals you instead.',
-  'Choose gear after the first King, every King without a perk choice, and every steel crate you break. Each slot holds one piece, and picking the same piece again raises its level. Start with three rerolls. Defeat a Treasure Goblin in 5s for one more. New gear never replaces part of your biggest set once two match.'
+  'The first King offers a perk alongside gear. At 0:55 and every 40 seconds after, beat the King for a perk. Missing a heart? One card heals you instead.',
+  'Pick gear or a perk after the first King. Gear also drops from every other King starting at 0:35 and from steel crates. Each slot holds one piece, and picking the same piece again raises its level. Start with three rerolls. Defeat a Treasure Goblin in 5s for one more. New gear never replaces part of your biggest set once two match.'
 ];
 let guideTab=0;
 function guideRow(art,title,tag,text,element,now,stats=[]){
